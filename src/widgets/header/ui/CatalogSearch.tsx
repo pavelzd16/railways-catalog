@@ -3,13 +3,11 @@ import { useLocation, useNavigate } from 'react-router'
 import { FiSearch } from 'react-icons/fi'
 import { useTypingPlaceholder } from './use-typing-placeholder'
 
-/**
- * Примеры, которые печатаются в пустом поле. Каждый проверен на поиске
- * traer.ru 24.09.2026 — по нему находятся товары.
- */
+/** Примеры, которые печатаются в пустом поле поиска. */
 const EXAMPLES = [
   'Рельс Р65',
   'Шпала Ш1-1',
+  'ГОСТ Р 51685-2022',
   'Накладка 1Р-65',
   'Подкладка КБ-65',
   'Рельс крановый КР-80',
@@ -22,6 +20,7 @@ const EXAMPLES = [
 
 /** Прежняя неподвижная подсказка: остаётся после круга примеров (по просьбе пользователя). */
 const STILL_PLACEHOLDER = 'Рельс Р65, шпала Ш-1, накладка…'
+const SEARCH_LABEL = 'Поиск по товарам, статьям и нормативам'
 
 interface CatalogSearchProps {
   className?: string
@@ -59,12 +58,12 @@ function SearchForm({
   return (
     <form
       role="search"
-      aria-label="Поиск по каталогу"
+      aria-label={SEARCH_LABEL}
       onSubmit={submit}
       className={`header-search flex min-w-0 items-center rounded-lg border border-border bg-white text-foreground ${className}`}
     >
       <input
-        aria-label="Поиск по каталогу"
+        aria-label={SEARCH_LABEL}
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onFocus={() => setFocused(true)}
