@@ -12,6 +12,7 @@ import { CatalogCategories } from '@/widgets/catalog-categories/CatalogCategorie
 import { Layout } from '@/widgets/Layout'
 import { Pagination } from '@/shared/ui/Pagination'
 import { CatalogToolbar } from './CatalogToolbar'
+import { ContentSearchResults } from './ContentSearchResults'
 import { categoryTexts } from '@/shared/seo/category-texts'
 import {
   CategoryArticle,
@@ -34,6 +35,7 @@ export function CatalogPage() {
     handleFilterChange,
     handlePageChange,
   } = useCatalog()
+  const siteSearch = category ? '' : filterValue.search.trim()
   const crumbs = [
     { label: 'Главная', href: '/' },
     { label: 'Каталог', href: currentCategory ? '/catalog' : undefined },
@@ -88,16 +90,19 @@ export function CatalogPage() {
     ? categoryTexts[catalogPath(category, subcategorySlug)]
     : undefined
   const pageText = pagination.page <= 1 ? text : undefined
+  const foundCount = siteSearch
+    ? `Найдено товаров: ${pagination.total}`
+    : `Найдено позиций: ${pagination.total}`
   return (
     <Layout>
       <div className="container mx-auto px-6 py-10 xl:px-8">
         <Breadcrumbs items={crumbs} />
         <div className="mb-8">
-          <h1 className="page-title">
+          <h1 className="page-title wrap-break-word">
             {text?.h1 ??
               currentSubcategory?.name ??
               currentCategory?.name ??
-              'Каталог материалов'}
+              (siteSearch ? `Результаты поиска «${siteSearch}»` : 'Каталог материалов')}
           </h1>
           {pageText && <CategoryIntro text={pageText} />}
           <p className="mt-3 text-muted-foreground" role="status">
@@ -105,12 +110,13 @@ export function CatalogPage() {
               ? 'Загрузка товаров…'
               : error
                 ? 'Не удалось получить товары'
-                : `Найдено позиций: ${pagination.total}`}
+                : foundCount}
           </p>
         </div>
         <div className="grid items-start gap-6 lg:grid-cols-[252px_minmax(0,1fr)]">
           <CatalogCategories key={category} categories={categories} />
           <div className="min-w-0">
+            {siteSearch && <ContentSearchResults query={siteSearch} />}
             <CatalogToolbar summary={summary}>
               {(afterApply) => {
                 const applyFilters = (next: FilterState) => {
