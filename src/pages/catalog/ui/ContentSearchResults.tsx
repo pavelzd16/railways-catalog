@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { articleApi } from '@/entities/article/api/article.api'
-import type { ArticleListItem } from '@/entities/article/model/types'
 import { normativApi } from '@/entities/normativ/api/normativ.api'
 import { searchArticles, searchNorms, type ContentResult } from '../model/search-content'
 
 const ARTICLE_PAGE_SIZE = 100
 const PREVIEW_SIZE = 3
 
-async function loadArticles(): Promise<ArticleListItem[]> {
+async function loadArticles() {
   const first = await articleApi.getAll({ page: 1, limit: ARTICLE_PAGE_SIZE })
   const rest = await Promise.all(
     Array.from({ length: first.pagination.totalPages - 1 }, (_, index) =>
@@ -22,7 +21,11 @@ async function loadNorms() {
   return (await normativApi.getAll()).items
 }
 
-function useContentList<T>(load: () => Promise<T[]>) {
+function useContentSearch<T>(
+  load: () => Promise<T[]>,
+  search: (items: T[], query: string) => ContentResult[],
+  query: string,
+) {
   const [items, setItems] = useState<T[] | 'error'>()
   useEffect(() => {
     let active = true
@@ -32,20 +35,12 @@ function useContentList<T>(load: () => Promise<T[]>) {
     )
     return () => { active = false }
   }, [load])
-  return items
+  return useMemo(() => Array.isArray(items) ? search(items, query) : items, [items, search, query])
 }
 
 export function ContentSearchResults({ query }: { query: string }) {
-  const articles = useContentList(loadArticles)
-  const norms = useContentList(loadNorms)
-  const articleResults = useMemo(
-    () => Array.isArray(articles) ? searchArticles(articles, query) : articles,
-    [articles, query],
-  )
-  const normResults = useMemo(
-    () => Array.isArray(norms) ? searchNorms(norms, query) : norms,
-    [norms, query],
-  )
+  const articleResults = useContentSearch(loadArticles, searchArticles, query)
+  const normResults = useContentSearch(loadNorms, searchNorms, query)
 
   return (
     <section key={query} className="mb-6 grid items-start gap-3 md:grid-cols-2" aria-label="Статьи и нормативы по запросу">
