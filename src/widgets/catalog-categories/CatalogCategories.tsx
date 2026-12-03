@@ -6,16 +6,14 @@ import { CategoryIcon } from '@/entities/category/ui/CategoryIcon'
 import { catalogPath } from '@/shared/seo/route-data'
 import { groupCategories } from '@/shared/lib/category-groups'
 
-export function CatalogCategories({ categories, expandGroupsByDefault }: {
-  categories: Category[]
-  expandGroupsByDefault: boolean
-}) {
+export function CatalogCategories({ categories }: { categories: Category[] }) {
   const [params] = useSearchParams()
   const { categorySlug: currentCategory = '', subcategorySlug: currentSubcategory = '' } = useParams()
-  const [open, setOpen] = useState(false)
-  const [showAll, setShowAll] = useState<boolean>()
-  const allGroupsOpen = showAll ?? expandGroupsByDefault
+  const [open, setOpen] = useState(true)
+  const [collapsedGroups, setCollapsedGroups] = useState<string[]>([])
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  const groups = groupCategories(categories)
+  const hasOpenGroups = groups.some((group) => !collapsedGroups.includes(group.id))
   // Раздел — в пути; поиск и общие фильтры переносим, страницу и фильтры раздела — нет.
   const categoryHref = (category = '', subcategory = '') => {
     const next = new URLSearchParams(params)
@@ -62,7 +60,6 @@ export function CatalogCategories({ categories, expandGroupsByDefault }: {
       >
         <Link
           to={categoryHref()}
-          onClick={() => setOpen(false)}
           aria-current={!currentCategory ? 'page' : undefined}
           className={`flex min-h-11 items-center justify-between gap-2 border-l-2 px-4 py-2.5 text-sm ${!currentCategory ? 'border-primary bg-white font-bold text-primary' : 'border-transparent hover:bg-white hover:text-primary'}`}
         >
@@ -77,9 +74,21 @@ export function CatalogCategories({ categories, expandGroupsByDefault }: {
               </span>
             )}
         </Link>
-        {groupCategories(categories).map(group => (
-          <details key={group.id} open={allGroupsOpen || group.categories.some(category => category.slug === currentCategory) || undefined} className="border-t border-border">
-            <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-bold hover:bg-white">{group.name}</summary>
+        {groups.map(group => (
+          <details key={group.id} open={!collapsedGroups.includes(group.id)} className="border-t border-border">
+            <summary
+              className="min-h-11 cursor-pointer px-4 py-3 text-sm font-bold hover:bg-white"
+              onClick={(event) => {
+                event.preventDefault()
+                setCollapsedGroups((prev) =>
+                  prev.includes(group.id)
+                    ? prev.filter((id) => id !== group.id)
+                    : [...prev, group.id],
+                )
+              }}
+            >
+              {group.name}
+            </summary>
         {group.categories.map((category) => {
           const selected = category.slug === currentCategory
           const expandedCategory = expanded[category.slug] ?? selected
@@ -91,7 +100,6 @@ export function CatalogCategories({ categories, expandGroupsByDefault }: {
               >
                 <Link
                   to={categoryHref(category.slug)}
-                  onClick={() => setOpen(false)}
                   aria-current={
                     selected && !currentSubcategory ? 'page' : undefined
                   }
@@ -137,7 +145,6 @@ export function CatalogCategories({ categories, expandGroupsByDefault }: {
                     <li key={subcategory.id}>
                       <Link
                         to={categoryHref(category.slug, subcategory.slug)}
-                        onClick={() => setOpen(false)}
                         aria-current={
                           selected && subcategory.slug === currentSubcategory
                             ? 'page'
@@ -156,7 +163,16 @@ export function CatalogCategories({ categories, expandGroupsByDefault }: {
         })}
           </details>
         ))}
-        <button type="button" onClick={() => setShowAll(!allGroupsOpen)} aria-expanded={allGroupsOpen} className="min-h-11 w-full px-4 py-3 text-left text-sm font-semibold text-primary">{allGroupsOpen ? 'Свернуть разделы' : `Показать все разделы (${categories.length})`}</button>
+        {groups.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setCollapsedGroups(hasOpenGroups ? groups.map((group) => group.id) : [])}
+            aria-expanded={hasOpenGroups}
+            className="min-h-11 w-full px-4 py-3 text-left text-sm font-semibold text-primary"
+          >
+            {hasOpenGroups ? 'Свернуть разделы' : `Показать все разделы (${categories.length})`}
+          </button>
+        )}
       </nav>
     </aside>
   )

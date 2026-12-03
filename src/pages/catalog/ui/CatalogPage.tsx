@@ -115,7 +115,7 @@ export function CatalogPage() {
           </p>
         </div>
         <div className="grid items-start gap-6 lg:grid-cols-[252px_minmax(0,1fr)]">
-          <CatalogCategories key={category} categories={categories} expandGroupsByDefault={desktopAllMaterials} />
+          <CatalogCategories categories={categories} />
           <div className="min-w-0">
             {siteSearch && <ContentSearchResults query={siteSearch} />}
             <CatalogToolbar summary={summary}>
