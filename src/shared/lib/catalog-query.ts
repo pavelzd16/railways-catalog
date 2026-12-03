@@ -16,6 +16,7 @@ export function catalogQuery(
   search: URLSearchParams,
   category?: string,
   subcategory?: string,
+  categoryOrder?: string,
 ): GetProductsParams {
   const price = (key: string) => {
     const value = search.get(key)
@@ -28,6 +29,11 @@ export function catalogQuery(
     if (key.startsWith('attribute_') && value && value !== 'all')
       attributes[key.slice(10)] = value
   })
+  const requestedSort = search.get('sort') || ''
+  const defaultSort = categoryOrder === undefined ? 'name' : 'category'
+  const sort = sorts.includes(requestedSort)
+    ? (requestedSort as SortOption)
+    : defaultSort
   return {
     page: integer(search.get('page'), 1, 100000),
     limit: integer(search.get('limit'), 20, 100),
@@ -45,9 +51,8 @@ export function catalogQuery(
     stock: ['in-stock', 'on-order'].includes(search.get('stock') || '')
       ? (search.get('stock') as GetProductsParams['stock'])
       : undefined,
-    sort: sorts.includes(search.get('sort') || '')
-      ? (search.get('sort') as SortOption)
-      : 'name',
+    sort,
+    categoryOrder: sort === 'category' ? categoryOrder || undefined : undefined,
     attributes,
   }
 }

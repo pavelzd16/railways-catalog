@@ -5,6 +5,7 @@ import { fetchFromApi } from '@/renderer/api-fetch'
 import { articlesPage, articleSlugRedirect, catalogSelection, detailRoute, isKnownPath, isUnknownCatalogSelection, legacyCatalogRedirect, normativRedirect, productPath, rendersOnServer, type PageData } from '@/shared/seo/route-data'
 import { movedProductSlug } from '@/shared/seo/product-slug-moves'
 import { catalogQuery, productQueryString } from '@/shared/lib/catalog-query'
+import { catalogCategoryOrder } from '@/shared/lib/category-groups'
 import { normalizeR65Offer } from '@/shared/lib/r65-offers'
 
 export async function data(pageContext: PageContextServer): Promise<PageData> {
@@ -24,9 +25,19 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   const categories = (route && route.kind !== 'article' && route.kind !== 'normativ') || catalog || pathname === '/normativ'
     ? fetchFromApi(apiOrigins, '/api/product-category?limit=100', 8000).then(async (response) => response.ok ? (await response.json()).items : undefined).catch(() => undefined)
     : Promise.resolve(undefined)
-  const catalogKey = catalog ? productQueryString(catalogQuery(url.searchParams, catalog.categorySlug, catalog.subcategorySlug)) : ''
+  const desktopCatalog = pathname === '/catalog' &&
+    !/Android|iPhone|iPad|iPod|Mobile/i.test(pageContext.headers?.['user-agent'] ?? '')
+  if (desktopCatalog) result.desktopCatalog = true
   const catalogProducts = catalog
-    ? fetchFromApi(apiOrigins, `/api/product?${catalogKey}`, 8000).then(async response => response.ok ? await response.json() : null).catch(() => null)
+    ? (async () => {
+        const query = catalogQuery(url.searchParams, catalog.categorySlug, catalog.subcategorySlug, desktopCatalog ? '' : undefined)
+        if (query.sort === 'category') {
+          query.categoryOrder = catalogCategoryOrder((await categories) ?? []) || undefined
+        }
+        const key = productQueryString(query)
+        const response = await fetchFromApi(apiOrigins, `/api/product?${key}`, 8000)
+        return response.ok ? { key, response: await response.json() } : null
+      })().catch(() => null)
     : Promise.resolve(null)
   if (route) {
     try {
@@ -68,10 +79,11 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   if (catalog && !result.categories) result.status = 503
   if (catalog && result.categories && isUnknownCatalogSelection(catalog, result.categories)) result.status = 404
   if (catalog && result.status === 200) {
-    const value = await catalogProducts
-    if (!value || !Array.isArray(value.items) || !value.pagination) result.status = 503
+    const loaded = await catalogProducts
+    const value = loaded?.response
+    if (!loaded || !value || !Array.isArray(value.items) || !value.pagination) result.status = 503
     else if (value.pagination.page > 1 && value.pagination.page > value.pagination.totalPages) result.status = 404
-    else result.catalog = { key: catalogKey, response: value }
+    else result.catalog = loaded
   }
   if (result.product) {
     const canonical = productPath(result.product)

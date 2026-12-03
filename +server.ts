@@ -24,7 +24,9 @@ export default {
     }
     // Страницы — только GET/HEAD, у них нет тела, поэтому запрос можно пересобрать с публичным адресом.
     const page = request.method === 'GET' || request.method === 'HEAD' ? new Request(publicRequestUrl(request.url, siteUrl), request) : request
-    return vike.fetch(page)
+    const response = await vike.fetch(page)
+    if (url.pathname === '/catalog') response.headers.append('Vary', 'User-Agent')
+    return response
   },
   prod: {
     port: Number(process.env.PORT || 3000), hostname: process.env.HOST || '0.0.0.0',

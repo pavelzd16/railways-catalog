@@ -46,7 +46,7 @@ export interface CreateProductDto {
 
 export type UpdateProductDto = Partial<CreateProductDto> & { retainedImages?: string[] };
 
-export type SortOption = 'name' | 'price-asc' | 'price-desc' | 'popular' | 'newest';
+export type SortOption = 'name' | 'category' | 'price-asc' | 'price-desc' | 'popular' | 'newest';
 export type StockFilter = 'all' | 'in-stock' | 'on-order';
 
 export interface GetProductsParams {
@@ -61,5 +61,6 @@ export interface GetProductsParams {
   condition?: ProductCondition | 'all';
   stock?: StockFilter;
   sort?: SortOption;
+  categoryOrder?: string;
   attributes?: Record<string, string>;
 }

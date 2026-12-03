@@ -13,6 +13,7 @@ export type PageData = {
   status: number
   ssr: boolean
   categories?: Category[]
+  desktopCatalog?: boolean
   catalog?: { key: string; response: PaginatedResponse<Product> }
   product?: ProductDetailed
   service?: Service
