@@ -1,8 +1,9 @@
 import { catalogQuery, productQueryString } from '@/shared/lib/catalog-query'
+import { catalogCategoryOrder } from '@/shared/lib/category-groups'
 import { type Category } from '@/entities/category'
 import { productApi, type Product } from '@/entities/product'
 import type { PaginationMeta } from '@/shared/api'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { useCategoryData, usePageData } from '@/shared/seo/page-context'
 
@@ -12,10 +13,20 @@ type FilterStock = 'all' | 'in-stock' | 'on-order'
 import type { FilterState } from '@/features/product-filter/ProductFilter'
 export type { FilterState } from '@/features/product-filter/ProductFilter'
 
+// Соответствует lg, на котором категории становятся боковой панелью.
+const desktopQuery = '(min-width: 64rem)'
+const isDesktop = () => window.matchMedia(desktopQuery).matches
+function subscribeToDesktop(change: () => void) {
+  const media = window.matchMedia(desktopQuery)
+  media.addEventListener('change', change)
+  return () => media.removeEventListener('change', change)
+}
+
 export interface UseCatalogReturn {
   products: Product[]
   categories: Category[]
   currentCategory?: Category
+  desktopAllMaterials: boolean
   currentSubcategory?: Category['subcategories'] extends (infer U)[] | undefined
     ? U
     : never
@@ -31,11 +42,17 @@ export function useCatalog(): UseCatalogReturn {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const { categories } = useCategoryData()
-  const { catalog: preloaded, status } = usePageData()
+  const { catalog: preloaded, status, desktopCatalog } = usePageData()
   const { categorySlug, subcategorySlug } = useParams()
+  const desktop = useSyncExternalStore(subscribeToDesktop, isDesktop, () => desktopCatalog ?? false)
+  const desktopAllMaterials = desktop && !categorySlug
+  const categoryOrder = useMemo(
+    () => desktopAllMaterials ? catalogCategoryOrder(categories) : undefined,
+    [desktopAllMaterials, categories],
+  )
   const query = useMemo(
-    () => catalogQuery(searchParams, categorySlug, subcategorySlug),
-    [searchParams, categorySlug, subcategorySlug],
+    () => catalogQuery(searchParams, categorySlug, subcategorySlug, categoryOrder),
+    [searchParams, categorySlug, subcategorySlug, categoryOrder],
   )
   const key = productQueryString(query)
   const [loaded, setLoaded] = useState(preloaded)
@@ -125,7 +142,8 @@ export function useCatalog(): UseCatalogReturn {
       params.delete('stock')
     }
 
-    if (nextFilters.sort !== 'name') {
+    const defaultSort = desktopAllMaterials ? 'category' : 'name'
+    if (nextFilters.sort !== defaultSort) {
       params.set('sort', nextFilters.sort)
     } else {
       params.delete('sort')
@@ -171,6 +189,7 @@ export function useCatalog(): UseCatalogReturn {
     categories,
     currentCategory,
     currentSubcategory,
+    desktopAllMaterials,
     filterValue,
     pagination,
     loading,

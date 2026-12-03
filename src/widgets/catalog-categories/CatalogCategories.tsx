@@ -6,11 +6,15 @@ import { CategoryIcon } from '@/entities/category/ui/CategoryIcon'
 import { catalogPath } from '@/shared/seo/route-data'
 import { groupCategories } from '@/shared/lib/category-groups'
 
-export function CatalogCategories({ categories }: { categories: Category[] }) {
+export function CatalogCategories({ categories, expandGroupsByDefault }: {
+  categories: Category[]
+  expandGroupsByDefault: boolean
+}) {
   const [params] = useSearchParams()
   const { categorySlug: currentCategory = '', subcategorySlug: currentSubcategory = '' } = useParams()
   const [open, setOpen] = useState(false)
-  const [showAll, setShowAll] = useState(false)
+  const [showAll, setShowAll] = useState<boolean>()
+  const allGroupsOpen = showAll ?? expandGroupsByDefault
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   // Раздел — в пути; поиск и общие фильтры переносим, страницу и фильтры раздела — нет.
   const categoryHref = (category = '', subcategory = '') => {
@@ -74,7 +78,7 @@ export function CatalogCategories({ categories }: { categories: Category[] }) {
             )}
         </Link>
         {groupCategories(categories).map(group => (
-          <details key={group.id} open={showAll || group.categories.some(category => category.slug === currentCategory) || undefined} className="border-t border-border">
+          <details key={group.id} open={allGroupsOpen || group.categories.some(category => category.slug === currentCategory) || undefined} className="border-t border-border">
             <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-bold hover:bg-white">{group.name}</summary>
         {group.categories.map((category) => {
           const selected = category.slug === currentCategory
@@ -152,7 +156,7 @@ export function CatalogCategories({ categories }: { categories: Category[] }) {
         })}
           </details>
         ))}
-        <button type="button" onClick={() => setShowAll(!showAll)} aria-expanded={showAll} className="min-h-11 w-full px-4 py-3 text-left text-sm font-semibold text-primary">{showAll ? 'Свернуть разделы' : `Показать все разделы (${categories.length})`}</button>
+        <button type="button" onClick={() => setShowAll(!allGroupsOpen)} aria-expanded={allGroupsOpen} className="min-h-11 w-full px-4 py-3 text-left text-sm font-semibold text-primary">{allGroupsOpen ? 'Свернуть разделы' : `Показать все разделы (${categories.length})`}</button>
       </nav>
     </aside>
   )

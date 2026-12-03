@@ -15,3 +15,9 @@ export function groupCategories<T extends { slug: string }>(categories: T[]) {
       : group.slugs.includes(category.slug),
   ) })).filter(group => group.categories.length)
 }
+
+export function catalogCategoryOrder(categories: { id: string; slug: string }[]) {
+  return groupCategories(categories)
+    .flatMap((group) => group.categories.map((category) => category.id))
+    .join(',')
+}

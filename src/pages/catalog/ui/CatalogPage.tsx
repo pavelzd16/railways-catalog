@@ -28,6 +28,7 @@ export function CatalogPage() {
     categories,
     currentCategory,
     currentSubcategory,
+    desktopAllMaterials,
     filterValue,
     pagination,
     loading,
@@ -114,7 +115,7 @@ export function CatalogPage() {
           </p>
         </div>
         <div className="grid items-start gap-6 lg:grid-cols-[252px_minmax(0,1fr)]">
-          <CatalogCategories key={category} categories={categories} />
+          <CatalogCategories key={category} categories={categories} expandGroupsByDefault={desktopAllMaterials} />
           <div className="min-w-0">
             {siteSearch && <ContentSearchResults query={siteSearch} />}
             <CatalogToolbar summary={summary}>
@@ -154,6 +155,7 @@ export function CatalogPage() {
                           }
                           className="min-h-11 min-w-0 max-w-full rounded-md border border-border bg-white px-2 text-sm md:min-h-8"
                         >
+                          {desktopAllMaterials && <option value="category">По порядку разделов</option>}
                           <option value="name">По названию</option>
                           <option value="popular">По популярности</option>
                           <option value="newest">Сначала новые</option>
