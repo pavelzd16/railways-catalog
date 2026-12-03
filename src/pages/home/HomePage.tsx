@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Layout } from '@/widgets/Layout'
 import { Hero } from '@/widgets/hero/ui/Hero'
 import { CategoriesCarousel } from '@/widgets/categories-carousel/ui/CategoriesCarousel'
@@ -8,12 +9,16 @@ import { FastenersSection } from '@/widgets/fasteners-section/FastenersSection'
 import { HomeContacts } from '@/widgets/home-contacts/HomeContacts'
 import { HowWeWork } from '@/widgets/how-we-work'
 import { ClientLogos } from '@/widgets/client-logos/ui/ClientLogos'
-import { LeadForm } from '@/widgets/lead-form/LeadForm'
+import { LeadForm, LeadFormFields } from '@/widgets/lead-form/LeadForm'
+import { Dialog } from '@/shared/ui/Dialog'
 
 export function HomePage() {
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const openFeedback = () => setFeedbackOpen(true)
+
   return (
-    <Layout>
-      <Hero />
+    <Layout onOpenFeedback={openFeedback}>
+      <Hero onOpenFeedback={openFeedback} />
       <CategoriesCarousel />
       <PopularProducts />
       <MaterialsServices />
@@ -22,7 +27,16 @@ export function HomePage() {
       <ClientLogos />
       <FastenersSection />
       <HomeContacts />
-      <LeadForm source="Главная" />
+      <LeadForm source="Главная" card />
+      <Dialog
+        open={feedbackOpen}
+        onOpenChange={setFeedbackOpen}
+        title="Заявка на поставку"
+        description="Укажите телефон, по которому мы сможем с вами связаться."
+        className="max-w-[40rem]"
+      >
+        <LeadFormFields source="Главная, окно заявки" />
+      </Dialog>
     </Layout>
   )
 }

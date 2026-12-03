@@ -4,7 +4,7 @@ import { MessengerLinks } from '@/shared/ui/MessengerLinks'
 import { CopyButton, CopyValue } from '@/shared/ui/CopyButton'
 import { useCopy } from '@/shared/ui/use-copy'
 import { emailCopyGoal } from '@/shared/analytics/metrika'
-import { FiDownload, FiPhone } from 'react-icons/fi'
+import { FiDownload, FiPhone, FiSend } from 'react-icons/fi'
 import { useCategories } from '@/entities/category/model/hooks/useCategories'
 import { Button } from '@/shared/ui/Button'
 import { RequestFormModal } from '@/shared/ui/RequestFormModal'
@@ -22,7 +22,7 @@ const companyLinks = [
   ['Контакты', '/contacts'],
 ]
 const COPY_PHONE = 'Скопировать номер телефона'
-export function Footer() {
+export function Footer({ onOpenFeedback }: { onOpenFeedback?: () => void }) {
   const { categories, isLoading } = useCategories()
   const [callbackOpen, setCallbackOpen] = useState(false)
   const email = useCopy('zakaz@prorelsa.ru', emailCopyGoal('Подвал'))
@@ -108,6 +108,12 @@ export function Footer() {
                 <CopyButton state={email} compact label="Скопировать адрес почты" />
               </div>
               <div className="pt-3"><MessengerLinks /></div>
+              {onOpenFeedback && (
+                <Button type="button" size="sm" aria-haspopup="dialog" onClick={onOpenFeedback}>
+                  <FiSend aria-hidden="true" />
+                  Форма обратной связи
+                </Button>
+              )}
               <p className="footer-muted pt-2">
                 422549, Республика Татарстан, г. Зеленодольск, ул. Московская,
                 зд. 4, помещ. 1
