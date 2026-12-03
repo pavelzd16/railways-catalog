@@ -1,14 +1,16 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
 import { isAxiosError } from 'axios'
-import { FaWhatsapp } from 'react-icons/fa'
+import { FaTelegramPlane, FaWhatsapp } from 'react-icons/fa'
 import { FiCheckCircle, FiMail, FiMessageCircle, FiPaperclip, FiPhone, FiSend, FiX } from 'react-icons/fi'
 import { Button } from '@/shared/ui/Button'
+import { CopyButton } from '@/shared/ui/CopyButton'
 import { Input } from '@/shared/ui/Input'
 import { FormField } from '@/shared/ui/FormField'
 import { Checkbox } from '@/shared/ui/Checkbox'
 import { PhoneInput } from '@/shared/ui/PhoneInput'
 import { requestApi } from '@/entities/request/api/request.api'
 import { FORM_GOAL, metrikaReachGoal } from '@/shared/analytics/metrika'
+import { cn } from '@/shared/lib/cn'
 
 const EMAIL = 'zakaz@prorelsa.ru'
 // Форматы и размер ограничены в POST /api/request.
@@ -16,23 +18,34 @@ const MAX_FILE_MB = 10
 const FILE_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx']
 const ACCEPT = FILE_EXTENSIONS.map((ext) => `.${ext}`).join(',')
 const CONTACT_METHODS = [
-  { label: 'Звонок', Icon: FiPhone },
-  { label: 'WhatsApp', Icon: FaWhatsapp },
-  { label: 'Telegram', Icon: FiSend },
-  { label: 'MAX', Icon: FiMessageCircle },
+  { label: 'Звонок', Icon: FiPhone, color: 'bg-foreground' },
+  { label: 'WhatsApp', Icon: FaWhatsapp, color: 'bg-[#12834b]' },
+  { label: 'Telegram', Icon: FaTelegramPlane, color: 'bg-[#087dab]' },
+  { label: 'MAX', Icon: FiMessageCircle, color: 'bg-linear-to-br from-indigo-600 to-violet-600' },
 ]
 const SUCCESS_MESSAGE = 'Заявка отправлена. Свяжемся с вами в течение рабочего дня.'
+const compactFieldHeight = 'h-9! sm:h-[26px]!'
 
 type Errors = Partial<Record<'phone' | 'email' | 'policy', string>>
 
-function LeadEmail() {
+function LeadEmail({ showCopy = false }: { showCopy?: boolean }) {
   return (
     <div className="text-sm">
       <p className="text-muted-foreground">Можно отправить ТЗ письмом</p>
-      <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 font-bold text-primary hover:underline">
-        <FiMail aria-hidden="true" />
-        {EMAIL}
-      </a>
+      <div className="flex items-center gap-2">
+        <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 font-bold text-primary hover:underline">
+          <FiMail aria-hidden="true" />
+          {EMAIL}
+        </a>
+        {showCopy && (
+          <CopyButton
+            compact
+            value={EMAIL}
+            label="Скопировать адрес почты"
+            className="shrink-0 [&>button]:size-7 [&>button]:bg-emerald-700 [&>button]:text-white [&>button:hover]:bg-emerald-800 [&>button:hover]:text-white [&>.copy-hint]:bottom-full [&>.copy-hint]:top-auto [&>.copy-hint]:mt-0 [&>.copy-hint]:mb-1.5"
+          />
+        )}
+      </div>
     </div>
   )
 }
@@ -82,6 +95,7 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [sent, setSent] = useState(false)
+  const textInputClass = stacked ? undefined : `${compactFieldHeight} px-2.5! text-base sm:text-sm`
 
   const clearFile = () => {
     setFile(null)
@@ -159,9 +173,9 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
 
   return (
     <form className="min-w-0 space-y-4 sm:space-y-5" onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
-      <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 sm:gap-y-4">
+      <div className={cn('grid gap-x-4 gap-y-3 sm:grid-cols-2 sm:gap-y-4', !stacked && 'max-w-[25rem] grid-cols-[minmax(0,12rem)]')}>
         <FormField label="Имя" htmlFor={`${uid}-name`}>
-          <Input id={`${uid}-name`} name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" disabled={isSubmitting} />
+          <Input id={`${uid}-name`} name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={textInputClass} disabled={isSubmitting} />
         </FormField>
         <FormField label="Телефон *" htmlFor={`${uid}-phone`} error={errors.phone} messageId={`${uid}-phone-error`}>
           <PhoneInput
@@ -170,7 +184,7 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
             value={phone}
             onChange={setPhone}
             autoComplete="tel"
-            className="h-11 bg-muted/50 px-4"
+            className={cn('bg-muted/50', stacked ? 'h-11 px-4' : `${textInputClass} py-0!`)}
             required
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={errors.phone ? `${uid}-phone-error` : undefined}
@@ -185,13 +199,14 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
+            className={textInputClass}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? `${uid}-email-error` : undefined}
             disabled={isSubmitting}
           />
         </FormField>
         <div className={stacked ? 'min-w-0 space-y-2 sm:col-span-2' : 'min-w-0 space-y-2'}>
-          <span className="text-sm font-bold leading-none">ТЗ, смета или спецификация</span>
+          <span className="text-sm font-bold leading-none">{stacked ? 'ТЗ, смета или спецификация' : 'Файл заявки'}</span>
           <div className="relative flex min-w-0 items-center gap-2">
             <input
               ref={fileInput}
@@ -208,13 +223,16 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
             <label
               htmlFor={`${uid}-file`}
               title={file?.name}
-              className="inline-flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-current/40 px-3 text-sm font-bold text-primary hover:bg-muted peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-50"
+              className={cn(
+                'inline-flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-current/40 text-sm font-bold text-primary hover:bg-muted peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-50',
+                stacked ? 'min-h-11 px-3' : `${compactFieldHeight} px-2.5`,
+              )}
             >
               <FiPaperclip className="shrink-0" aria-hidden="true" />
               <span className="truncate">{file?.name ?? 'Прикрепить файл'}</span>
             </label>
             {(file || fileError) && (
-              <button type="button" onClick={clearFile} aria-label="Убрать файл" className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted" disabled={isSubmitting}>
+              <button type="button" onClick={clearFile} aria-label="Убрать файл" className={cn('flex aspect-square shrink-0 items-center justify-center rounded-lg hover:bg-muted', stacked ? 'h-11' : compactFieldHeight)} disabled={isSubmitting}>
                 <FiX aria-hidden="true" />
               </button>
             )}
@@ -228,17 +246,22 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
 
       <fieldset disabled={isSubmitting} className="min-w-0">
         <legend className="mb-2 text-sm font-bold">Удобный способ связи</legend>
-        <div className="flex flex-wrap gap-2">
-          {CONTACT_METHODS.map(({ label, Icon }) => (
+        <div className={cn('flex flex-wrap', stacked ? 'gap-2' : 'gap-3')}>
+          {CONTACT_METHODS.map(({ label, Icon, color }) => (
             <label
               key={label}
-              className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-bold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${
-                method === label ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-muted/50 hover:border-primary'
-              }`}
+              title={label}
+              className={cn(
+                'inline-flex cursor-pointer items-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',
+                stacked ? 'min-h-11 gap-2 rounded-lg border px-3 text-sm font-bold' : 'size-11 justify-center rounded-full text-white hover:brightness-90',
+                !stacked && color,
+                stacked && (method === label ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-muted/50 hover:border-primary'),
+                !stacked && method === label && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
+              )}
             >
               <input type="radio" name={`${uid}-method`} value={label} checked={method === label} onChange={() => setMethod(label)} className="sr-only" />
-              <Icon className="shrink-0" aria-hidden="true" />
-              {label}
+              <Icon className={cn('shrink-0', !stacked && 'size-5')} aria-hidden="true" />
+              <span className={stacked ? undefined : 'sr-only'}>{label}</span>
             </label>
           ))}
         </div>
@@ -277,7 +300,7 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
             <FiSend aria-hidden="true" />
             {isSubmitting ? 'Отправляем…' : 'Отправить заявку'}
           </Button>
-          {!stacked && <LeadEmail />}
+          {!stacked && <LeadEmail showCopy />}
         </div>
         {submitError && <p className="mt-4 text-sm text-destructive" role="alert">{submitError}</p>}
         <div role="status">
