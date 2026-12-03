@@ -7,6 +7,7 @@ import { MaterialsServices } from '@/widgets/materials-services/MaterialsService
 import { CompanyInfo } from '@/widgets/company-info/CompanyInfo'
 import { FastenersSection } from '@/widgets/fasteners-section/FastenersSection'
 import { HomeContacts } from '@/widgets/home-contacts/HomeContacts'
+import { TurnoutPhoto } from '@/widgets/turnout-photo/TurnoutPhoto'
 import { HowWeWork } from '@/widgets/how-we-work'
 import { ClientLogos } from '@/widgets/client-logos/ui/ClientLogos'
 import { LeadForm, LeadFormFields } from '@/widgets/lead-form/LeadForm'
@@ -27,6 +28,7 @@ export function HomePage() {
       <ClientLogos />
       <FastenersSection />
       <HomeContacts />
+      <TurnoutPhoto />
       <LeadForm source="Главная" card />
       <Dialog
         open={feedbackOpen}
