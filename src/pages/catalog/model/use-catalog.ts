@@ -26,6 +26,7 @@ export interface UseCatalogReturn {
   products: Product[]
   categories: Category[]
   currentCategory?: Category
+  desktop: boolean
   desktopAllMaterials: boolean
   currentSubcategory?: Category['subcategories'] extends (infer U)[] | undefined
     ? U
@@ -189,6 +190,7 @@ export function useCatalog(): UseCatalogReturn {
     categories,
     currentCategory,
     currentSubcategory,
+    desktop,
     desktopAllMaterials,
     filterValue,
     pagination,
