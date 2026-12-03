@@ -8,6 +8,7 @@ import { formatSpec, plainText } from '@/shared/lib/plain-text'
 import { primaryRailPrice } from '@/shared/lib/price-convert'
 import { getImageUrl } from '@/shared/lib/product-helpers'
 import { productPath } from '@/shared/seo/route-data'
+import { Dialog } from '@/shared/ui/Dialog'
 import { ProductImage } from '@/shared/ui/ProductImage'
 import { PriceNote } from '@/shared/ui/PriceNote'
 import { RequestFormModal } from '@/shared/ui/RequestFormModal'
@@ -22,6 +23,7 @@ export function CatalogList({
   searchAllHref?: string
 }) {
   const [requestedProduct, setRequestedProduct] = useState<Product | null>(null)
+  const [preview, setPreview] = useState<{ src: string; title: string; href: string } | null>(null)
   if (!products.length)
     return (
       <div className="rounded-lg border border-border bg-muted px-6 py-14 text-center">
@@ -63,6 +65,21 @@ export function CatalogList({
         </thead>
         <tbody>
           {products.map((product) => {
+            const href = productPath(product)
+            const imageSrc = getImageUrl(product.images[0] ?? '')
+            const thumbnail = (
+              <ProductImage
+                src={imageSrc}
+                alt={product.title}
+                loading="lazy"
+                sizes="(min-width: 48rem) 80px, 64px"
+                width={88}
+                height={88}
+                className="h-full w-full object-contain"
+                fallbackClassName="h-full w-full rounded-md"
+                iconClassName="h-6 w-6"
+              />
+            )
             const weightSpec = product.specs?.find((spec) =>
               /масса|вес|weight/i.test(spec.label),
             )
@@ -85,27 +102,22 @@ export function CatalogList({
               <tr key={product.id}>
                 <td className="catalog-list-name">
                   <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                    <Link
-                      to={productPath(product)}
-                      aria-hidden="true"
-                      tabIndex={-1}
-                      className="catalog-list-image"
-                    >
-                      <ProductImage
-                        src={getImageUrl(product.images[0] ?? '')}
-                        alt={product.title}
-                        loading="lazy"
-                        sizes="88px"
-                        width={88}
-                        height={88}
-                        className="h-full w-full object-contain"
-                        fallbackClassName="h-full w-full rounded-md"
-                        iconClassName="h-6 w-6"
-                      />
-                    </Link>
+                    {imageSrc ? (
+                      <button
+                        type="button"
+                        aria-label={`Увеличить фото: ${product.title}`}
+                        aria-haspopup="dialog"
+                        onClick={() => setPreview({ src: imageSrc, title: product.title, href })}
+                        className="catalog-list-image cursor-zoom-in hover:ring-1 hover:ring-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        {thumbnail}
+                      </button>
+                    ) : (
+                      <div className="catalog-list-image">{thumbnail}</div>
+                    )}
                     <div className="min-w-0">
                       <Link
-                        to={productPath(product)}
+                        to={href}
                         className="block text-sm font-bold leading-6 break-words transition-colors hover:text-primary xl:text-base"
                       >
                         {product.title}
@@ -161,6 +173,34 @@ export function CatalogList({
           })}
         </tbody>
       </table>
+      <Dialog
+        open={preview !== null}
+        onOpenChange={(open) => {
+          if (!open) setPreview(null)
+        }}
+        title={preview?.title}
+        className="sm:max-w-4xl"
+        footer={preview && (
+          <div className="flex justify-end">
+            <Link
+              to={preview.href}
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-accent px-4 py-2 font-semibold text-accent-foreground transition-colors hover:bg-[#E85E14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-auto"
+            >
+              Открыть товар
+            </Link>
+          </div>
+        )}
+      >
+        {preview && (
+          <ProductImage
+            src={preview.src}
+            alt={preview.title}
+            sizes="(min-width: 58rem) 53rem, (min-width: 40rem) calc(100vw - 5rem), calc(100vw - 4rem)"
+            className="mx-auto block max-h-[60dvh] w-full object-contain"
+            fallbackClassName="h-40 rounded-md"
+          />
+        )}
+      </Dialog>
       <RequestFormModal
         open={!!requestedProduct}
         onOpenChange={(open) => {
