@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useState, type RefObject } from 'react'
 import { turnoutPoints, type TurnoutPoint } from './turnout-photo-data'
 
 const stepDelay = 3_000
@@ -62,9 +62,9 @@ export function useTurnoutPlayback(viewportRef: RefObject<HTMLDivElement | null>
     setPlayback((state) => ({ ...state, resumeAt }))
   }
 
-  function clearSelection() {
-    setPlayback((state) => ({ ...state, selection: null }))
-  }
+  const clearSelection = useCallback(() => {
+    setPlayback((state) => state.selection ? { ...state, selection: null } : state)
+  }, [])
 
   const selection = showAll && playback.selection?.mode === 'auto' ? null : playback.selection
   return { selection, select, pause, clearSelection }

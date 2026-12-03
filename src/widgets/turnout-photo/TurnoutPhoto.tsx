@@ -88,12 +88,13 @@ function PhotoCaptions({ onSelect }: { onSelect: SelectPoint }) {
   )
 }
 
-function TurnoutFlag({ selection, viewportRef, headerRef, id, onClose, onInteract }: {
+function TurnoutFlag({ selection, viewportRef, headerRef, id, onClose, onDismiss, onInteract }: {
   selection: TurnoutSelection
   viewportRef: RefObject<HTMLDivElement | null>
   headerRef: RefObject<HTMLDivElement | null>
   id: string
   onClose: () => void
+  onDismiss: () => void
   onInteract: () => void
 }) {
   const layerRef = useRef<HTMLDivElement>(null)
@@ -151,6 +152,22 @@ function TurnoutFlag({ selection, viewportRef, headerRef, id, onClose, onInterac
   useEffect(() => {
     if (focusOnOpen) cardRef.current?.focus({ preventScroll: true })
   }, [focusOnOpen])
+
+  useEffect(() => {
+    if (!manual) return
+
+    const dismissOutside = (event: Event) => {
+      const target = event.target
+      if (!(target instanceof Element) || cardRef.current?.contains(target)) return
+
+      const trigger = target.closest('.turnout-photo__point, .turnout-photo__caption--linked')
+      if (trigger && viewportRef.current?.contains(trigger)) return
+      onDismiss()
+    }
+
+    document.addEventListener('click', dismissOutside, true)
+    return () => document.removeEventListener('click', dismissOutside, true)
+  }, [manual, onDismiss, viewportRef])
 
   return (
     <div ref={layerRef} className="turnout-photo__flag-layer" data-mode={mode} aria-hidden={!manual || undefined}>
@@ -289,6 +306,7 @@ export function TurnoutPhoto() {
               headerRef={headerRef}
               id={flagId}
               onClose={closeFlag}
+              onDismiss={clearSelection}
               onInteract={pause}
             />
           )}
