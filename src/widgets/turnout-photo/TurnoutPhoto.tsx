@@ -1,9 +1,9 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
-import { FiArrowUpRight } from 'react-icons/fi'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react'
+import { FiArrowUpRight, FiX } from 'react-icons/fi'
 import { Link } from 'react-router'
 import { Button } from '@/shared/ui/Button'
-import { Dialog } from '@/shared/ui/Dialog'
 import { photoHeight, photoWidth, turnoutCatalog, turnoutPoints, turnoutProducts, type TurnoutCatalogEntry, type TurnoutPoint } from './turnout-photo-data'
+import { useTurnoutPlayback, type TurnoutSelection } from './use-turnout-playback'
 import './turnout-photo.css'
 
 const photo = '/photo/strelochnyy-perevod.webp'
@@ -48,7 +48,9 @@ function ProductLinks({ entry }: { entry: TurnoutCatalogEntry }) {
   )
 }
 
-function PhotoCaptions({ onSelect }: { onSelect: (point: TurnoutPoint) => void }) {
+type SelectPoint = (point: TurnoutPoint, event: MouseEvent<HTMLButtonElement>) => void
+
+function PhotoCaptions({ onSelect }: { onSelect: SelectPoint }) {
   return (
     <div className="turnout-photo__captions absolute inset-0 hidden pointer-events-none xl:block">
       <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${photoWidth} ${photoHeight}`} aria-hidden="true">
@@ -77,7 +79,7 @@ function PhotoCaptions({ onSelect }: { onSelect: (point: TurnoutPoint) => void }
         }
 
         return (
-          <button key={point.name} type="button" className="turnout-photo__caption turnout-photo__caption--linked" style={style} aria-haspopup="dialog" onClick={() => onSelect(point)}>
+          <button key={point.name} type="button" className="turnout-photo__caption turnout-photo__caption--linked" style={style} onClick={(event) => onSelect(point, event)}>
             {caption}
           </button>
         )
@@ -86,13 +88,141 @@ function PhotoCaptions({ onSelect }: { onSelect: (point: TurnoutPoint) => void }
   )
 }
 
+function TurnoutFlag({ selection, viewportRef, headerRef, id, onClose, onDismiss, onInteract }: {
+  selection: TurnoutSelection
+  viewportRef: RefObject<HTMLDivElement | null>
+  headerRef: RefObject<HTMLDivElement | null>
+  id: string
+  onClose: () => void
+  onDismiss: () => void
+  onInteract: () => void
+}) {
+  const layerRef = useRef<HTMLDivElement>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
+  const nameId = useId()
+  const { point, mode, focusOnOpen } = selection
+  const manual = mode === 'manual'
+  const entry = manual ? turnoutCatalog[point.name] : undefined
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current
+    const image = viewport?.firstElementChild
+    const layer = layerRef.current
+    if (!viewport || !image || !layer) return
+
+    // Measure against the visible viewport because the photo can pan on narrow screens.
+    const gutter = 12
+    const stem = 24
+    const updatePosition = () => {
+      const { clientWidth, scrollLeft } = viewport
+      const x = point.x / photoWidth * image.clientWidth - scrollLeft
+      const y = point.y / photoHeight * image.clientHeight
+      const above = y - (headerRef.current?.offsetHeight ?? 0) - stem - gutter
+      const below = image.clientHeight - y - stem - gutter
+      const openBelow = above < (entry ? 188 : 52) && below > above
+      const width = Math.min(entry ? 336 : 238, clientWidth - 2 * gutter)
+      const left = Math.min(Math.max(x - 10, gutter), clientWidth - width - gutter)
+      layer.dataset.direction = openBelow ? 'down' : 'up'
+      layer.style.visibility = x < 0 || x > clientWidth ? 'hidden' : 'visible'
+      layer.style.setProperty('--flag-x', `${x}px`)
+      layer.style.setProperty('--flag-y', `${y}px`)
+      layer.style.setProperty('--flag-left', `${left}px`)
+      layer.style.setProperty('--flag-width', `${width}px`)
+      layer.style.setProperty('--flag-max-height', `${Math.max(52, openBelow ? below : above)}px`)
+      layer.style.setProperty('--flag-stem', `${stem}px`)
+    }
+
+    const imageX = point.x / photoWidth * image.clientWidth
+    const visibleX = imageX - viewport.scrollLeft
+    if (!manual && (visibleX < 36 || visibleX > viewport.clientWidth - 36)) {
+      viewport.scrollLeft = imageX - viewport.clientWidth / 2
+    }
+    updatePosition()
+
+    const resize = new ResizeObserver(updatePosition)
+    resize.observe(viewport)
+    if (headerRef.current) resize.observe(headerRef.current)
+    viewport.addEventListener('scroll', updatePosition, { passive: true })
+    return () => {
+      resize.disconnect()
+      viewport.removeEventListener('scroll', updatePosition)
+    }
+  }, [entry, headerRef, manual, point, viewportRef])
+
+  useEffect(() => {
+    if (focusOnOpen) cardRef.current?.focus({ preventScroll: true })
+  }, [focusOnOpen])
+
+  useEffect(() => {
+    if (!manual) return
+
+    const dismissOutside = (event: Event) => {
+      const target = event.target
+      if (!(target instanceof Element) || cardRef.current?.contains(target)) return
+
+      const trigger = target.closest('.turnout-photo__point, .turnout-photo__caption--linked')
+      if (trigger && viewportRef.current?.contains(trigger)) return
+      onDismiss()
+    }
+
+    document.addEventListener('click', dismissOutside, true)
+    return () => document.removeEventListener('click', dismissOutside, true)
+  }, [manual, onDismiss, viewportRef])
+
+  return (
+    <div ref={layerRef} className="turnout-photo__flag-layer" data-mode={mode} aria-hidden={!manual || undefined}>
+      <span className="turnout-photo__flag-stem" aria-hidden="true" />
+      <div className="turnout-photo__flag-position">
+        <div
+          id={id}
+          ref={cardRef}
+          className="turnout-photo__flag"
+          tabIndex={manual ? -1 : undefined}
+          role={manual ? 'region' : undefined}
+          aria-labelledby={manual ? nameId : undefined}
+          onPointerEnter={manual ? onInteract : undefined}
+          onFocusCapture={manual ? (event) => { if (event.currentTarget !== event.target) onInteract() } : undefined}
+        >
+          <div className="turnout-photo__flag-title">
+            <h3 id={nameId}>{point.name}</h3>
+            {manual && (
+              <button type="button" aria-label="Закрыть подпись" onClick={onClose} className="turnout-photo__flag-close">
+                <FiX aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          {entry && (
+            <div className="turnout-photo__flag-products">
+              {entry.note && <p className="mb-2 text-xs text-muted-foreground">{entry.note}</p>}
+              <ProductLinks entry={entry} />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function TurnoutPhoto() {
   const titleId = useId()
   const figureId = useId()
+  const flagId = useId()
   const viewportRef = useRef<HTMLDivElement>(null)
-  const [selected, setSelected] = useState<TurnoutPoint | null>(null)
+  const headerRef = useRef<HTMLDivElement>(null)
+  const openerRef = useRef<HTMLButtonElement>(null)
   const [showAll, setShowAll] = useState(false)
-  const selectedCatalog = selected ? turnoutCatalog[selected.name] : undefined
+  const { selection, select, pause, clearSelection } = useTurnoutPlayback(viewportRef, showAll)
+
+  const selectPoint: SelectPoint = (point, event) => {
+    openerRef.current = event.currentTarget
+    select(point, event.detail === 0)
+  }
+
+  const closeFlag = () => {
+    const opener = openerRef.current
+    clearSelection()
+    opener?.focus({ preventScroll: true })
+  }
 
   useEffect(() => {
     const viewport = viewportRef.current
@@ -100,87 +230,106 @@ export function TurnoutPhoto() {
   }, [])
 
   return (
-    <section className="border-t border-border bg-white py-10 md:py-14" aria-labelledby={titleId}>
-      <div className="container mx-auto px-6 xl:px-8">
-        <div className="mx-auto max-w-[84rem]">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 id={titleId} className="section-title">Стрелочный перевод в деталях</h2>
+    <section id="turnout-details" className="turnout-photo bg-white" aria-labelledby={titleId}>
+      <figure id={figureId}>
+        <div
+          className="turnout-photo__scene"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && selection?.mode === 'manual') {
+              event.stopPropagation()
+              closeFlag()
+            }
+          }}
+        >
+          <div ref={headerRef} className="turnout-photo__header">
+            <h2 id={titleId} className="turnout-photo__title">Стрелочный перевод в деталях</h2>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="ml-auto min-w-36 whitespace-nowrap"
+              className="turnout-photo__show-all"
               aria-controls={figureId}
               aria-pressed={showAll}
-              onClick={() => setShowAll((value) => !value)}
+              onClick={() => {
+                clearSelection()
+                setShowAll((value) => !value)
+              }}
             >
               {showAll ? 'Скрыть все' : 'Показать все'}
             </Button>
           </div>
 
-          <figure id={figureId}>
-            <div ref={viewportRef} className="turnout-photo__viewport overflow-x-auto rounded-xl border border-border" role="group" aria-label="Интерактивная фотография стрелочного перевода">
-              <div className="turnout-photo__image relative min-w-[42rem] sm:min-w-0">
-                <img
-                  src={photo}
-                  srcSet={`${photoSmall} 836w, ${photo} ${photoWidth}w`}
-                  sizes="(max-width: 719px) 672px, (max-width: 1408px) calc(100vw - 3rem), 1344px"
-                  width={photoWidth}
-                  height={photoHeight}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  alt="Стрелочный перевод с рельсами, тягами и электроприводом на летнем железнодорожном пути"
-                  className="block h-auto w-full"
-                />
+          <div ref={viewportRef} className="turnout-photo__viewport overflow-x-auto" role="group" aria-label="Интерактивная фотография стрелочного перевода">
+            <div className="turnout-photo__image relative min-w-[42rem] sm:min-w-0">
+              <img
+                src={photo}
+                srcSet={`${photoSmall} 836w, ${photo} ${photoWidth}w`}
+                sizes="(max-width: 639px) 672px, 100vw"
+                width={photoWidth}
+                height={photoHeight}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                alt="Стрелочный перевод с рельсами, тягами и электроприводом на летнем железнодорожном пути"
+                className="block h-auto w-full"
+              />
 
-                {showAll && <PhotoCaptions onSelect={setSelected} />}
+              {showAll && <PhotoCaptions onSelect={selectPoint} />}
 
-                {turnoutPoints.map((point) => (
+              {turnoutPoints.map((point) => {
+                const active = selection?.point === point
+                const expanded = active && selection?.mode === 'manual'
+                return (
                   <button
                     key={point.name}
                     type="button"
                     className="turnout-photo__point"
                     style={pointPosition(point)}
                     aria-label={point.name}
-                    aria-haspopup="dialog"
-                    onClick={() => setSelected(point)}
+                    aria-expanded={expanded}
+                    aria-controls={expanded ? flagId : undefined}
+                    data-active={active || undefined}
+                    onClick={(event) => selectPoint(point, event)}
                   >
                     <span aria-hidden="true" />
                   </button>
-                ))}
-              </div>
+                )
+              })}
             </div>
+          </div>
 
-            <figcaption className="mt-2 text-sm text-muted-foreground sm:sr-only">
-              Нажмите на точку, чтобы открыть деталь. На узком экране фото можно прокрутить вбок.
-            </figcaption>
-
-            {showAll && (
-              <ul className="turnout-photo__parts mt-5 grid gap-2 sm:grid-cols-2 xl:hidden" aria-label="Детали стрелочного перевода">
-                {turnoutPoints.map((point) => {
-                  const entry = turnoutCatalog[point.name]
-                  return (
-                    <li key={point.name} className="min-w-0 rounded-lg border border-border bg-card p-3">
-                      <p className="text-sm font-semibold">{point.name}</p>
-                      {entry && <div className="mt-2"><ProductLinks entry={entry} /></div>}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </figure>
-
-          <Dialog
-            open={selected !== null}
-            onOpenChange={(open) => { if (!open) setSelected(null) }}
-            title={selected?.name}
-            description={selectedCatalog?.note}
-          >
-            {selectedCatalog && <ProductLinks entry={selectedCatalog} />}
-          </Dialog>
+          {selection && (
+            <TurnoutFlag
+              key={`${selection.mode}-${selection.point.name}`}
+              selection={selection}
+              viewportRef={viewportRef}
+              headerRef={headerRef}
+              id={flagId}
+              onClose={closeFlag}
+              onDismiss={clearSelection}
+              onInteract={pause}
+            />
+          )}
         </div>
-      </div>
+
+        <figcaption className="px-4 py-2 text-sm text-muted-foreground sm:sr-only">
+          Проведите по фото в сторону, чтобы увидеть крайние точки.
+        </figcaption>
+
+        {showAll && (
+          <ul className="turnout-photo__parts container mx-auto grid gap-2 px-4 py-4 sm:grid-cols-2 xl:hidden" aria-label="Детали стрелочного перевода">
+            {turnoutPoints.map((point) => {
+              const entry = turnoutCatalog[point.name]
+              return (
+                <li key={point.name} className="min-w-0 rounded-lg border border-border bg-card p-3">
+                  <p className="text-sm font-semibold">{point.name}</p>
+                  {entry && <div className="mt-2"><ProductLinks entry={entry} /></div>}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </figure>
     </section>
   )
 }
