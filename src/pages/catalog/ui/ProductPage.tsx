@@ -175,12 +175,12 @@ export function ProductPage() {
 
         <div className="mb-14 grid grid-cols-1 gap-8 lg:grid-cols-2">
           <div className="min-w-0">
-            <div className="mb-4 aspect-4/3 overflow-hidden rounded-xl border border-border bg-muted">
+            <div className="mb-4 aspect-4/3 overflow-hidden rounded-xl border border-border bg-white">
               <ProductImage
                 src={getImageUrl(selectedProductImage)}
                 alt={product.title}
                 sizes="(min-width: 1024px) 600px, calc(100vw - 34px)"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
                 fallbackClassName="h-full w-full"
                 iconClassName="h-24 w-24"
               />
@@ -193,7 +193,7 @@ export function ProductPage() {
                     key={`${image}-${index}`}
                     type="button"
                     onClick={() => setSelectedImage(index)}
-                    className={`h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-muted transition-colors ${
+                    className={`h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition-colors ${
                       selectedImage === index
                         ? 'border-primary'
                         : 'border-transparent hover:border-primary'
@@ -203,7 +203,7 @@ export function ProductPage() {
                       src={getImageUrl(image)}
                       alt={`${product.title}, фото ${index + 1}`}
                       sizes="80px"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                       fallbackClassName="h-full w-full"
                       iconClassName="h-8 w-8"
                     />

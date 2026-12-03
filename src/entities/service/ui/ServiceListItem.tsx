@@ -13,13 +13,13 @@ export function ServiceListItem({ service }: ServiceListItemProps) {
     <Link to={`/services/${service.slug}`} className="block">
       <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-6 hover:border-[hsl(var(--primary))/0.5] transition-all duration-300">
         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
-          <div className="h-24 w-24 md:h-32 md:w-32 flex-shrink-0 overflow-hidden rounded-lg bg-muted">
+          <div className="aspect-[3/2] w-36 shrink-0 overflow-hidden rounded-lg bg-muted md:w-48">
             {service.image ? (
               <UploadImg
                 src={getImageUrl(service.image)}
-                sizes="128px"
+                sizes="(min-width: 768px) 192px, 144px"
                 alt={service.title}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-muted-foreground">

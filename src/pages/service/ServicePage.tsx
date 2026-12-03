@@ -71,13 +71,13 @@ export function ServicePage() {
               </Link>
 
               <div className="flex flex-col md:flex-row items-start gap-6 mb-4">
-                <div className="h-32 w-32 md:h-40 md:w-40 flex-shrink-0 overflow-hidden rounded-xl bg-muted">
+                <div className="aspect-[3/2] w-48 shrink-0 overflow-hidden rounded-xl bg-muted md:w-60">
                   {service.image ? (
                     <UploadImg
                       src={getImageUrl(service.image)}
-                      sizes="160px"
+                      sizes="(min-width: 768px) 240px, 192px"
                       alt={`${service.title} — услуга от компании INVIA`}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                       loading="eager"
                     />
                   ) : (
