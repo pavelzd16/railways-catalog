@@ -6,7 +6,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #182531;
+  background: hsl(var(--muted));
 }
 
 .turnout-photo__header {
@@ -53,6 +53,10 @@
 
 .turnout-photo__image {
   container-type: inline-size;
+}
+
+.turnout-photo__image > img {
+  opacity: 0.75;
 }
 
 .turnout-photo__point {
