@@ -1,4 +1,5 @@
 import { catalogQuery, productQueryString } from '@/shared/lib/catalog-query'
+import { loadCatalogResults, type CatalogResults } from '@/shared/lib/catalog-results'
 import { catalogCategoryOrder } from '@/shared/lib/category-groups'
 import { type Category } from '@/entities/category'
 import { productApi, type Product } from '@/entities/product'
@@ -33,6 +34,7 @@ export interface UseCatalogReturn {
     : never
   filterValue: FilterState
   pagination: PaginationMeta
+  otherSections: CatalogResults['otherSections']
   loading: boolean
   error: string | null
   handleFilterChange: (nextFilters: FilterState) => void
@@ -95,11 +97,10 @@ export function useCatalog(): UseCatalogReturn {
   useEffect(() => {
     if (current) return
     let cancelled = false
-    productApi
-      .getAll(query)
-      .then((response) => {
+    loadCatalogResults(query, productApi.getAll)
+      .then((results) => {
         if (!cancelled) {
-          setLoaded({ key, response })
+          setLoaded({ key, ...results })
           setFailure(null)
         }
       })
@@ -194,6 +195,7 @@ export function useCatalog(): UseCatalogReturn {
     desktopAllMaterials,
     filterValue,
     pagination,
+    otherSections: current?.otherSections,
     loading,
     error,
     handleFilterChange,

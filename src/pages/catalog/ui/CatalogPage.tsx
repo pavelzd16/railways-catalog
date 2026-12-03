@@ -32,6 +32,7 @@ export function CatalogPage() {
     desktopAllMaterials,
     filterValue,
     pagination,
+    otherSections,
     loading,
     error,
     handleFilterChange,
@@ -65,20 +66,11 @@ export function CatalogPage() {
     : category
       ? undefined
       : 'Поиск по всем материалам'
-  // Тот же запрос и общие фильтры, но без раздела и его собственных параметров.
-  const searchAll = new URLSearchParams(params)
-  for (const key of Array.from(searchAll.keys()))
-    if (
-      key === 'page' ||
-      key.startsWith('attribute_')
-    )
-      searchAll.delete(key)
-  const searchAllHref =
-    filterValue.search && category
-      ? `/catalog?${searchAll}`
-      : undefined
+  const showingOtherSections = otherSections === 'found'
+  const emptyInSection = !!category && !!filterValue.search.trim() &&
+    (showingOtherSections || pagination.total === 0)
   const shown =
-    !loading && pagination.total > 0
+    !loading && !showingOtherSections && pagination.total > 0
       ? `Показано ${(pagination.page - 1) * pagination.limit + 1}–${Math.min(pagination.page * pagination.limit, pagination.total)} из ${pagination.total}`
       : ''
   const info =
@@ -92,9 +84,11 @@ export function CatalogPage() {
     ? categoryTexts[catalogPath(category, subcategorySlug)]
     : undefined
   const pageText = pagination.page <= 1 ? text : undefined
-  const foundCount = siteSearch
-    ? `Найдено товаров: ${pagination.total}`
-    : `Найдено позиций: ${pagination.total}`
+  const foundCount = showingOtherSections
+    ? `Найдено в других разделах: ${pagination.total}`
+    : siteSearch
+      ? `Найдено товаров: ${pagination.total}`
+      : `Найдено позиций: ${pagination.total}`
   return (
     <Layout>
       <div className="container mx-auto px-6 py-10 xl:px-8">
@@ -194,7 +188,28 @@ export function CatalogPage() {
                   {error}. Обновите страницу или измените фильтры.
                 </p>
               ) : (
-                <CatalogList products={products} searchAllHref={searchAllHref} />
+                <>
+                  {emptyInSection && (
+                    <div className="rounded-lg border border-border bg-muted px-4 py-8 text-center sm:px-6 sm:py-10">
+                      <h2 className="text-2xl font-bold sm:text-3xl">
+                        В данном разделе товара не найдено
+                      </h2>
+                      {showingOtherSections ? (
+                        <h3 className="mt-3 text-lg font-semibold sm:text-xl">
+                          Похожие товары в других разделах
+                        </h3>
+                      ) : (
+                        <p className="mt-3 text-muted-foreground">
+                          {otherSections === 'unavailable'
+                            ? 'Не удалось проверить другие разделы. Обновите страницу.'
+                            : 'В других разделах тоже ничего не найдено. Измените запрос или сбросьте фильтры.'}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {showingOtherSections && <hr className="my-4 h-2 rounded-full border-0 bg-border" />}
+                  {(!emptyInSection || showingOtherSections) && <CatalogList products={products} />}
+                </>
               )}
             </div>
             {!loading && pagination.totalPages > 1 && (

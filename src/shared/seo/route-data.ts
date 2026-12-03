@@ -3,8 +3,8 @@ import type { ProductDetailed } from '@/entities/product/api/product.api'
 import type { Service } from '@/entities/service/model/types'
 import type { ArticleFull, ArticleListItem } from '@/entities/article/model/types'
 import type { NormDocumentFull, NormListItem } from '@/entities/normativ/model/types'
-import type { Product } from '@/entities/product/model/types'
 import type { PaginatedResponse } from '@/shared/api'
+import type { CatalogResults } from '../lib/catalog-results'
 
 export type DetailRoute = { kind: 'product' | 'service' | 'article' | 'normativ'; slug: string }
 export type PageData = {
@@ -14,7 +14,7 @@ export type PageData = {
   ssr: boolean
   categories?: Category[]
   desktopCatalog?: boolean
-  catalog?: { key: string; response: PaginatedResponse<Product> }
+  catalog?: { key: string } & CatalogResults
   product?: ProductDetailed
   service?: Service
   article?: ArticleFull

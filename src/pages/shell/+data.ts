@@ -5,6 +5,7 @@ import { fetchFromApi } from '@/renderer/api-fetch'
 import { articlesPage, articleSlugRedirect, catalogSelection, detailRoute, isKnownPath, isUnknownCatalogSelection, legacyCatalogRedirect, normativRedirect, productPath, rendersOnServer, type PageData } from '@/shared/seo/route-data'
 import { movedProductSlug } from '@/shared/seo/product-slug-moves'
 import { catalogQuery, productQueryString } from '@/shared/lib/catalog-query'
+import { loadCatalogResults } from '@/shared/lib/catalog-results'
 import { catalogCategoryOrder } from '@/shared/lib/category-groups'
 import { normalizeR65Offer } from '@/shared/lib/r65-offers'
 
@@ -36,8 +37,16 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
           query.categoryOrder = catalogCategoryOrder((await categories) ?? []) || undefined
         }
         const key = productQueryString(query)
-        const response = await fetchFromApi(apiOrigins, `/api/product?${key}`, 8000)
-        return response.ok ? { key, response: await response.json() } : null
+        const results = await loadCatalogResults(query, async (params) => {
+          const response = await fetchFromApi(apiOrigins, `/api/product?${productQueryString(params)}`, 8000)
+          if (!response.ok) throw new Error('Не удалось получить товары')
+          const value = await response.json()
+          if (!value || !Array.isArray(value.items) || !value.pagination) {
+            throw new Error('Некорректный ответ каталога')
+          }
+          return value
+        })
+        return { key, ...results }
       })().catch(() => null)
     : Promise.resolve(null)
   if (route) {
@@ -81,9 +90,8 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   if (catalog && result.categories && isUnknownCatalogSelection(catalog, result.categories)) result.status = 404
   if (catalog && result.status === 200) {
     const loaded = await catalogProducts
-    const value = loaded?.response
-    if (!loaded || !value || !Array.isArray(value.items) || !value.pagination) result.status = 503
-    else if (value.pagination.page > 1 && value.pagination.page > value.pagination.totalPages) result.status = 404
+    if (!loaded) result.status = 503
+    else if (loaded.response.pagination.page > 1 && loaded.response.pagination.page > loaded.response.pagination.totalPages) result.status = 404
     else result.catalog = loaded
   }
   if (result.product) {
