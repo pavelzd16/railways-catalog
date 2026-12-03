@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
-import { FiArrowRight } from 'react-icons/fi'
+import { FiArrowRight, FiSend } from 'react-icons/fi'
 import { HomeCategoriesSidebar } from '@/widgets/home-categories-sidebar/HomeCategoriesSidebar'
 import { POSITIONS_CAPTION, positionsValue } from '@/shared/lib/positions-count'
 
-export function Hero() {
+export function Hero({ onOpenFeedback }: { onOpenFeedback: () => void }) {
   const sectionRef = useRef<HTMLElement>(null)
   useEffect(() => {
     // The hero fills the first screen below the header. Measure only at the
@@ -64,6 +64,15 @@ export function Hero() {
               Открыть каталог
               <FiArrowRight />
             </Link>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={onOpenFeedback}
+              className="inline-flex min-h-14 items-center justify-center gap-3 rounded-lg border border-white/65 bg-black/25 px-6 py-3 font-bold text-white transition-colors hover:bg-white hover:text-foreground"
+            >
+              <FiSend aria-hidden="true" />
+              Запросить расчёт
+            </button>
           </div>
           {/* Четыре цифры: на телефоне — два на два, с 640 px — в один ряд. */}
           <dl className="hero-enter hero-delay-3 mt-10 grid max-w-3xl grid-cols-2 gap-x-4 gap-y-6 border-t border-white/25 pt-7 sm:grid-cols-4 md:gap-x-10">
