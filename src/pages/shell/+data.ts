@@ -25,12 +25,13 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   const categories = (route && route.kind !== 'article' && route.kind !== 'normativ') || catalog || pathname === '/normativ'
     ? fetchFromApi(apiOrigins, '/api/product-category?limit=100', 8000).then(async (response) => response.ok ? (await response.json()).items : undefined).catch(() => undefined)
     : Promise.resolve(undefined)
-  const desktopCatalog = pathname === '/catalog' &&
+  const desktopCatalog = !!catalog &&
     !/Android|iPhone|iPad|iPod|Mobile/i.test(pageContext.headers?.['user-agent'] ?? '')
   if (desktopCatalog) result.desktopCatalog = true
   const catalogProducts = catalog
     ? (async () => {
-        const query = catalogQuery(url.searchParams, catalog.categorySlug, catalog.subcategorySlug, desktopCatalog ? '' : undefined)
+        const categoryOrder = desktopCatalog && !catalog.categorySlug ? '' : undefined
+        const query = catalogQuery(url.searchParams, catalog.categorySlug, catalog.subcategorySlug, categoryOrder)
         if (query.sort === 'category') {
           query.categoryOrder = catalogCategoryOrder((await categories) ?? []) || undefined
         }

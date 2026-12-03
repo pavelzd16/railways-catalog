@@ -6,14 +6,20 @@ import { CategoryIcon } from '@/entities/category/ui/CategoryIcon'
 import { catalogPath } from '@/shared/seo/route-data'
 import { groupCategories } from '@/shared/lib/category-groups'
 
-export function CatalogCategories({ categories }: { categories: Category[] }) {
+export function CatalogCategories({ categories, expandGroupsByDefault }: {
+  categories: Category[]
+  expandGroupsByDefault: boolean
+}) {
   const [params] = useSearchParams()
   const { categorySlug: currentCategory = '', subcategorySlug: currentSubcategory = '' } = useParams()
-  const [open, setOpen] = useState(true)
-  const [collapsedGroups, setCollapsedGroups] = useState<string[]>([])
+  const [open, setOpen] = useState(false)
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
-  const groups = groupCategories(categories)
-  const hasOpenGroups = groups.some((group) => !collapsedGroups.includes(group.id))
+  const groups = groupCategories(categories).map((group) => ({
+    ...group,
+    open: expandedGroups[group.id] ?? expandGroupsByDefault,
+  }))
+  const hasOpenGroups = groups.some((group) => group.open)
   // Раздел — в пути; поиск и общие фильтры переносим, страницу и фильтры раздела — нет.
   const categoryHref = (category = '', subcategory = '') => {
     const next = new URLSearchParams(params)
@@ -75,16 +81,12 @@ export function CatalogCategories({ categories }: { categories: Category[] }) {
             )}
         </Link>
         {groups.map(group => (
-          <details key={group.id} open={!collapsedGroups.includes(group.id)} className="border-t border-border">
+          <details key={group.id} open={group.open} className="border-t border-border">
             <summary
               className="min-h-11 cursor-pointer px-4 py-3 text-sm font-bold hover:bg-white"
               onClick={(event) => {
                 event.preventDefault()
-                setCollapsedGroups((prev) =>
-                  prev.includes(group.id)
-                    ? prev.filter((id) => id !== group.id)
-                    : [...prev, group.id],
-                )
+                setExpandedGroups((prev) => ({ ...prev, [group.id]: !group.open }))
               }}
             >
               {group.name}
@@ -166,7 +168,7 @@ export function CatalogCategories({ categories }: { categories: Category[] }) {
         {groups.length > 0 && (
           <button
             type="button"
-            onClick={() => setCollapsedGroups(hasOpenGroups ? groups.map((group) => group.id) : [])}
+            onClick={() => setExpandedGroups(Object.fromEntries(groups.map((group) => [group.id, !hasOpenGroups])))}
             aria-expanded={hasOpenGroups}
             className="min-h-11 w-full px-4 py-3 text-left text-sm font-semibold text-primary"
           >

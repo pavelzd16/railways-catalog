@@ -3,6 +3,7 @@ import type { Server } from 'vike/types'
 import { apiOrigin, siteUrl } from './src/renderer/server-config'
 import { hostRedirect, publicRequestUrl } from './src/renderer/site-origin'
 import { attachChatUpgrade } from './src/renderer/chat-proxy'
+import { catalogSelection } from './src/shared/seo/route-data'
 import type { Server as HttpServer } from 'node:http'
 
 export default {
@@ -25,7 +26,7 @@ export default {
     // Страницы — только GET/HEAD, у них нет тела, поэтому запрос можно пересобрать с публичным адресом.
     const page = request.method === 'GET' || request.method === 'HEAD' ? new Request(publicRequestUrl(request.url, siteUrl), request) : request
     const response = await vike.fetch(page)
-    if (url.pathname === '/catalog') response.headers.append('Vary', 'User-Agent')
+    if (catalogSelection(url.pathname)) response.headers.append('Vary', 'User-Agent')
     return response
   },
   prod: {

@@ -28,6 +28,7 @@ export function CatalogPage() {
     categories,
     currentCategory,
     currentSubcategory,
+    desktop,
     desktopAllMaterials,
     filterValue,
     pagination,
@@ -115,7 +116,7 @@ export function CatalogPage() {
           </p>
         </div>
         <div className="grid items-start gap-6 lg:grid-cols-[252px_minmax(0,1fr)]">
-          <CatalogCategories categories={categories} />
+          <CatalogCategories categories={categories} expandGroupsByDefault={desktop} />
           <div className="min-w-0">
             {siteSearch && <ContentSearchResults query={siteSearch} />}
             <CatalogToolbar summary={summary}>
