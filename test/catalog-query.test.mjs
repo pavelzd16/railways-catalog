@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { catalogQuery, productQueryString } from '../src/shared/lib/catalog-query.ts'
+import { loadCatalogResults } from '../src/shared/lib/catalog-results.ts'
 import { catalogCategoryOrder } from '../src/shared/lib/category-groups.ts'
 
 test('catalog SSR and browser use the same bounded filters and API names', () => {
@@ -42,4 +43,76 @@ test('all materials follows the sidebar order on desktop and accepts an explicit
   const alphabetical = catalogQuery(params, undefined, undefined, order)
   assert.equal(alphabetical.sort, 'name')
   assert.equal(alphabetical.categoryOrder, undefined)
+})
+
+function productPage(items, { page = 1, limit = 20 }) {
+  const total = items.length
+  const totalPages = Math.ceil(total / limit)
+  return {
+    items: items.slice((page - 1) * limit, page * limit),
+    pagination: { total, page, limit, totalPages, hasNextPage: page < totalPages, hasPreviousPage: page > 1 },
+  }
+}
+
+test('a search with no matches in the section uses the same common filters in other sections', async () => {
+  const query = catalogQuery(
+    new URLSearchParams('search=накладка+переходная&stock=in-stock&gost=Р65&sort=price-asc&page=2&limit=1'),
+    'prokladki',
+  )
+  const products = [
+    { id: '1', categorySlug: 'nakladki' },
+    { id: '2', categorySlug: 'nakladki' },
+  ]
+  const queries = []
+  const results = await loadCatalogResults(query, async (params) => {
+    queries.push(params)
+    return productPage(params.category ? [] : products, params)
+  })
+
+  assert.equal(queries.length, 2)
+  assert.deepEqual(queries[1], { ...query, category: undefined, attributes: undefined })
+  assert.equal(results.otherSections, 'found')
+  assert.deepEqual(results.response, productPage(products, query))
+})
+
+test('section-specific filters are dropped and products from the selected scope are excluded before pagination', async () => {
+  const query = catalogQuery(
+    new URLSearchParams('search=рельс&attribute_length=25&page=2&limit=1'),
+    'rails',
+    'r65',
+  )
+  const outside = [
+    { id: 'r50', categorySlug: 'rails', subcategorySlug: 'r50' },
+    { id: 'kr70', categorySlug: 'crane-rails', subcategorySlug: 'r65' },
+  ]
+  const matches = [
+    ...Array.from({ length: 100 }, (_, id) => ({ id, categorySlug: 'rails', subcategorySlug: 'r65' })),
+    ...outside,
+  ]
+  const results = await loadCatalogResults(query, async (params) => {
+    if (params.category) return productPage([], params)
+    assert.equal(params.subcategory, undefined)
+    assert.equal(params.attributes, undefined)
+    return productPage(matches, params)
+  })
+
+  assert.equal(results.otherSections, 'found')
+  assert.deepEqual(results.response, productPage(outside, query))
+})
+
+test('other sections are fetched only for a scoped text search with zero matches', async () => {
+  const product = { id: '1', categorySlug: 'rails' }
+  for (const [query, items] of [
+    [catalogQuery(new URLSearchParams('search=рельс')), []],
+    [catalogQuery(new URLSearchParams('search=+++'), 'rails'), []],
+    [catalogQuery(new URLSearchParams('search=рельс&page=2'), 'rails'), [product]],
+  ]) {
+    let requests = 0
+    const results = await loadCatalogResults(query, async (params) => {
+      requests++
+      return productPage(items, params)
+    })
+    assert.equal(requests, 1)
+    assert.deepEqual(results, { response: productPage(items, query) })
+  }
 })
