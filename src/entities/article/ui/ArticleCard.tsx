@@ -25,14 +25,14 @@ export function ArticleCard({ article, compact = false }: { article: ArticleList
         to={`/stati/${encodeURIComponent(article.slug)}`}
         className="group flex h-full flex-col overflow-hidden rounded-[10px] border border-[#151D25] bg-[#151D25] text-white transition-colors hover:border-[hsl(var(--accent))] hover:bg-[#1e2d37]"
       >
-        <div className={`${compact ? 'h-32' : 'h-44'} shrink-0 overflow-hidden bg-[#2a333c]`}>
+        <div className={`${compact ? 'aspect-2/1' : 'aspect-3/2'} shrink-0 overflow-hidden bg-[#2a333c]`}>
           {image && (
             <UploadImg
               src={image}
               sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
               alt={article.h1}
               loading="lazy"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           )}
         </div>

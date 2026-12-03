@@ -14,7 +14,7 @@ import { cn } from '@/shared/lib/cn'
 import type { CartItem } from '@/entities/cart/model/types'
 import type { CreateOrderDto } from '@/entities/order/model/types'
 import { getImageUrl } from '@/shared/lib/product-helpers'
-import { UploadImg } from '@/shared/ui/UploadImg'
+import { ProductImage } from '@/shared/ui/ProductImage'
 import { orderApi } from '@/entities/order/api/order.api'
 import { FORM_GOAL, metrikaReachGoal } from '@/shared/analytics/metrika'
 import { primaryRailPrice, railOrderUnit } from '@/shared/lib/price-convert'
@@ -314,18 +314,14 @@ export function CartPage() {
                   {items.map((item: CartItem) => (
                     <div key={item.product.id} className="flex gap-3">
                       <div className="w-16 h-16 rounded-lg bg-muted overflow-hidden shrink-0">
-                        {item.product.images[0] ? (
-                          <UploadImg
-                            src={getImageUrl(item.product.images[0])}
-                            sizes="64px"
-                            alt={item.product.title}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                            <FiShoppingCart className="h-6 w-6" />
-                          </div>
-                        )}
+                        <ProductImage
+                          src={getImageUrl(item.product.images[0])}
+                          sizes="64px"
+                          alt={item.product.title}
+                          className="w-full h-full object-contain"
+                          fallbackClassName="h-full w-full"
+                          iconClassName="h-6 w-6"
+                        />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-foreground truncate">
@@ -373,18 +369,13 @@ export function CartPage() {
                     )}
                   >
                     <div className="w-24 h-24 flex-shrink-0 bg-muted rounded-lg overflow-hidden">
-                      {item.product.images[0] ? (
-                        <UploadImg
-                          src={getImageUrl(item.product.images[0])}
-                          sizes="96px"
-                          alt={item.product.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                          <FiShoppingCart className="h-8 w-8" />
-                        </div>
-                      )}
+                      <ProductImage
+                        src={getImageUrl(item.product.images[0])}
+                        sizes="96px"
+                        alt={item.product.title}
+                        className="w-full h-full object-contain"
+                        fallbackClassName="h-full w-full"
+                      />
                     </div>
 
                     <div className="flex-1 min-w-0">
