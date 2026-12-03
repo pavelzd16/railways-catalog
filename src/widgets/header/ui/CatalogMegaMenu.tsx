@@ -11,6 +11,11 @@ export function CatalogMegaMenu() {
   const toggle = useRef<HTMLButtonElement>(null)
   const location = useLocation()
   const open = openLocation === location.key
+  // Первый ряд сохраняет приоритет каталога. Остальные списки стоят рядом с близкими по длине.
+  const menuCategories = [
+    ...categories.slice(0, 3),
+    ...categories.slice(3).sort((a, b) => (b.subcategories?.length ?? 0) - (a.subcategories?.length ?? 0)),
+  ]
   useEffect(() => {
     if (!open) return
     const outside = (event: PointerEvent) => {
@@ -61,28 +66,30 @@ export function CatalogMegaMenu() {
               </Link>
             </p>
           ) : (
-            <div className="grid grid-cols-3 gap-x-8 gap-y-7">
-              {categories.map((category) => (
-                <div key={category.slug}>
+            <div className="grid grid-cols-3 gap-4">
+              {menuCategories.map((category) => (
+                <div key={category.slug} className="min-w-0 rounded-lg border border-border bg-muted/50 p-3 xl:p-4">
                   <Link
                     to={getCategoryUrl(category.slug)}
-                    className="mb-3 flex items-start gap-2 font-bold hover:text-primary"
+                    className="flex items-start gap-2 rounded-md px-2 py-1 font-bold leading-snug hover:bg-white hover:text-primary"
                   >
-                    <FiGrid className="mt-1 shrink-0 text-primary" />
+                    <FiGrid aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
                     {category.name}
                   </Link>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    {category.subcategories?.map((item) => (
-                      <li key={item.slug}>
-                        <Link
-                          to={getSubcategoryUrl(category.slug, item.slug)}
-                          className="hover:text-primary"
-                        >
-                          {item.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  {!!category.subcategories?.length && (
+                    <ul className="mt-1 text-sm leading-5 text-muted-foreground">
+                      {category.subcategories.map((item) => (
+                        <li key={item.slug}>
+                          <Link
+                            to={getSubcategoryUrl(category.slug, item.slug)}
+                            className="block rounded-md px-2 py-0.5 hover:bg-white hover:text-primary"
+                          >
+                            {item.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               ))}
             </div>
