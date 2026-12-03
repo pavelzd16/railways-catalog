@@ -33,7 +33,7 @@ export function HomePage() {
         onOpenChange={setFeedbackOpen}
         title="Заявка на поставку"
         description="Укажите телефон, по которому мы сможем с вами связаться."
-        className="max-w-[40rem]"
+        className="max-w-[44.125rem]!"
       >
         <LeadFormFields source="Главная, окно заявки" />
       </Dialog>

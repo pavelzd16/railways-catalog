@@ -24,7 +24,8 @@ const CONTACT_METHODS = [
   { label: 'MAX', Icon: FiMessageCircle, color: 'bg-linear-to-br from-indigo-600 to-violet-600' },
 ]
 const SUCCESS_MESSAGE = 'Заявка отправлена. Свяжемся с вами в течение рабочего дня.'
-const compactFieldHeight = 'h-9! sm:h-[26px]!'
+const NEWSLETTER_CONSENT = 'Хочу получать новости и предложения #ПроРельс по электронной почте'
+const leadFieldHeight = 'h-12! sm:h-[58px]!'
 
 type Errors = Partial<Record<'phone' | 'email' | 'policy', string>>
 
@@ -57,7 +58,7 @@ export function LeadForm({ source, card = false }: { source: string; card?: bool
     <section id="lead-form" className="border-t border-border bg-white py-12 md:py-16" aria-labelledby={titleId}>
       <div className="container mx-auto px-6 xl:px-8">
         {card ? (
-          <div className="max-w-[46rem] rounded-xl border border-border border-t-4 border-t-accent bg-card p-5 shadow-sm sm:p-8 lg:p-10">
+          <div className="max-w-[46.125rem] rounded-xl border border-border border-t-4 border-t-accent bg-card p-4 shadow-sm sm:p-8 lg:p-10">
             <h2 id={titleId} className="section-title mb-3">Запросите расчёт поставки</h2>
             <p className="mb-6 max-w-lg text-muted-foreground sm:mb-8">
               Подберём материалы ВСП и уточним стоимость и сроки отгрузки. Пришлите спецификацию, если она уже готова.
@@ -91,11 +92,12 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
   const [file, setFile] = useState<File | null>(null)
   const [fileError, setFileError] = useState('')
   const [policyAccepted, setPolicyAccepted] = useState(false)
+  const [newsletterAccepted, setNewsletterAccepted] = useState(false)
   const [errors, setErrors] = useState<Errors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [sent, setSent] = useState(false)
-  const textInputClass = stacked ? undefined : `${compactFieldHeight} px-2.5! text-base sm:text-sm`
+  const textInputClass = stacked ? undefined : `${leadFieldHeight} px-4! text-base`
 
   const clearFile = () => {
     setFile(null)
@@ -129,7 +131,8 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
     const cleanEmail = email.trim()
     const next: Errors = {}
     if (phone.replace(/\D/g, '').length !== 11) next.phone = 'Введите номер телефона полностью'
-    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) next.email = 'Проверьте адрес почты'
+    if (newsletterAccepted && !cleanEmail) next.email = 'Укажите почту для рассылки'
+    else if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) next.email = 'Проверьте адрес почты'
     if (!policyAccepted) next.policy = 'Подтвердите согласие на обработку данных'
     setErrors(next)
     const firstInvalid = next.phone ? 'phone' : next.email ? 'email' : fileError ? 'file' : next.policy ? 'policy' : null
@@ -148,8 +151,9 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
         comment: [
           `Заявка с сайта (${source})`,
           `Удобный способ связи: ${method}`,
+          newsletterAccepted && `Согласие на рассылку: ${NEWSLETTER_CONSENT}`,
           `Страница: ${window.location.href}`,
-        ].join('\n'),
+        ].filter(Boolean).join('\n'),
       }, { requestFile: file })
     } catch (error) {
       const message = isAxiosError<{ message?: unknown }>(error) ? error.response?.data?.message : undefined
@@ -166,6 +170,7 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
     setEmail('')
     setMethod(CONTACT_METHODS[0].label)
     setPolicyAccepted(false)
+    setNewsletterAccepted(false)
     clearFile()
     setSent(true)
     metrikaReachGoal(FORM_GOAL)
@@ -173,7 +178,7 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
 
   return (
     <form className="min-w-0 space-y-4 sm:space-y-5" onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
-      <div className={cn('grid gap-x-4 gap-y-3 sm:grid-cols-2 sm:gap-y-4', !stacked && 'max-w-[25rem] grid-cols-[minmax(0,12rem)]')}>
+      <div className={cn('grid gap-x-4 gap-y-3 sm:grid-cols-2 sm:gap-y-4', !stacked && 'max-w-[41rem]')}>
         <FormField label="Имя" htmlFor={`${uid}-name`}>
           <Input id={`${uid}-name`} name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={textInputClass} disabled={isSubmitting} />
         </FormField>
@@ -191,7 +196,7 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
             disabled={isSubmitting}
           />
         </FormField>
-        <FormField label="Электронная почта" htmlFor={`${uid}-email`} error={errors.email} messageId={`${uid}-email-error`} className={stacked ? 'sm:col-span-2' : undefined}>
+        <FormField label={newsletterAccepted ? 'Электронная почта *' : 'Электронная почта'} htmlFor={`${uid}-email`} error={errors.email} messageId={`${uid}-email-error`} className={stacked ? 'sm:col-span-2' : undefined}>
           <Input
             id={`${uid}-email`}
             name="email"
@@ -200,6 +205,7 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
             className={textInputClass}
+            required={newsletterAccepted}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? `${uid}-email-error` : undefined}
             disabled={isSubmitting}
@@ -225,14 +231,14 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
               title={file?.name}
               className={cn(
                 'inline-flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-current/40 text-sm font-bold text-primary hover:bg-muted peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-50',
-                stacked ? 'min-h-11 px-3' : `${compactFieldHeight} px-2.5`,
+                stacked ? 'min-h-11 px-3' : `${leadFieldHeight} px-4`,
               )}
             >
               <FiPaperclip className="shrink-0" aria-hidden="true" />
               <span className="truncate">{file?.name ?? 'Прикрепить файл'}</span>
             </label>
             {(file || fileError) && (
-              <button type="button" onClick={clearFile} aria-label="Убрать файл" className={cn('flex aspect-square shrink-0 items-center justify-center rounded-lg hover:bg-muted', stacked ? 'h-11' : compactFieldHeight)} disabled={isSubmitting}>
+              <button type="button" onClick={clearFile} aria-label="Убрать файл" className={cn('flex aspect-square shrink-0 items-center justify-center rounded-lg hover:bg-muted', stacked ? 'h-11' : leadFieldHeight)} disabled={isSubmitting}>
                 <FiX aria-hidden="true" />
               </button>
             )}
@@ -244,30 +250,54 @@ export function LeadFormFields({ source, stacked = false }: { source: string; st
         </div>
       </div>
 
-      <fieldset disabled={isSubmitting} className="min-w-0">
-        <legend className="mb-2 text-sm font-bold">Удобный способ связи</legend>
-        <div className={cn('flex flex-wrap', stacked ? 'gap-2' : 'gap-3')}>
-          {CONTACT_METHODS.map(({ label, Icon, color }) => (
-            <label
-              key={label}
-              title={label}
-              className={cn(
-                'inline-flex cursor-pointer items-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',
-                stacked ? 'min-h-11 gap-2 rounded-lg border px-3 text-sm font-bold' : 'size-11 justify-center rounded-full text-white hover:brightness-90',
-                !stacked && color,
-                stacked && (method === label ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-muted/50 hover:border-primary'),
-                !stacked && method === label && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
-              )}
-            >
-              <input type="radio" name={`${uid}-method`} value={label} checked={method === label} onChange={() => setMethod(label)} className="sr-only" />
-              <Icon className={cn('shrink-0', !stacked && 'size-5')} aria-hidden="true" />
-              <span className={stacked ? undefined : 'sr-only'}>{label}</span>
-            </label>
-          ))}
+      <fieldset aria-labelledby={`${uid}-contact-title`} disabled={isSubmitting} className="min-w-0">
+        <div className={cn(!stacked && 'grid grid-cols-[6.75rem_minmax(0,1fr)] items-start gap-x-3 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-x-[22px]')}>
+          <p id={`${uid}-contact-title`} className={cn(stacked ? 'mb-2 text-sm font-bold' : 'pt-1 text-[13px] leading-snug sm:text-base')}>
+            Удобный способ{stacked ? ' ' : <br />}связи
+          </p>
+          <div className={stacked ? 'flex flex-wrap gap-2' : 'grid w-fit grid-cols-[repeat(2,3.5rem)] gap-x-1.5 gap-y-3 min-[450px]:grid-cols-[repeat(4,3.5rem)] sm:gap-x-3'}>
+            {CONTACT_METHODS.map(({ label, Icon, color }) => (
+              <label
+                key={label}
+                title={label}
+                className={cn(
+                  'group inline-flex cursor-pointer items-center has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',
+                  stacked ? 'min-h-11 gap-2 rounded-lg border px-3 text-sm font-bold' : 'flex-col gap-1.5 rounded-lg text-xs font-medium',
+                  stacked && (method === label ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-muted/50 hover:border-primary'),
+                )}
+              >
+                <input type="radio" name={`${uid}-method`} value={label} checked={method === label} onChange={() => setMethod(label)} className="sr-only" />
+                <span className={cn(
+                  'inline-flex shrink-0 items-center justify-center',
+                  !stacked && 'size-11 rounded-full text-lg text-white group-hover:brightness-90',
+                  !stacked && color,
+                  !stacked && method === label && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
+                )}>
+                  <Icon aria-hidden="true" />
+                </span>
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
         </div>
       </fieldset>
 
-      <div>
+      <div className="space-y-2">
+        {!stacked && (
+          <div className="flex items-start gap-2">
+            <Checkbox
+              id={`${uid}-newsletter`}
+              name="newsletter"
+              checked={newsletterAccepted}
+              onChange={(e) => setNewsletterAccepted(e.target.checked)}
+              className="mt-0.5 accent-primary"
+              disabled={isSubmitting}
+            />
+            <label htmlFor={`${uid}-newsletter`} className="cursor-pointer text-sm leading-snug">
+              {NEWSLETTER_CONSENT}
+            </label>
+          </div>
+        )}
         <div className="flex items-start gap-2">
           <Checkbox
             id={`${uid}-policy`}
