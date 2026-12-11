@@ -1,7 +1,6 @@
 import { catalogQuery, productQueryString } from '@/shared/lib/catalog-query'
 import { loadCatalogResults, type CatalogResults } from '@/shared/lib/catalog-results'
 import { catalogCategoryOrder } from '@/shared/lib/category-groups'
-import { publicCatalogProducts } from '@/shared/lib/public-catalog-products'
 import { type Category } from '@/entities/category'
 import { productApi, type Product } from '@/entities/product'
 import type { PaginationMeta } from '@/shared/api'
@@ -98,7 +97,7 @@ export function useCatalog(): UseCatalogReturn {
   useEffect(() => {
     if (current) return
     let cancelled = false
-    loadCatalogResults(query, params => publicCatalogProducts(params, productApi.getAll))
+    loadCatalogResults(query, productApi.getAll)
       .then((results) => {
         if (!cancelled) {
           setLoaded({ key, ...results })

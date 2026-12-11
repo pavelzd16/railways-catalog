@@ -16,9 +16,6 @@ import { buildProductFaq } from '@/shared/lib/product-faq'
 import { splitSpecs } from '@/shared/lib/product-specs'
 import { isR65Offer, R65_OFFERS } from '@/shared/lib/r65-offers'
 import { productPath } from '@/shared/seo/route-data'
-import { FastenerPrimaryDocument, FastenerProductTables } from './FastenerSelectionTables'
-import { findFastener } from '../model/crane-fastener-markings'
-import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
@@ -32,7 +29,7 @@ import { ProductFaq } from '@/widgets/product-faq/ProductFaq'
 import { VolumeTiers } from '@/widgets/volume-tiers/VolumeTiers'
 import { PriceSwitch } from '@/widgets/price-switch/PriceSwitch'
 import { useState } from 'react'
-import { FiChevronDown, FiFileText, FiMessageSquare, FiSettings, FiShoppingCart, FiTruck } from 'react-icons/fi'
+import { FiChevronDown, FiFileText, FiSettings, FiShoppingCart, FiTruck } from 'react-icons/fi'
 import { Link, useParams } from 'react-router'
 import { useProduct } from '../model/use-product'
 
@@ -61,7 +58,6 @@ export function ProductPage() {
   }>()
 
   const [requestFormOpen, setRequestFormOpen] = useState(false)
-  const [fastenerPdfFrame, setFastenerPdfFrame] = useState<HTMLIFrameElement | null>(null)
   // Заголовок формы — по нажатой кнопке; остаётся прежним, пока форма закрывается.
   const [requestKind, setRequestKind] = useState<keyof typeof REQUEST_TEXT>('specification')
   const openRequest = (kind: keyof typeof REQUEST_TEXT) => {
@@ -143,56 +139,6 @@ export function ProductPage() {
     restSpecs.push({ key: '__subcategory', label: 'Подкатегория', value: product.subcategory.name })
   }
   const specRows = [...mainSpecs, ...restSpecs]
-  if (product.categorySlug === craneFastenerNativeSlug) {
-    const brand = String(product.specs?.find(spec => spec.id === 'brand')?.value ?? '')
-    const item = findFastener(brand, product.sku ?? '')
-    return (
-      <Layout>
-        <RequestFormModal
-          key={product.id}
-          open={requestFormOpen}
-          onOpenChange={setRequestFormOpen}
-          title="Запрос по креплению"
-          description=""
-          productName={product.title}
-          fastenerRequest={{ marking: product.sku ?? '' }}
-          attachments={false}
-          submitLabel="Отправить запрос"
-        />
-        <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-10">
-          <Breadcrumbs items={breadcrumbs} />
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-            <h1 className="text-3xl font-black leading-tight tracking-tight text-foreground md:text-4xl">{product.title}</h1>
-            <Button type="button" className="w-full sm:w-auto" onClick={() => setRequestFormOpen(true)}>
-              <FiMessageSquare aria-hidden="true" />
-              Запросить или подобрать крепление
-            </Button>
-          </div>
-          <div className="grid items-start gap-8 lg:grid-cols-2">
-            <section aria-labelledby="fastener-specs" className="min-w-0">
-              <h2 id="fastener-specs" className="mb-4 text-2xl font-bold text-foreground">Характеристики</h2>
-              <dl className="overflow-hidden rounded-lg border border-border bg-card">
-                {specRows.map((row) => (
-                  <div key={row.key} className="flex items-start justify-between gap-6 border-b border-border px-4 py-3 last:border-b-0">
-                    <dt className="text-sm text-muted-foreground">{row.label}</dt>
-                    <dd className="min-w-0 break-words text-right text-sm font-medium text-foreground">{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              {item && <div className="mt-4"><FastenerPrimaryDocument item={item} frameRef={setFastenerPdfFrame} /></div>}
-            </section>
-            <section aria-labelledby="fastener-description" className="min-w-0">
-              <h2 id="fastener-description" className="mb-4 text-2xl font-bold text-foreground">Описание</h2>
-              <div className="space-y-3 leading-7 text-muted-foreground">
-                {paragraphs(product.description ?? '').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-              </div>
-              {item && <FastenerProductTables item={item} showPrimaryDocument={false} pdfFrame={fastenerPdfFrame} />}
-            </section>
-          </div>
-        </div>
-      </Layout>
-    )
-  }
   const kit = kitForSku(product.sku)
   const priceConversion = productPriceConversion(product)
   // Прячем хвост, только когда под кнопкой хотя бы три строки: ради одной-двух кнопка лишняя.
