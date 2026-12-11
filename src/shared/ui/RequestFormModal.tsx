@@ -33,6 +33,7 @@ interface RequestFormModalProps {
   productName?: string
   submitLabel?: string
   attachments?: boolean
+  fastenerRequest?: { marking: string; profile?: never } | { profile: string; marking?: never }
 }
 
 export function RequestFormModal({
@@ -47,6 +48,7 @@ export function RequestFormModal({
   productName,
   submitLabel,
   attachments = true,
+  fastenerRequest,
 }: RequestFormModalProps) {
   const id = useId()
   const formRef = useRef<HTMLFormElement>(null)
@@ -109,7 +111,7 @@ export function RequestFormModal({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
 
-    const validation = validateRequestContact(formData)
+    const validation = validateRequestContact(formData, { nameRequired: !fastenerRequest })
     setErrors(validation)
     if (Object.keys(validation).length) {
       if (validation.email) setDetailsOpen(true)
@@ -131,8 +133,15 @@ export function RequestFormModal({
         dto.email = formData.email.trim()
       }
 
-      if (formData.comment.trim()) {
-        dto.comment = formData.comment.trim()
+      const requestContext = fastenerRequest && [
+        'Запрос по креплению',
+        productName && `Товар — ${productName}`,
+        fastenerRequest.marking && `Маркировка — ${fastenerRequest.marking}`,
+        fastenerRequest.profile && `Профиль рельса — ${fastenerRequest.profile}`,
+      ].filter(Boolean).join('\n')
+      const message = [requestContext, formData.comment.trim()].filter(Boolean).join('\n\n')
+      if (message) {
+        dto.comment = message
       }
 
       if (serviceId) {
@@ -143,13 +152,17 @@ export function RequestFormModal({
         dto.productId = productId
       }
 
-      await requestApi.create(dto, {
+      const result = await requestApi.create(dto, {
         requestFile: requestFile?.file,
         partnerMapFile: partnerMapFile?.file,
       })
 
-      metrikaReachGoal(FORM_GOAL)
-      toast.success('Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время')
+      if (result?.preview) {
+        toast.success('Запрос сохранён в локальном черновике')
+      } else {
+        metrikaReachGoal(FORM_GOAL)
+        toast.success('Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время')
+      }
       resetForm()
       setErrors({})
       onOpenChange(false)
@@ -169,6 +182,42 @@ export function RequestFormModal({
     }
   }
 
+  const nameField = <FormField
+    label={fastenerRequest ? 'Имя' : 'Имя или организация *'}
+    htmlFor={`${id}-name`}
+    error={errors.name}
+    messageId={`${id}-name-error`}
+  >
+    <Input
+      id={`${id}-name`}
+      name="name"
+      autoComplete="name"
+      maxLength={120}
+      aria-invalid={Boolean(errors.name)}
+      aria-describedby={errors.name ? `${id}-name-error` : undefined}
+      placeholder="Как к вам обращаться"
+      value={formData.name}
+      onChange={event => setFormData({ ...formData, name: event.target.value })}
+      required={!fastenerRequest}
+      disabled={isSubmitting}
+    />
+  </FormField>
+
+  const emailField = <FormField label="Электронная почта" htmlFor={`${id}-email`} error={errors.email} messageId={`${id}-email-error`}>
+    <Input
+      id={`${id}-email`}
+      name="email"
+      autoComplete="email"
+      aria-invalid={Boolean(errors.email)}
+      aria-describedby={errors.email ? `${id}-email-error` : undefined}
+      type="email"
+      placeholder="Email"
+      value={formData.email}
+      onChange={event => setFormData({ ...formData, email: event.target.value })}
+      disabled={isSubmitting}
+    />
+  </FormField>
+
   return (
     <Dialog
       open={open}
@@ -179,24 +228,12 @@ export function RequestFormModal({
     >
       <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
         {productName && <p className="rounded-lg bg-muted p-3 text-sm font-semibold">{productName}</p>}
-        <p className="text-xs text-muted-foreground">* Обязательные поля</p>
-        <FormField label="Имя или организация *" htmlFor={`${id}-name`} error={errors.name} messageId={`${id}-name-error`}>
-          <Input
-            id={`${id}-name`}
-            name="name"
-            autoComplete="name"
-            maxLength={120}
-            aria-invalid={Boolean(errors.name)}
-            aria-describedby={errors.name ? `${id}-name-error` : undefined}
-            placeholder="Как к вам обращаться"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            required
-            disabled={isSubmitting}
-          />
-        </FormField>
+        {!fastenerRequest && <>
+          <p className="text-xs text-muted-foreground">* Обязательные поля</p>
+          {nameField}
+        </>}
 
-        <FormField label="Телефон *" htmlFor={`${id}-phone`} error={errors.phone} messageId={`${id}-phone-error`}>
+        <FormField label={fastenerRequest ? 'Телефон (обязательно)' : 'Телефон *'} htmlFor={`${id}-phone`} error={errors.phone} messageId={`${id}-phone-error`}>
           <PhoneInput
             id={`${id}-phone`}
             name="phone"
@@ -210,25 +247,10 @@ export function RequestFormModal({
           />
         </FormField>
 
-        <details open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)} className="rounded-lg border border-border p-3">
+        {fastenerRequest ? <>{nameField}{emailField}</> : <details open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)} className="rounded-lg border border-border p-3">
           <summary className="cursor-pointer text-sm font-semibold text-primary">{callback ? 'Добавить комментарий' : attachments ? 'Добавить почту, комментарий или документы' : 'Добавить почту или комментарий'} <span className="font-normal text-muted-foreground">(необязательно)</span></summary>
           <div className="mt-4 space-y-4">
-            {!callback && (
-            <FormField label="Электронная почта" htmlFor={`${id}-email`} error={errors.email} messageId={`${id}-email-error`}>
-              <Input
-                id={`${id}-email`}
-                name="email"
-                autoComplete="email"
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? `${id}-email-error` : undefined}
-                type="email"
-                placeholder="Email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                disabled={isSubmitting}
-              />
-            </FormField>
-            )}
+            {!callback && emailField}
 
             <FormField label="Комментарий" htmlFor={`${id}-comment`}>
               <Textarea
@@ -308,7 +330,7 @@ export function RequestFormModal({
             </div>
             )}
           </div>
-        </details>
+        </details>}
 
         <div className="flex items-start gap-2">
           <Checkbox

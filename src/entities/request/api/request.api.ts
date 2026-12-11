@@ -17,7 +17,7 @@ export const requestApi = {
   async create(dto: CreateRequestDto, files: {
     requestFile?: File | null
     partnerMapFile?: File | null
-  }): Promise<void> {
+  }): Promise<{ preview?: boolean }> {
     const formData = new FormData()
 
     formData.append('name', dto.name)
@@ -48,11 +48,12 @@ export const requestApi = {
       formData.append('partnerMapFile', files.partnerMapFile)
     }
 
-    await baseApi.post('/request', formData, {
+    const { data } = await baseApi.post<{ preview?: boolean }>('/request', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     })
+    return data
   },
 
   async delete(id: string): Promise<void> {

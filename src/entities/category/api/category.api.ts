@@ -1,5 +1,6 @@
 // src/entities/category/api/category-api.ts
 import { baseApi, type PaginatedResponse } from '@/shared/api';
+import { withCraneReferenceCategory } from '@/shared/lib/crane-reference-category';
 import type {
   Category,
   CreateCategoryDto,
@@ -13,6 +14,11 @@ export const categoryApi = {
       params,
     });
     return data;
+  },
+
+  async getCatalog(): Promise<Category[]> {
+    const { items } = await categoryApi.getAll({ limit: 100 });
+    return withCraneReferenceCategory(items);
   },
 
   async getById(id: string): Promise<Category> {
