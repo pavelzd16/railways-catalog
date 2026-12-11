@@ -1,6 +1,8 @@
+import { craneFastenerNativeSlug } from '../seo/crane-fastener-draft.ts'
+
 const GROUPS = [
   { id: 'rails', name: 'Рельсы, шпалы и брус', slugs: ['zheleznodorozhnye-relsy', 'kranovye-relsy', 'zhd-shpaly'] },
-  { id: 'fasteners', name: 'Крепёж и скрепления', slugs: ['zhd-krepezh', 'izolyatsiya-rels', 'prokladki-amortizatsionnye-zhd-rels', 'relsovoe-skreplenie-zhbr-ars', 'stykovye-zhd-nakladki', 'zhd-podkladki', 'kreplenie-kranovyh-relsov'] },
+  { id: 'fasteners', name: 'Крепёж и скрепления', slugs: ['zhd-krepezh', 'izolyatsiya-rels', 'prokladki-amortizatsionnye-zhd-rels', 'relsovoe-skreplenie-zhbr-ars', 'stykovye-zhd-nakladki', 'zhd-podkladki', 'kreplenie-kranovyh-relsov', craneFastenerNativeSlug] },
   { id: 'track', name: 'Переводы и обустройство пути', slugs: ['tupikovye-upory', 'bashmaki-tormoznye', 'strelochnye-perevody', 'mostovoe-polotno', 'zheleznodorozhnye-pereezdy', 'zvenya-relsoshpalnoj-reshetki'] },
   { id: 'tools', name: 'Инструмент и знаки', slugs: ['putevoj-instrument', 'zheleznodorozhnye-znaki'] },
   { id: 'used', name: 'Старогодные материалы', slugs: ['starogodnye-materialy-vsp'] },
