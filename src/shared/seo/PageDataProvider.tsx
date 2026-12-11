@@ -12,6 +12,7 @@ import { applyMetadata } from './apply-metadata'
 import type { MetaPair } from './meta-traer'
 import { PageDataContext, CategoriesContext } from './page-context'
 import { normalizeR65Offer } from '@/shared/lib/r65-offers'
+import { craneFastenerNativePath } from './crane-fastener-draft'
 
 export function PageDataProvider({ initial, children }: { initial: PageData; children: ReactNode }) {
   const { pathname, search } = useLocation()
@@ -29,14 +30,14 @@ export function PageDataProvider({ initial, children }: { initial: PageData; chi
   const [categoriesError, setCategoriesError] = useState<string | null>(null)
   const loadCategories = useCallback(async () => {
     setCategoriesLoading(true)
-    try { setCategories((await categoryApi.getAll({ limit: 100 })).items); setCategoriesError(null) }
+    try { setCategories(await categoryApi.getCatalog()); setCategoriesError(null) }
     catch { setCategoriesError('Не удалось загрузить категории') }
     finally { setCategoriesLoading(false) }
   }, [])
   useEffect(() => {
     if (initial.categories) return
     let cancelled = false
-    categoryApi.getAll({ limit: 100 }).then(response => { if (!cancelled) setCategories(response.items) }).catch(() => { if (!cancelled) setCategoriesError('Не удалось загрузить категории') }).finally(() => { if (!cancelled) setCategoriesLoading(false) })
+    categoryApi.getCatalog().then(items => { if (!cancelled) setCategories(items) }).catch(() => { if (!cancelled) setCategoriesError('Не удалось загрузить категории') }).finally(() => { if (!cancelled) setCategoriesLoading(false) })
     return () => { cancelled = true }
   }, [initial.categories])
   const data = useMemo<PageData>(() => ({ ...(loaded.url === url ? loaded : { url, siteUrl: initial.siteUrl, status: detailRoute(pathname) ? 0 : 200, ssr: false }), categories }), [loaded, url, pathname, initial.siteUrl, categories])
@@ -47,7 +48,13 @@ export function PageDataProvider({ initial, children }: { initial: PageData; chi
     if (!route) return
     let cancelled = false
     const moved = route.kind === 'product' ? movedProductSlug(route.slug) : undefined
-    const request = route.kind === 'product'
+    const request = route.kind === 'product' && pathname.startsWith(craneFastenerNativePath + '/')
+      ? import('@/pages/catalog/model/crane-reference-products').then(({ findCraneReferenceProduct }) => {
+          const product = findCraneReferenceProduct(route.slug)
+          if (!product) throw Object.assign(new Error('Товар не найден'), { response: { status: 404 } })
+          return product
+        })
+      : route.kind === 'product'
       ? productApi.getBySlug(route.slug).catch((error) => { if (moved && error?.response?.status === 404) return productApi.getBySlug(moved); throw error })
       : route.kind === 'service' ? serviceApi.getBySlug(route.slug) : route.kind === 'normativ' ? normativApi.getBySlug(route.slug) : articleApi.getBySlug(route.slug)
     request.then((value) => {

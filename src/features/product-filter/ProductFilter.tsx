@@ -43,12 +43,14 @@ interface ProductFilterProps {
   value: FilterState
   onFilterChange: (filters: FilterState) => void
   filters?: FilterOption[]
+  referenceOnly?: boolean
 }
 
 export function ProductFilter({
   value,
   onFilterChange,
   filters = [],
+  referenceOnly = false,
 }: ProductFilterProps) {
   const [draft, setDraft] = useState(value)
   const [expanded, setExpanded] = useState(false)
@@ -125,94 +127,98 @@ export function ProductFilter({
               className="h-11 rounded-md bg-white pl-9 pr-3 md:h-9"
             />
           </label>
-          <FilterDropdown label="ГОСТ" active={!!draft.gost}>
-            <label className="block text-sm font-bold">
-              ГОСТ
-              <Input
-                value={draft.gost}
+          {!referenceOnly && (
+            <>
+              <FilterDropdown label="ГОСТ" active={!!draft.gost}>
+                <label className="block text-sm font-bold">
+                  ГОСТ
+                  <Input
+                    value={draft.gost}
+                    onChange={(event) =>
+                      setDraft({ ...draft, gost: event.target.value })
+                    }
+                    placeholder="Например, 16017-79"
+                    className="mt-2 bg-white font-normal"
+                  />
+                </label>
+              </FilterDropdown>
+              <select
+                aria-label="Состояние"
+                value={draft.condition}
                 onChange={(event) =>
-                  setDraft({ ...draft, gost: event.target.value })
+                  setDraft({
+                    ...draft,
+                    condition: event.target.value as FilterState['condition'],
+                  })
                 }
-                placeholder="Например, 16017-79"
-                className="mt-2 bg-white font-normal"
-              />
-            </label>
-          </FilterDropdown>
-          <select
-            aria-label="Состояние"
-            value={draft.condition}
-            onChange={(event) =>
-              setDraft({
-                ...draft,
-                condition: event.target.value as FilterState['condition'],
-              })
-            }
-            className={selectClass}
-          >
-            <option value="all">Состояние</option>
-            <option value="new">Новый</option>
-            <option value="used">Б/У</option>
-            <option value="service">Услуга</option>
-          </select>
-          <select
-            aria-label="Наличие"
-            value={draft.stock}
-            onChange={(event) =>
-              setDraft({
-                ...draft,
-                stock: event.target.value as FilterState['stock'],
-              })
-            }
-            className={selectClass}
-          >
-            <option value="all">Наличие</option>
-            <option value="in-stock">В наличии</option>
-            <option value="on-order">Под заказ</option>
-          </select>
-          <FilterDropdown
-            label="Цена, ₽"
-            active={!!(draft.priceMin || draft.priceMax)}
-          >
-            <fieldset>
-              <legend className="mb-2 text-sm font-bold">Цена, ₽</legend>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="min-w-0 text-xs text-muted-foreground">
-                  От
-                  <Input
-                    aria-label="Цена от"
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={draft.priceMin}
-                    onChange={(event) =>
-                      setDraft({ ...draft, priceMin: event.target.value })
-                    }
-                    placeholder="0"
-                    aria-invalid={invalidRange}
-                    aria-describedby={invalidRange ? priceErrorId : undefined}
-                    className="mt-1 bg-white px-3"
-                  />
-                </label>
-                <label className="min-w-0 text-xs text-muted-foreground">
-                  До
-                  <Input
-                    aria-label="Цена до"
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={draft.priceMax}
-                    onChange={(event) =>
-                      setDraft({ ...draft, priceMax: event.target.value })
-                    }
-                    placeholder="Любая"
-                    aria-invalid={invalidRange}
-                    aria-describedby={invalidRange ? priceErrorId : undefined}
-                    className="mt-1 bg-white px-3"
-                  />
-                </label>
-              </div>
-            </fieldset>
-          </FilterDropdown>
+                className={selectClass}
+              >
+                <option value="all">Состояние</option>
+                <option value="new">Новый</option>
+                <option value="used">Б/У</option>
+                <option value="service">Услуга</option>
+              </select>
+              <select
+                aria-label="Наличие"
+                value={draft.stock}
+                onChange={(event) =>
+                  setDraft({
+                    ...draft,
+                    stock: event.target.value as FilterState['stock'],
+                  })
+                }
+                className={selectClass}
+              >
+                <option value="all">Наличие</option>
+                <option value="in-stock">В наличии</option>
+                <option value="on-order">Под заказ</option>
+              </select>
+              <FilterDropdown
+                label="Цена, ₽"
+                active={!!(draft.priceMin || draft.priceMax)}
+              >
+                <fieldset>
+                  <legend className="mb-2 text-sm font-bold">Цена, ₽</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="min-w-0 text-xs text-muted-foreground">
+                      От
+                      <Input
+                        aria-label="Цена от"
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={draft.priceMin}
+                        onChange={(event) =>
+                          setDraft({ ...draft, priceMin: event.target.value })
+                        }
+                        placeholder="0"
+                        aria-invalid={invalidRange}
+                        aria-describedby={invalidRange ? priceErrorId : undefined}
+                        className="mt-1 bg-white px-3"
+                      />
+                    </label>
+                    <label className="min-w-0 text-xs text-muted-foreground">
+                      До
+                      <Input
+                        aria-label="Цена до"
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={draft.priceMax}
+                        onChange={(event) =>
+                          setDraft({ ...draft, priceMax: event.target.value })
+                        }
+                        placeholder="Любая"
+                        aria-invalid={invalidRange}
+                        aria-describedby={invalidRange ? priceErrorId : undefined}
+                        className="mt-1 bg-white px-3"
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+              </FilterDropdown>
+            </>
+          )}
           {filters
             .filter((filter) => filter.options?.length)
             .map((filter) => (
