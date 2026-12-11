@@ -14,10 +14,10 @@ export function useCatalogSidebar() {
         setLoading(true)
         setError(null)
 
-        const items = await categoryApi.getCatalog()
+        const response = await categoryApi.getAll({ limit: 100 })
 
         if (!cancelled) {
-          setCategories(items)
+          setCategories(response.items)
         }
       } catch (err) {
         if (!cancelled) {

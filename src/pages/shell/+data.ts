@@ -8,9 +8,6 @@ import { catalogQuery, productQueryString } from '@/shared/lib/catalog-query'
 import { loadCatalogResults } from '@/shared/lib/catalog-results'
 import { catalogCategoryOrder } from '@/shared/lib/category-groups'
 import { normalizeR65Offer } from '@/shared/lib/r65-offers'
-import { craneFastenerNativePath } from '@/shared/seo/crane-fastener-draft'
-import { withCraneReferenceCategory } from '@/shared/lib/crane-reference-category'
-import { publicCatalogProducts } from '@/shared/lib/public-catalog-products'
 
 export async function data(pageContext: PageContextServer): Promise<PageData> {
   const url = new URL(pageContext.urlOriginal, siteUrl)
@@ -27,10 +24,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   const result: PageData = { url: pathname + url.search, siteUrl, status: isKnownPath(pathname) ? 200 : 404, ssr: rendersOnServer(pathname) }
   // Названия разделов каталога нужны каталогу, карточкам товаров и чипам списка документов
   const categories = (route && route.kind !== 'article' && route.kind !== 'normativ') || catalog || pathname === '/normativ'
-    ? fetchFromApi(apiOrigins, '/api/product-category?limit=100', 8000).then(async (response) => {
-        const value = response.ok ? await response.json() : null
-        return Array.isArray(value?.items) ? withCraneReferenceCategory(value.items) : undefined
-      }).catch(() => undefined)
+    ? fetchFromApi(apiOrigins, '/api/product-category?limit=100', 8000).then(async (response) => response.ok ? (await response.json()).items : undefined).catch(() => undefined)
     : Promise.resolve(undefined)
   const desktopCatalog = !!catalog &&
     !/Android|iPhone|iPad|iPod|Mobile/i.test(pageContext.headers?.['user-agent'] ?? '')
@@ -43,7 +37,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
           query.categoryOrder = catalogCategoryOrder((await categories) ?? []) || undefined
         }
         const key = productQueryString(query)
-        const results = await loadCatalogResults(query, params => publicCatalogProducts(params, async (params) => {
+        const results = await loadCatalogResults(query, async (params) => {
           const response = await fetchFromApi(apiOrigins, `/api/product?${productQueryString(params)}`, 8000)
           if (!response.ok) throw new Error('Не удалось получить товары')
           const value = await response.json()
@@ -51,15 +45,11 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
             throw new Error('Некорректный ответ каталога')
           }
           return value
-        }))
+        })
         return { key, ...results }
       })().catch(() => null)
     : Promise.resolve(null)
-  if (route?.kind === 'product' && pathname.startsWith(craneFastenerNativePath + '/')) {
-    const { findCraneReferenceProduct } = await import('@/pages/catalog/model/crane-reference-products')
-    result.product = findCraneReferenceProduct(route.slug)
-    if (!result.product) result.status = 404
-  } else if (route) {
+  if (route) {
     try {
       let response = await fetchFromApi(apiOrigins, `/api/${route.kind}/${encodeURIComponent(route.slug)}`, 8000)
       const moved = route.kind === 'product' && response.status === 404 ? movedProductSlug(route.slug) : undefined

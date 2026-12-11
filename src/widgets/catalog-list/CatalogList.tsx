@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { FiArrowRight, FiSearch } from 'react-icons/fi'
+import { FiSearch } from 'react-icons/fi'
 import type { Product } from '@/entities/product/model/types'
 import { AddToCartButton } from '@/features/cart/ui/AddToCartButton'
 import { formatPrice, getConditionLabel } from '@/shared/lib/catalog-helpers'
@@ -8,14 +8,13 @@ import { formatSpec, plainText } from '@/shared/lib/plain-text'
 import { primaryRailPrice } from '@/shared/lib/price-convert'
 import { getImageUrl } from '@/shared/lib/product-helpers'
 import { productPath } from '@/shared/seo/route-data'
-import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
 import { Dialog } from '@/shared/ui/Dialog'
 import { ProductImage } from '@/shared/ui/ProductImage'
 import { PriceNote } from '@/shared/ui/PriceNote'
 import { RequestFormModal } from '@/shared/ui/RequestFormModal'
 import './catalog-list.css'
 
-export function CatalogList({ products, referenceOnly = false }: { products: Product[]; referenceOnly?: boolean }) {
+export function CatalogList({ products }: { products: Product[] }) {
   const [requestedProduct, setRequestedProduct] = useState<Product | null>(null)
   const [preview, setPreview] = useState<{ src: string; title: string; href: string } | null>(null)
   if (!products.length)
@@ -37,46 +36,17 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
         <thead>
           <tr>
             <th scope="col">Название</th>
-            <th scope="col">{referenceOnly ? 'Марка' : 'ГОСТ'}</th>
+            <th scope="col">ГОСТ</th>
             <th scope="col">Вес</th>
-            <th scope="col">{referenceOnly ? 'Тип крепления' : 'Цена'}</th>
+            <th scope="col">Цена</th>
             <th scope="col">
-              <span className="sr-only">{referenceOnly ? 'Карточка изделия' : 'Корзина'}</span>
+              <span className="sr-only">Корзина</span>
             </th>
           </tr>
         </thead>
         <tbody>
           {products.map((product) => {
             const href = productPath(product)
-            if (product.categorySlug === craneFastenerNativeSlug) {
-              const brand = product.specs?.find((spec) => spec.id === 'brand')?.value
-              const type = product.specs?.find((spec) => spec.id === 'type')?.value
-              const weight = product.specs?.find((spec) => spec.id === 'weight')
-              return (
-                <tr key={product.id}>
-                  <td className="catalog-list-name">
-                    <Link to={href} className="block text-sm font-bold leading-6 break-words transition-colors hover:text-primary xl:text-base">
-                      {product.title}
-                    </Link>
-                    <p className="mt-1 text-xs text-muted-foreground">{product.sku}</p>
-                  </td>
-                  <td className="catalog-list-gost">
-                    {referenceOnly ? <><span className="md:hidden">Марка: </span>{brand}</> : '—'}
-                  </td>
-                  <td className="catalog-list-weight">
-                    <span className="md:hidden">Вес: </span>{weight ? formatSpec(weight.value, weight.unit) : '—'}
-                  </td>
-                  <td className="catalog-list-price">
-                    <span className="text-sm text-muted-foreground">{referenceOnly ? type : 'Справочная позиция'}</span>
-                  </td>
-                  <td className="catalog-list-cart">
-                    <Link to={href} aria-label={`Открыть карточку: ${product.title}`} className="inline-flex size-10 items-center justify-center rounded-md border border-border text-primary transition-colors hover:border-primary">
-                      <FiArrowRight aria-hidden="true" />
-                    </Link>
-                  </td>
-                </tr>
-              )
-            }
             const imageSrc = getImageUrl(product.images[0] ?? '')
             const thumbnail = (
               <ProductImage

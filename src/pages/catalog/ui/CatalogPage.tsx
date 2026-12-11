@@ -1,4 +1,4 @@
-import { Link, useLocation, useParams, useSearchParams } from 'react-router'
+import { useLocation, useParams, useSearchParams } from 'react-router'
 import { useCatalog } from '../model/use-catalog'
 import { catalogPath } from '@/shared/seo/route-data'
 import {
@@ -12,10 +12,8 @@ import { CatalogCategories } from '@/widgets/catalog-categories/CatalogCategorie
 import { Layout } from '@/widgets/Layout'
 import { Pagination } from '@/shared/ui/Pagination'
 import { CatalogToolbar } from './CatalogToolbar'
-import { FastenerSelectionTables } from './FastenerSelectionTables'
 import { ContentSearchResults } from './ContentSearchResults'
 import { categoryTexts } from '@/shared/seo/category-texts'
-import { craneFastenerCategorySlug, craneFastenerNativePath, craneFastenerNativeSlug, craneFastenerTitle } from '@/shared/seo/crane-fastener-draft'
 import {
   CategoryArticle,
   CategoryIntro,
@@ -25,7 +23,6 @@ export function CatalogPage() {
   const [params] = useSearchParams()
   const { pathname } = useLocation()
   const { categorySlug: category = '', subcategorySlug } = useParams()
-  const referenceOnly = category === craneFastenerNativeSlug
   const {
     products,
     categories,
@@ -104,18 +101,6 @@ export function CatalogPage() {
               (siteSearch ? `Результаты поиска «${siteSearch}»` : 'Каталог материалов')}
           </h1>
           {pageText && <CategoryIntro text={pageText} />}
-          {category === craneFastenerCategorySlug && !subcategorySlug && pagination.page <= 1 && !filterValue.search && (
-            <Link to={craneFastenerNativePath} className="mt-4 inline-block rounded-md border border-border px-4 py-3 font-semibold text-primary hover:border-primary">
-              {craneFastenerTitle} →
-            </Link>
-          )}
-          {referenceOnly && (
-            <div className="mt-3 space-y-3">
-              <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-                Справочные карточки с маркировками прижимов и прокладок. Применимость проверяют по техлисту и проекту подкранового пути.
-              </p>
-            </div>
-          )}
           <p className="mt-3 text-muted-foreground" role="status">
             {loading
               ? 'Загрузка товаров…'
@@ -144,7 +129,6 @@ export function CatalogPage() {
                       ])}
                       value={filterValue}
                       onFilterChange={applyFilters}
-                      referenceOnly={referenceOnly}
                       filters={
                         currentSubcategory?.filters ?? currentCategory?.filters
                       }
@@ -168,14 +152,10 @@ export function CatalogPage() {
                         >
                           {desktopAllMaterials && <option value="category">По порядку разделов</option>}
                           <option value="name">По названию</option>
-                        {!referenceOnly && (
-                          <>
-                            <option value="popular">По популярности</option>
-                            <option value="newest">Сначала новые</option>
-                            <option value="price-asc">Сначала дешевле</option>
-                            <option value="price-desc">Сначала дороже</option>
-                          </>
-                        )}
+                          <option value="popular">По популярности</option>
+                          <option value="newest">Сначала новые</option>
+                          <option value="price-asc">Сначала дешевле</option>
+                          <option value="price-desc">Сначала дороже</option>
                         </select>
                       </label>
                     </div>
@@ -228,7 +208,7 @@ export function CatalogPage() {
                     </div>
                   )}
                   {showingOtherSections && <hr className="my-4 h-2 rounded-full border-0 bg-border" />}
-                  {(!emptyInSection || showingOtherSections) && <CatalogList products={products} referenceOnly={referenceOnly && !showingOtherSections} />}
+                  {(!emptyInSection || showingOtherSections) && <CatalogList products={products} />}
                 </>
               )}
             </div>
@@ -242,7 +222,6 @@ export function CatalogPage() {
                 />
               </div>
             )}
-            {referenceOnly && !subcategorySlug && <FastenerSelectionTables />}
           </div>
         </div>
         {pageText && <CategoryArticle text={pageText} />}

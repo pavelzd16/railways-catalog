@@ -14,10 +14,10 @@ export function useCatalogMegaMenu() {
         setLoading(true)
         setError(null)
 
-        const items = await categoryApi.getCatalog()
+        const response = await categoryApi.getAll({ limit: 50 })
 
         if (!cancelled) {
-          setCategories(items)
+          setCategories(response.items)
         }
       } catch (err) {
         if (!cancelled) {
