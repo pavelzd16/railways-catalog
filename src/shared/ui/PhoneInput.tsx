@@ -54,12 +54,6 @@ export function PhoneInput({
     [onChange],
   )
 
-  const handleFocus = useCallback(() => {
-    if (!displayValue) {
-      setDisplayValue('+7 (')
-    }
-  }, [displayValue])
-
   const handleBlur = useCallback(() => {
     if (displayValue === '+7 (' || displayValue === '+7') {
       setDisplayValue('')
@@ -84,7 +78,6 @@ export function PhoneInput({
       inputMode="tel"
       value={displayValue}
       onChange={handleChange}
-      onFocus={handleFocus}
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
       placeholder="+7 (___) ___-__-__"

@@ -6,6 +6,7 @@ import { SITE_FAQ } from '../lib/site-faq.ts'
 import { splitArticleBody } from '../../entities/article/lib/article-body.ts'
 import { articlesPage, catalogPath, catalogSelection, detailRoute, isKnownPath, productPath, type PageData } from './route-data.ts'
 import { catalogMeta, pageMeta, type MetaPair } from './meta-traer.ts'
+import { craneFastenerDescription, craneFastenerNativeSlug } from './crane-fastener-draft.ts'
 
 export type Metadata = { title: string; description: string; socialDescription: string; canonical: string | null; robots: string; image: string; jsonLd: Record<string, unknown>[] }
 // Title и description страниц, услуг, каталога и товаров — из таблицы мета-тегов (meta-traer.ts, meta-tovary.ts).
@@ -42,7 +43,9 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     const params = new URLSearchParams()
     if (category) {
       const label = subcategory?.name ?? category.name
-      ;[title, description] = catalogMeta[subcategory ? `${category.slug}/${subcategory.slug}` : category.slug] ?? [
+      ;[title, description] = category.slug === craneFastenerNativeSlug
+        ? [`${label} | ПроРельс`, craneFastenerDescription]
+        : catalogMeta[subcategory ? `${category.slug}/${subcategory.slug}` : category.slug] ?? [
         `${label}: купить, цена | ПроРельс`,
         subcategory ? `${label}: позиции каталога ПроРельс, ГОСТ и технические характеристики. Цена по запросу, доставка по России и СНГ.` : category.description,
       ]
@@ -83,7 +86,10 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     const product = data.product
     const productTitle = plainText(product.title)
     const productText = plainText(product.description)
-    ;[title, description] = products[product.slug] ?? [`${productTitle}: купить, цена | ПроРельс`, `${productTitle}. Материалы ВСП в каталоге ПроРельс. Цена по запросу, отгрузка от 48 часов, доставка по России и СНГ.`]
+    const reference = product.categorySlug === craneFastenerNativeSlug
+    ;[title, description] = reference
+      ? [`${productTitle} | ПроРельс`, productText || craneFastenerDescription]
+      : products[product.slug] ?? [`${productTitle}: купить, цена | ПроРельс`, `${productTitle}. Материалы ВСП в каталоге ПроРельс. Цена по запросу, отгрузка от 48 часов, доставка по России и СНГ.`]
     // descriptionTags — слова для поиска по сайту (ошибки, сленг, «р18» к «Р-18»); в мета-теги их не пускаем.
     canonicalPath = productPath(product)
     if (product.images[0]) image = new URL(product.images[0], data.siteUrl).href
@@ -119,7 +125,7 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
       },
     })
     // Те же пары, что в блоке «Частые вопросы» карточки: одна функция на оба места, разойтись им негде.
-    const faq = buildProductFaq(product)
+    const faq = reference ? [] : buildProductFaq(product)
     if (faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) })
   } else if (route?.kind === 'service' && data.service?.slug === route.slug) {
     const service = data.service
