@@ -17,11 +17,17 @@ export type Projection = {
   point: (x: number, y: number, z: number) => Point
 }
 
-export async function mountScene(host: HTMLElement, src: string, signal: AbortSignal, pick: (id: string) => void,
-  project?: (projection: Projection) => void) {
+export type ModelSource = string | ((signal: AbortSignal) => Promise<Group>)
+
+export async function loadGlb(src: string, signal: AbortSignal) {
   const data = await fetch(src, { signal })
   if (!data.ok) throw Error('GLB ' + data.status)
-  const { scene: model } = await new GLTFLoader().parseAsync(await data.arrayBuffer(), '')
+  return (await new GLTFLoader().parseAsync(await data.arrayBuffer(), '')).scene
+}
+
+export async function mountScene(host: HTMLElement, src: ModelSource, signal: AbortSignal, pick: (id: string) => void,
+  project?: (projection: Projection) => void) {
+  const model = await (typeof src === 'string' ? loadGlb(src, signal) : src(signal))
   signal.throwIfAborted()
   const renderer = new WebGLRenderer({ antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
@@ -78,14 +84,29 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
     const extent = (i: number) => Math.abs(m[i]) * modelSize.x + Math.abs(m[i+4]) * modelSize.y + Math.abs(m[i+8]) * modelSize.z
     return Math.max(extent(0) / Math.max(100, widthPx - 112), extent(1) / Math.max(100, heightPx - 164)) * heightPx / 2
   }
+  // В разнесённом виде рассчитываем рамку по видимым деталям, чтобы
+  // свободные углы общего габарита не уменьшали модель при повороте.
+  const connection = typeof src === 'function'
+  const boxes: Box3[] = []
+  const screen = new Box3(), projected = new Box3(), centre = new Vector3()
+  function frameConnection() {
+    camera.updateMatrixWorld()
+    screen.makeEmpty()
+    for (const box of boxes) screen.union(projected.copy(box).applyMatrix4(camera.matrixWorldInverse))
+    screen.getCenter(centre)
+    const w = Math.max(100, widthPx - (narrow.matches ? 40 : 124))
+    const h = Math.max(100, heightPx - 146)
+    return Math.max((screen.max.x - screen.min.x) / w, (screen.max.y - screen.min.y) / h) * heightPx / 2
+  }
   const draw = () => {
     if (!heightPx) return
-    const scale = project ? Math.max(baseScale, rulerScale()) : baseScale
+    const scale = boxes.length ? frameConnection() : project ? Math.max(baseScale, rulerScale()) : baseScale
     const offset = project ? 40 * scale / heightPx : 0
-    camera.left = -scale * widthPx / heightPx
-    camera.right = -camera.left
-    camera.top = scale - offset
-    camera.bottom = -scale - offset
+    const halfWidth = scale * widthPx / heightPx
+    camera.left = centre.x - halfWidth
+    camera.right = centre.x + halfWidth
+    camera.top = centre.y + scale - offset
+    camera.bottom = centre.y - scale - offset
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
     if (!project) return
@@ -123,6 +144,7 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
     }
   })
   if (parts.length) axes.iso = [.77, .87, 1.52]
+  if (model.userData.joint) axes.iso = [.86, .82, 1.6]
   function fit() {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight)
     const aspect = w / h
@@ -131,7 +153,13 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
       widthPx = w
       heightPx = h
     }
-    if (project) baseScale = rulerScale()
+    if (connection) {
+      boxes.length = 0
+      root.updateMatrixWorld(true)
+      for (const { node } of parts) {
+        if (node.visible) boxes.push(new Box3().setFromObject(node))
+      }
+    } else if (project) baseScale = rulerScale()
     else {
       const size = new Box3().setFromObject(root).getSize(new Vector3())
       const iso = angle === 'iso'
@@ -149,29 +177,45 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
     fit()
   }
   function explode(fraction: number) {
-    const spread = fraction
-    parts.forEach(({ node, initial, delta }) => node.position.copy(initial).addScaledVector(delta, spread))
+    parts.forEach(({ node, initial, delta }) => {
+      const [start, end] = node.userData.range ?? [0, 1]
+      const progress = Math.max(0, Math.min(1, (fraction-start)/(end-start)))
+      node.position.copy(initial).addScaledVector(delta, progress)
+    })
     root.position.set(0, 0, 0)
     root.position.copy(new Box3().setFromObject(root).getCenter(new Vector3())).negate()
     renderer.shadowMap.needsUpdate = true
     fit()
   }
   function highlight(id: string, alone: boolean) {
+    let shown = false
     parts.forEach(({ node, id: name }) => {
-      node.visible = !alone || !id || id === name
-      const shade = new Color(name === id && !alone ? 0xd64d08 : 0)
+      // Для одинакового стыкового крепежа в режиме осмотра хватает одного экземпляра.
+      node.visible = !alone || !id || (id === name && !(node.userData.single && shown))
+      if (node.visible) shown = true
+      const active = name === id && !alone
+      const shade = new Color(active ? connection ? 0x9f3c03 : 0xd64d08 : 0)
       node.traverse(obj => {
         if (!(obj instanceof Mesh)) return
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
-        for (const mat of mats) mat.emissive.copy(shade)
+        for (const mat of mats) {
+          mat.emissive.copy(shade)
+          if (connection) mat.color.copy(active ? accent : mat.userData.baseColor)
+        }
       })
     })
     renderer.shadowMap.needsUpdate = true
-    draw()
+    if (connection) fit()
+    else draw()
   }
   // Нельзя изменять общий материал сразу во всех группах скрепления.
+  const accent = new Color(0xf47918)
   for (const { node } of parts) node.traverse(obj => {
-    if (obj instanceof Mesh) obj.material = Array.isArray(obj.material) ? obj.material.map(m => m.clone()) : obj.material.clone()
+    if (!(obj instanceof Mesh)) return
+    obj.material = Array.isArray(obj.material) ? obj.material.map(m => m.clone()) : obj.material.clone()
+    if (connection) {
+      for (const mat of Array.isArray(obj.material) ? obj.material : [obj.material]) mat.userData.baseColor = mat.color.clone()
+    }
   })
   const down = new Vector2()
   function start(e: PointerEvent) {
@@ -183,7 +227,7 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
     const ray = new Raycaster()
     ray.setFromCamera(new Vector2(2 * (e.clientX - rect.x) / rect.width - 1, 1 - 2 * (e.clientY - rect.y) / rect.height), camera)
     const hit = ray.intersectObjects(parts.filter(p => p.node.visible).map(p => p.node), true)[0]
-    let id = ''
+    let id = hit?.object.userData.part ?? ''
     hit?.object.traverseAncestors(parent => { if (parent.userData.part) id = parent.userData.part })
     pick(id)
   }

@@ -88,14 +88,21 @@
 .model-parts label { display: flex; width: 100%; gap: 10px; font-size: 14px; font-weight: 600; align-items: center; margin-bottom: 6px }
 .model-parts input { flex: 1; min-width: 50px; accent-color: #e67631 }
 .model-parts button { background: #f0f5f8 }
-.drawing-mode { display: flex; gap: 4px; padding: 4px; width: fit-content; margin-bottom: 12px; background: #edf2f6; border-radius: 10px }
+.drawing-mode { display: flex; gap: 4px; padding: 4px; width: fit-content; max-width: 100%; margin-bottom: 12px; background: #edf2f6; border-radius: 10px }
 .drawing-mode a {
   display: inline-flex; gap: 7px; align-items: center; font-weight: 700;
   padding: 10px 16px; border-radius: 7px; font-size: 14px;
 }
 .drawing-mode a[aria-current] { color: white; background: #193449 }
 .drawing-mode a:hover:not([aria-current]) { background: white }
-.drawing-mode a:last-child svg { color: #f1803d }
+.drawing-mode a:not(:first-child) svg { color: #f1803d }
+@media (max-width: 520px) {
+  .drawing-mode:has(a:nth-child(3)) { width: 100%; gap: 2px }
+  .drawing-mode:has(a:nth-child(3)) a { flex: auto; justify-content: center; padding: 10px 3px; font-size: 12px; gap: 4px; white-space: nowrap }
+}
+@media (max-width: 395px) {
+  .drawing-mode:has(a:nth-child(3)) svg { display: none }
+}
 @media (max-width: 560px) {
   .model-stage { height: min(112vw, 440px) }
   .model-sizes { padding: 10px 0 }

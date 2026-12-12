@@ -8,7 +8,7 @@ export const comparePath = libraryPath + '/sravnenie'
 export const drawingPath = (d: Drawing) => libraryPath + '/' + d.slug
 export const filePath = (id: string, format: 'svg' | 'pdf' | 'glb' = 'svg') => '/drawings/' + id + '.' + format
 export const hasModel = (d: Drawing) => ['Профили', 'Болты', 'Гайки', 'Подкладки', 'Узлы', 'Накладки', 'Отверстия'].includes(d.group)
-export const modelPath = (d: Drawing, id = d.slug) => drawingPath(d) + '?vid=3d' +
+export const modelPath = (d: Drawing, id = d.slug, mode: '3d' | 'kreplenie' = '3d') => drawingPath(d) + '?vid=' + mode +
   (id !== d.slug ? '&list=' + id.slice(d.slug.length + 1) : '')
 export const profiles = drawings.filter(d => d.family)
 
