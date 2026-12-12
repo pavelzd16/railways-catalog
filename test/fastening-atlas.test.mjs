@@ -5,6 +5,7 @@ import { fastenings, atlasPath, fasteningAt, fasteningForSku } from '../src/feat
 import { composition, totalPrice } from '../src/features/fastenings/composition.ts'
 import { productLinks } from '../src/features/fastenings/products.ts'
 import { readContour } from '../src/features/fastenings/profiles.ts'
+import { billCsv, billRows, pack, kitPrice } from '../src/features/fastenings/estimate.ts'
 import { isKnownPath, rendersOnServer } from '../src/shared/seo/route-data.ts'
 import { getMetadata } from '../src/shared/seo/metadata.ts'
 
@@ -66,4 +67,40 @@ test('В 3D используются профили Р50 и Р65 из черте
     assert.ok(Math.abs(Math.max(...points.map((p) => p[0])) * 2 - w) < 0.02)
   }
   assert.throws(() => readContour('<html>404</html>', 180))
+})
+
+test('Ведомость различает карточки на шпалу и на узел и не суммирует подкладки как комплекты', () => {
+  const item = (slug) => fastenings.find((f) => f.slug === slug)
+  const product = (id, unit = 'комплект') => ({
+    sku: 'TM-' + id,
+    price: 24.5,
+    specs: [{ label: 'Единица измерения', value: unit }],
+  })
+  const kb = pack(item('kb-65'), 'шпала')
+  assert.deepEqual(kb, { sku: '0890', nodes: 2, packs: 1 })
+  assert.deepEqual(pack(item('kb-65'), 'узел'), { sku: '0756', nodes: 1, packs: 1 })
+  assert.deepEqual(pack(item('kb-50'), 'шпала'), { sku: '0889', nodes: 2, packs: 1 })
+  assert.equal(kitPrice(kb, product('0890'), 100), 2450)
+  assert.equal(kitPrice(kb, product('0756')), null)
+  assert.equal(kitPrice(kb, product('0890', 'тонна')), null)
+  assert.equal(kitPrice(kb, null), null)
+  for (const f of fastenings) {
+    const target = pack(f, 'шпала')
+    const cost = kitPrice(target, product(target.sku), 100)
+    assert.equal(cost, f.family === 'КД' ? null : f.family === 'КБ' ? 2450 : 4900)
+    for (const count of [0, -5, 1.5, NaN, 100000])
+      assert.equal(kitPrice(target, product(target.sku), count), null)
+  }
+})
+
+test('Ведомость КБ на 100 шпал экспортирует 200 узлов, без рельсов. Анкер АРС остаётся в шпале', () => {
+  const kb = fasteningAt('/atlas')
+  const csv = billCsv(kb, 'шпала', 100)
+  assert.ok(csv.startsWith('\uFEFF'))
+  assert.ok(csv.includes('"Всего узлов";"200"'))
+  assert.ok(csv.includes('"Гайка М22";"TM-0015";"4";"800"'))
+  assert.ok(csv.includes('"Клемма ПК";"TM-0050";"2";"400"'))
+  assert.ok(!csv.includes('Рельс Р65'))
+  assert.equal(billRows(fasteningAt('/atlas/ars-4'), 200).find((r) => r.part.key === 5).quantity, null)
+  assert.throws(() => billCsv(kb, 'узел', 1.5), RangeError)
 })
