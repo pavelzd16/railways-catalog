@@ -1,6 +1,6 @@
-import type { Drawing, Sheet } from './types.ts'
+import type { Dimension, Drawing, Sheet } from './types.ts'
 import { RELSY } from '../../features/kalkulyator/model/dannye.ts'
-import { measurement } from './library.ts'
+import { measurement, profiles } from './library.ts'
 
 export const fields = [
   { id: 'h', label: 'Высота рельса', hint: '180' },
@@ -32,10 +32,50 @@ export function matchesSize(d: Drawing, params: URLSearchParams) {
 export const thumbnail = (id: string) => '/drawings/views/' + id + '.webp'
 export const modelCount = (items: Drawing[]) => items.reduce((count,d) => count + (d.family ? 1 : d.sheets.length),0)
 
-export type Rulers = { top: boolean; horizontal: string; vertical: string }
+export type Rulers = { top: boolean; horizontal: string; vertical: string; names: [string, string] }
 export function modelSizes(d: Drawing, s: Sheet): Rulers | undefined {
-  if (d.family) return { top: false, horizontal: measurement(d,'Ширина подошвы'), vertical: measurement(d,'Высота рельса') }
+  if (d.family) return { top: false, names: ['Подошва', 'Высота'], horizontal: measurement(d,'Ширина подошвы'), vertical: measurement(d,'Высота рельса') }
   if (d.group === 'Накладки' || d.group === 'Подкладки') {
-    return { top: d.group === 'Подкладки', horizontal: s.rows[0][1], vertical: s.rows[1][1] }
+    const top = d.group === 'Подкладки'
+    return { top, names: ['Длина', top ? 'Ширина' : 'Высота'], horizontal: s.rows[0][1], vertical: s.rows[1][1] }
   }
+}
+
+export type MainSizes = { rows: Dimension[]; rail?: string }
+
+// Сохраняем точность и обозначения из таблицы, включая разные толщины у КР70.
+export function mainSizes(d: Drawing, sheet: Sheet): MainSizes | undefined {
+  if (d.parts) {
+    // У сборок в таблице номера позиций. Подписываем только известный профиль.
+    const rail = d.parts.find(([key]) => key === 'rail')?.[1]
+    const profile = profiles.find(p => 'Рельс ' + p.code === rail)
+    if (!profile) return
+    return { rail, rows: profileSizes(profile) }
+  }
+  if (d.family) return { rows: profileSizes(d) }
+  const rows = sheet.rows
+  switch (d.group) {
+    case 'Подкладки':
+      return { rows: rows.slice(0, 3) }
+    case 'Накладки':
+      return { rows: rows.slice(0, 2) }
+    case 'Болты':
+      return { rows: [['Резьба', rows[0][1]], rows[1], rows[2], ['Шаг', rows[3][1]]] }
+    case 'Гайки':
+      return { rows: [rows[0], ['Под ключ', rows[2][1]], ['Высота', rows[3][1]], ['Шаг', rows[1][1]]] }
+    case 'Отверстия':
+      return { rows: [rows[1], rows[2], ['От торца до 1-й оси', rows[3][1]]] }
+  }
+}
+
+function profileSizes(d: Drawing): Dimension[] {
+  const rows = d.sheets[0].rows
+  const head = rows.find(([key]) => key.startsWith('Ширина головки'))!
+  const web = rows.filter(([key]) => key.startsWith('Толщина шейки'))
+  return [
+    ['Высота', measurement(d, 'Высота рельса')],
+    ['Подошва', measurement(d, 'Ширина подошвы')],
+    [head[0].replace('Ширина головки', 'Головка'), head[1]],
+    [web.length > 1 ? 'Шейка S₁ / S₂' : 'Шейка', web.map(([, value]) => value).join(' / ')],
+  ]
 }

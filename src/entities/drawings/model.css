@@ -4,7 +4,7 @@
   background: white; display: flex; flex-direction: column;
 }
 .model-stage {
-  position: relative; isolation: isolate; overflow: hidden;
+  position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
   height: clamp(360px, 42vw, 600px); border: 1px solid #d5dfe6; border-radius: 14px;
   background: radial-gradient(ellipse at 42% 23%, #fff 0%, #f6f9fc 38%, #e0e9f1 105%);
   color: #17364b;
@@ -49,11 +49,35 @@
 .model-dark .model-label { color:white }
 .model-dark .model-label img { background:white; padding:5px; border-radius:5px }
 .model-dark .model-stage::before { background-image: linear-gradient(#ffffff0c 1px, transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px) }
-.model-dark .model-rulers path { stroke:#d4e5ef }
-.model-rulers { position:absolute; inset:0; pointer-events:none }
-.model-wrap:has(.model-rulers) .model-zoom { display:none }
-.model-measure { margin-top:10px; padding:7px 12px; display:inline-flex; gap:7px; align-items:center; background:#edf2f6; border-radius:8px; font-size:14px; font-weight:650 }
-.model-measure span { font-size:20px; line-height:1 }
+.model-dark .model-rulers { color: #d4e5ef }
+.model-rulers { position: absolute; inset: 0; pointer-events: none }
+.model-measure { position: absolute; top: 12px; right: 108px; gap: 7px; background: white; border: 1px solid #d3dee6 }
+.model-stage .model-measure[aria-pressed=true]:hover { background: #294f69 }
+.model-dark .model-measure[aria-pressed=true] { border-color: #9db1c1 }
+.model-stage:has(+ .model-sizes) { border-radius: 14px 14px 0 0 }
+.model-sizes {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 11px 6px;
+  color: #18374e; background: #f7fafc; border: 1px solid #d5dfe6; border-top: 0;
+  border-radius: 0 0 14px 14px; text-align: center;
+}
+.model-sizes strong { flex: auto; font-size: 13px }
+.model-sizes dl { flex: 1 1 320px; display: flex; margin: 0 }
+.model-sizes dl > div { flex: 1; display: flex; flex-direction: column; justify-content: end; padding: 0 3px }
+.model-sizes dl > div + div { border-left: 1px solid #cad7e0 }
+.model-sizes dt { font-size: 13px; line-height: 1.15; color: #50697d; text-wrap: balance }
+.model-sizes dd { margin: 4px 0 0; font-size: 17px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums }
+.model-sizes small { font-size: 12px; font-weight: 500 }
+.model-dark .model-sizes { background: #192e3d; color: white; border-color: #39556a }
+.model-dark .model-sizes dt { color: #bfced9 }
+.model-dark .model-sizes dl > div + div { border-color: #445e71 }
+@container (max-width: 485px) {
+  .model-measure span { display: none }
+  .model-label { max-width: calc(100% - 166px); font-size: 12px; gap: 5px }
+  .model-label img { width: 82px }
+}
+@container (max-width: 315px) {
+  .model-label img { width: 67px }
+}
 .model-parts .model-solo { color:#b4480d; background:#fff0e6; gap:6px }
 .model-wrap .sheet-tools .model-tip { color:#647987; pointer-events:none; padding-left:0 }
 .model-object:focus-visible { outline:2px solid #f47e2e; outline-offset:-3px; border-radius:12px }
@@ -73,12 +97,14 @@
 .drawing-mode a:last-child svg { color: #f1803d }
 @media (max-width: 560px) {
   .model-stage { height: min(112vw, 440px) }
+  .model-sizes { padding: 10px 0 }
+  .model-sizes dt, .model-sizes small { font-size: 11px }
+  .model-sizes dd { font-size: 14px }
   .model-wrap .model-tip { display: none }
   .model-nav button { padding: 5px 7px; font-size: 12px }
   .model-zoom { right: 6px; top: 32% }
-  .model-label img { width: 92px }
   .model-wrap.expanded { padding: 6px }
-  .model-label { font-size:13px; gap:6px; left:10px; top:18px }
+  .model-label { left:10px; top:18px }
   .model-parts button { font-size:12px; padding:5px 8px; min-height:36px }
   .model-nav { bottom:9px }
   .model-parts label { font-size:13px }

@@ -7,10 +7,18 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 export type Angle = 'iso' | 'front' | 'top' | 'side'
-export type Projection = { scale: number; cx: number; cy: number }
+export type Point = { x: number; y: number }
+export type Projection = {
+  minZ: number
+  maxZ: number
+  width: number
+  height: number
+  zoomY: number
+  point: (x: number, y: number, z: number) => Point
+}
 
 export async function mountScene(host: HTMLElement, src: string, signal: AbortSignal, pick: (id: string) => void,
-  project: (projection: Projection | null) => void) {
+  project?: (projection: Projection) => void) {
   const data = await fetch(src, { signal })
   if (!data.ok) throw Error('GLB ' + data.status)
   const { scene: model } = await new GLTFLoader().parseAsync(await data.arrayBuffer(), '')
@@ -36,7 +44,8 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
   scene.add(root)
   const bounds = new Box3().setFromObject(model)
   root.position.copy(bounds.getCenter(new Vector3())).negate()
-  const radius = bounds.getSize(new Vector3()).length() / 2
+  const modelSize = bounds.getSize(new Vector3())
+  const radius = modelSize.length() / 2
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -57,14 +66,40 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
   controls.maxZoom = 6
   controls.autoRotateSpeed = 1.35
   controls.zoomSpeed = .72
-  let measuring = false
+  let angle: Angle = 'iso'
+  let widthPx = 0, heightPx = 0
+  const narrow = window.matchMedia('(max-width: 560px)')
+  let baseScale = 0
+  function rulerScale() {
+    // Габарит видимой проекции. При повороте оставляем поля под выноски,
+    // сохраняя заданное пользователем приближение камеры.
+    camera.updateMatrixWorld()
+    const m = camera.matrixWorldInverse.elements
+    const extent = (i: number) => Math.abs(m[i]) * modelSize.x + Math.abs(m[i+4]) * modelSize.y + Math.abs(m[i+8]) * modelSize.z
+    return Math.max(extent(0) / Math.max(100, widthPx - 112), extent(1) / Math.max(100, heightPx - 164)) * heightPx / 2
+  }
   const draw = () => {
+    if (!heightPx) return
+    const scale = project ? Math.max(baseScale, rulerScale()) : baseScale
+    const offset = project ? 40 * scale / heightPx : 0
+    camera.left = -scale * widthPx / heightPx
+    camera.right = -camera.left
+    camera.top = scale - offset
+    camera.bottom = -scale - offset
+    camera.updateProjectionMatrix()
     renderer.render(scene, camera)
-    if (measuring) {
-      const origin = root.position.clone().project(camera)
-      project({ cx: (1 + origin.x) * host.clientWidth / 2, cy: (1 - origin.y) * host.clientHeight / 2,
-        scale: host.clientHeight * camera.zoom / (camera.top - camera.bottom) / 1000 })
-    }
+    if (!project) return
+    const matrix = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
+    const origin = root.position.clone()
+    const width = widthPx, height = heightPx
+    project({
+      width, height, minZ: bounds.min.z * 1000, maxZ: bounds.max.z * 1000,
+      zoomY: height * (narrow.matches ? .32 : .5),
+      point(x, y, z) {
+        const pos = new Vector3(x, y, z).multiplyScalar(.001).add(origin).applyMatrix4(matrix)
+        return { x: (1 + pos.x) * width / 2, y: (1 - pos.y) * height / 2 }
+      },
+    })
   }
   controls.addEventListener('change', draw)
   let frame = 0
@@ -88,8 +123,6 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
     }
   })
   if (parts.length) axes.iso = [.77, .87, 1.52]
-  let angle: Angle = 'iso'
-  let widthPx = 0, heightPx = 0
   function fit() {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight)
     const aspect = w / h
@@ -98,27 +131,21 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
       widthPx = w
       heightPx = h
     }
-    const box = new Box3().setFromObject(root)
-    const size = box.getSize(new Vector3())
-    const width = angle === 'front' ? size.x : angle === 'side' ? size.z : angle === 'top' ? size.x : size.length()
-    const height = angle === 'top' ? size.z : angle === 'iso' ? size.length() * .81 : size.y
-    const scale = measuring ? Math.max(width / Math.max(100, w - 136), height / Math.max(100,h - 198)) * h / 2
-      : Math.max(width / aspect, height) * (angle === 'iso' ? .61 : .69)
-    camera.left = -scale * aspect
-    camera.right = -camera.left
-    camera.top = scale
-    camera.bottom = -scale
-    camera.updateProjectionMatrix()
+    if (project) baseScale = rulerScale()
+    else {
+      const size = new Box3().setFromObject(root).getSize(new Vector3())
+      const iso = angle === 'iso'
+      const width = iso ? size.length() : angle === 'side' ? size.z : size.x
+      const height = iso ? size.length() * .81 : angle === 'top' ? size.z : size.y
+      baseScale = Math.max(width / aspect, height) * (iso ? .61 : .69)
+    }
     draw()
   }
-  function view(next: Angle, measure = false) {
-    measuring = measure
-    controls.enableZoom = !measure
-    if (!measure) project(null)
-    angle = next
+  function view(next: Angle) {
     camera.position.fromArray(axes[next]).setLength(radius * 6)
     camera.zoom = 1
     controls.update()
+    angle = next
     fit()
   }
   function explode(fraction: number) {
@@ -147,15 +174,8 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
     if (obj instanceof Mesh) obj.material = Array.isArray(obj.material) ? obj.material.map(m => m.clone()) : obj.material.clone()
   })
   const down = new Vector2()
-  function unmeasure() {
-    if (!measuring) return
-    controls.enableZoom = true
-    measuring = false
-    project(null)
-  }
   function start(e: PointerEvent) {
     down.set(e.clientX, e.clientY)
-    unmeasure()
   }
   function end(e: PointerEvent) {
     if (!parts.length || down.distanceTo(new Vector2(e.clientX, e.clientY)) > 5) return
@@ -194,7 +214,6 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
   return {
     view, spin, explode, highlight,
     turn(dx: number, dy: number) {
-      unmeasure()
       const pos = camera.position
       const azimuth = Math.atan2(pos.x, pos.z) + dx
       const polar = Math.max(.005, Math.min(Math.PI-.005, controls.getPolarAngle()+dy))
@@ -206,9 +225,7 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
       return canvas
     },
     zoom(factor: number) {
-      unmeasure()
       camera.zoom = Math.max(controls.minZoom, Math.min(controls.maxZoom, camera.zoom * factor))
-      camera.updateProjectionMatrix()
       draw()
     },
   }

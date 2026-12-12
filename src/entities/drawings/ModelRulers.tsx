@@ -1,27 +1,34 @@
+import { useSyncExternalStore } from 'react'
 import type { Rulers } from './explore'
-import type { Projection } from './model-scene'
+import { rulerLayout, type createRulerView, type RulerMark } from './ruler-layout'
 
-// Масштаб и ноль в координатах окна берутся из той же ортографической камеры.
-// У РТ62 высота идёт до головки, а у РК размер подошвы не включает вынос.
-export function ModelRulers({ ruler, projection }: { ruler: Rulers; projection: Projection }) {
-  const { scale, cx, cy } = projection
-  const w = Number(ruler.horizontal.replace(',', '.')) * scale
-  const h = Number(ruler.vertical.replace(',', '.')) * scale
-  const l = cx - w/2, r = cx + w/2
-  const b = cy + (ruler.top ? h/2 : 0), t = b - h
-  const x = l - 26, y = b + 24
-  if (![w,h,l,r,t,b].every(Number.isFinite)) return null
+function Guide({ mark }: { mark: RulerMark }) {
+  if (mark.kind === 'leader') {
+    const { center, target } = mark
+    return <g>
+      <path d={`M${target.x} ${target.y}L${center.x} ${center.y}`} stroke="currentColor" strokeWidth="1.25" />
+      <circle cx={target.x} cy={target.y} r="3" fill="currentColor" stroke="#fff" />
+    </g>
+  }
+  const { origin, angle, offset, length } = mark
+  const side = Math.sign(offset)
+  return <g transform={`translate(${origin.x} ${origin.y}) rotate(${angle})`} stroke="currentColor" fill="none" strokeWidth="1.25">
+    <path d={`M0 ${side*3}V${offset+side*5} M${length} ${side*3}V${offset+side*5} M0 ${offset}H${length}`} />
+    <path strokeWidth="2" d={`M-4 ${offset+4}l8 -8 M${length-4} ${offset+4}l8 -8`} />
+  </g>
+}
+
+export function ModelRulers({ ruler, view }: { ruler: Rulers; view: ReturnType<typeof createRulerView> }) {
+  const projection = useSyncExternalStore(view.subscribe, view.read, view.read)
+  if (!projection) return null
+  const marks = rulerLayout(ruler, projection)
   return <svg className="model-rulers" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"
-    aria-label={'Размеры в мм, по горизонтали ' + ruler.horizontal + ', по вертикали ' + ruler.vertical}>
-    <g fill="none" stroke="#264b69" strokeWidth="1.25">
-      <path d={'M'+l+','+(b+3)+'V'+(y+6)+' M'+r+','+(b+3)+'V'+(y+6)+' M'+l+','+y+'H'+r} />
-      <path d={'M'+(l-3)+','+t+'H'+(x-5)+' M'+(l-3)+','+b+'H'+(x-5)+' M'+x+','+t+'V'+b} />
-      <path strokeWidth="2" d={[[x,t],[x,b],[l,y],[r,y]].map(([u,v])=>'M'+(u-4)+','+(v+4)+'l8,-8').join(' ')} />
-    </g>
-    <g fill="#18374e" fontFamily="Arial,sans-serif" fontSize="14" fontWeight="bold" textAnchor="middle"
-      stroke="#f8fbfd" strokeWidth="6" paintOrder="stroke">
-      <text x={cx} y={y+5}>{ruler.horizontal}</text>
-      <text transform={'translate('+x+' '+((t+b)/2)+') rotate(-90)'} y="5">{ruler.vertical}</text>
-    </g>
+    aria-hidden="true" color="#315671">
+    {marks.map((mark, i) => <Guide key={i} mark={mark} />)}
+    {marks.map((mark, i) => <g key={i}
+      transform={`translate(${mark.center.x} ${mark.center.y}) rotate(${mark.kind === 'line' ? mark.angle : 0})`}>
+      <rect x={-mark.width/2} y="-10" width={mark.width} height="20" rx="5" fill="#fff" stroke="#cfdae2" />
+      <text data-size={mark.value} y="5" fill="#18374e" fontFamily="Arial,sans-serif" fontSize="14" fontWeight="bold" textAnchor="middle">{mark.label}</text>
+    </g>)}
   </svg>
 }
