@@ -4,6 +4,7 @@ import { apiOrigin, siteUrl } from './src/renderer/server-config'
 import { hostRedirect, publicRequestUrl } from './src/renderer/site-origin'
 import { attachChatUpgrade } from './src/renderer/chat-proxy'
 import { getPriceList } from './src/renderer/price-list'
+import { archive } from './src/entities/news/archive'
 import { catalogSelection } from './src/shared/seo/route-data'
 import type { Server as HttpServer } from 'node:http'
 
@@ -12,6 +13,9 @@ export default {
     const moved = hostRedirect(request.url, request.method, siteUrl)
     if (moved) return new Response(null, { status: 301, headers: { Location: moved } })
     const url = new URL(request.url)
+    if (url.pathname === '/novosti-index' && request.method === 'GET') {
+      return Response.json(archive.map(({ slug, title }) => ({ slug, title })))
+    }
     if (url.pathname === '/prays/positions' && request.method === 'GET') {
       try {
         return Response.json((await getPriceList()).sections, { headers: { 'Cache-Control': 'no-store' } })

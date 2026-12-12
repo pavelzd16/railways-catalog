@@ -6,6 +6,7 @@ import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { archive, archiveMonth, findNews, months, newsDate, newsImage, newsPath, newsUrl, selectNews, topics } from '@/entities/news/archive'
 import type { NewsItem } from '@/entities/news/news'
 import { NotFoundPage } from '../not-found/NotFoundPage'
+import { NewsComments } from './NewsComments'
 import './news.css'
 
 const subscribe = () => () => {}
@@ -148,6 +149,7 @@ export function NewsPage() {
             <CopyLink key={item.slug} />
           </div>
         </article>
+        <NewsComments key={item.slug} slug={item.slug} />
         <h2 className="prn-others">Другие новости</h2>
         <div className="prn-grid">{other.map(n => <NewsCard key={n.slug} item={n} back={back} />)}</div>
       </div>
