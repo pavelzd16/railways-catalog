@@ -158,17 +158,9 @@
   opacity: 0.18;
 }
 
-/* Маршруты невыбранного склада — почти не видно, города без его отгрузок — бледнее */
-.karta .karta-marshrut.is-skryt,
-.karta.is-vybor .karta-marshrut.is-skryt {
-  opacity: 0.06;
-}
-
-.karta .karta-gorod.is-skryt,
+/* Точка и подпись второго склада остаются на схеме. */
 .karta .karta-podpis.is-skryt,
-.karta .karta-sklad.is-skryt,
-.karta.is-vybor .karta-gorod.is-skryt,
-.karta.is-vybor .karta-podpis.is-skryt {
+.karta .karta-sklad.is-skryt {
   opacity: 0.3;
 }
 
@@ -263,6 +255,7 @@
 /* Выбранный город всегда читается, даже когда несколько точек почти совпадают. */
 .karta-vybor {
   position: absolute;
+  width: 20rem;
   top: 0.75rem;
   right: 0.75rem;
   pointer-events: none;
@@ -274,9 +267,8 @@
   box-shadow: 0 2px 6px hsl(var(--foreground) / 0.1);
 }
 
-.karta-vybor span {
-  display: block;
-  font-size: 0.8125rem;
+.karta-vybor:not(:has(strong)) {
+  display: none;
 }
 
 .karta-podpis--sverhu {
@@ -349,20 +341,20 @@
   }
 
   .karta-vybor {
-    inset: auto 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0 0.5rem;
-    padding: 2px;
-    font-size: 0.75rem;
-    line-height: 1.15;
-    border: 0;
+    position: static;
+    width: 100%;
+    min-height: 5.25rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    border-radius: 0;
+    border-width: 1px 0;
     box-shadow: none;
   }
 
-  .karta-vybor span {
-    font-size: 0.75rem;
+  .karta-vybor:not(:has(strong)) {
+    display: grid;
+    align-items: center;
+    color: hsl(var(--muted-foreground));
   }
 
   /* Плашки складов наезжают на соседей — одно название под точкой */
@@ -460,11 +452,9 @@
 /* Список городов под картой */
 
 .karta-knopka {
-  display: flex;
+  display: block;
   width: 100%;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0;
+  padding: 0.625rem 0;
   font-size: 0.9375rem;
   text-align: left;
   color: hsl(var(--foreground));
@@ -472,19 +462,42 @@
   transition: color 0.2s ease, opacity 0.2s ease;
 }
 
-.karta-knopka small {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 400;
+.karta-srok {
+  display: grid;
+  grid-template-columns: 1fr auto 5.5rem;
+  align-items: baseline;
+  column-gap: 0.25rem;
+  margin-top: 0.2rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
   color: hsl(var(--muted-foreground));
 }
 
-/* Срок из Казани — цветом склада в Зеленодольске */
-.karta-knopka .karta-knopka-srok {
-  white-space: nowrap;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: hsl(var(--primary));
+.karta-srok > :first-child {
+  text-align: left;
+}
+
+.karta-srok > :first-child::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--ton);
+}
+
+.karta-srok b {
+  color: var(--ton);
+}
+
+@media (max-width: 359px), (min-width: 640px) and (max-width: 679px) {
+  .karta-srok {
+    font-size: 0.75rem;
+    grid-template-columns: 1fr auto 4.875rem;
+  }
 }
 
 .karta-knopka:hover,
@@ -492,31 +505,10 @@
   color: hsl(var(--primary));
 }
 
-.karta-knopka.is-skryt {
-  opacity: 0.4;
-}
-
 .karta-knopka:focus-visible {
   outline: 2px solid hsl(var(--primary));
   outline-offset: 2px;
   border-radius: 4px;
-}
-
-/* Точки складов у города: оранжевая — из Зеленодольска, синяя — из Екатеринбурга */
-.karta-knopka-sklady {
-  display: inline-flex;
-  flex: none;
-  width: 18px;
-  gap: 2px;
-  align-self: flex-start;
-  margin-top: 0.45em;
-}
-
-.karta-knopka-sklady i {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--ton);
 }
 
 /* Транзитная доставка: крупная цифра и дорога, по которой едет машина */

@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { SectionHeading } from '@/shared/ui/SectionHeading'
-import { PROBEG, REGIONY, SKLADY, srokDostavki, type Gorod } from './model/goroda.ts'
+import { PROBEG, REGIONY, SKLADY, srokDostavki, type Gorod, type Sklad } from './model/goroda.ts'
 import { TranzitDostavka } from './TranzitDostavka'
 import { OZERA, REKI, SUSHA } from './model/kontury.ts'
 import {
@@ -28,9 +28,25 @@ const PERED_PRIBYTIEM = doli(DOLYA_V_PUTI - 0.04)
 const PERED_VSPYSHKOY = doli(DOLYA_V_PUTI - 0.01)
 const PRIBYL = doli(DOLYA_V_PUTI + 0.17)
 
-const TON_SKLADA = new Map(SKLADY.map((sklad) => [sklad.id, sklad.ton]))
-const rasstoyanie = (km: number) => `${km.toLocaleString('ru-RU')} км`
 const dlyaPoiska = (s: string) => s.toLowerCase().replace(/[\s-]+/g, '')
+
+function SrokiGoroda({ gorod, sklady }: { gorod: Gorod; sklady: Sklad[] }) {
+  return (
+    <>
+      <strong>{gorod.nazvanie}</strong>
+      {sklady.map((sklad) => {
+        const km = gorod.km[sklad.id]
+        return (
+          <span key={sklad.id} className={`karta-srok ton-${sklad.ton}`}>
+            <span>{sklad.nazvanie}</span>
+            <span>{km ? `${km.toLocaleString('ru-RU')} км` : 'по городу'}</span>
+            <b>{srokDostavki(km)}</b>
+          </span>
+        )
+      })}
+    </>
+  )
+}
 
 const poziciya = ({ x, y }: Tochka): CSSProperties => ({
   left: `${(x / RAZMER.shirina) * 100}%`,
@@ -42,7 +58,7 @@ const nomer = (i: number) => ({ '--nomer': i }) as CSSProperties
 export function ShipmentMap() {
   const [faza, setFaza] = useState<Faza>('staticheskaya')
   const [aktivnyy, setAktivnyy] = useState<string | null>(null)
-  const [vybranSklad, setVybranSklad] = useState<string | null>(null)
+  const [vybranSklad, setVybranSklad] = useState<Sklad['id'] | null>(null)
   const [poisk, setPoisk] = useState('')
   const karta = useRef<HTMLDivElement>(null)
   const ukazatel = useRef('mouse')
@@ -87,12 +103,15 @@ export function ShipmentMap() {
     return { ...region, goroda: region.goroda.filter((g) => dlyaPoiska(g.nazvanie).includes(zapros)) }
   }).filter((region) => region.goroda.length > 0) : REGIONY
   const aktivnyyGorod = VSE_GORODA.find((gorod) => gorod.id === aktivnyy)
-  // На общей схеме оставляем основные дуги. Все остальные видны при выборе города.
-  const marshruty = MARSHRUTY.filter((m) =>
-    m.gorod.podpis || m.gorod.sklady.length > 1 || m.gorod.id === 'ekaterinburg' || m.gorod.id === aktivnyy,
-  )
+  const sklady = SKLADY.filter((s) => !vybranSklad || s.id === vybranSklad)
+  // На обзорной карте показываем ближайший склад. При выборе города сравниваем оба.
+  const marshruty = MARSHRUTY.filter(({ gorod, sklad }) => {
+    if (vybranSklad && sklad.id !== vybranSklad) return false
+    if (gorod.id === aktivnyy || gorod.id === 'ekaterinburg') return true
+    if (!gorod.podpis) return false
+    return vybranSklad !== null || gorod.km[sklad.id] === Math.min(...Object.values(gorod.km))
+  })
   const skladAktiven = (id: string) => aktivnyy === id || aktivnyyGorod?.ryadomSoSkladom === id
-  const vneVybora = (gorod: Gorod) => vybranSklad !== null && !gorod.sklady.includes(vybranSklad)
 
   const sostoyanie = (id: string) =>
     aktivnyy === id ? 'is-aktivnyy' : aktivnyy ? 'is-prigashen' : undefined
@@ -104,7 +123,7 @@ export function ShipmentMap() {
         <p className="mt-3 text-base md:text-lg text-muted-foreground leading-relaxed">
           Отгружаем с двух складов — в Зеленодольске (Татарстан) и Екатеринбурге — во все
           крупные города России и в Казахстан, железнодорожным и автомобильным транспортом.
-          Выберите город на карте или в списке, чтобы увидеть маршрут.
+          Выберите город на карте или в списке, чтобы сравнить сроки с обоих складов.
         </p>
       </div>
 
@@ -118,7 +137,7 @@ export function ShipmentMap() {
         )}
         style={{ '--vsego': marshruty.length } as CSSProperties}
       >
-        <div className="karta-sklady" role="group" aria-label="Маршруты какого склада показать">
+        <div className="karta-sklady" role="group" aria-label="Маршруты и сроки со склада">
           <button
             type="button"
             className="karta-sklad-knopka"
@@ -149,7 +168,7 @@ export function ShipmentMap() {
             viewBox={`0 0 ${RAZMER.shirina} ${RAZMER.vysota}`}
             className="karta-svg"
             role="img"
-            aria-label={`Схема отгрузок со складов в Зеленодольске и Екатеринбурге: ${VSE_GORODA.map((g) => g.nazvanie).join(', ')}`}
+            aria-label={`Схема отгрузок. Склады — ${sklady.map((s) => s.nazvanie).join(', ')}. Сроки по городам под картой.`}
           >
             <path d={SUSHA} className="karta-susha" fillRule="evenodd" />
             <path d={OZERA} className="karta-ozera" />
@@ -162,7 +181,6 @@ export function ShipmentMap() {
                   'karta-marshrut',
                   `ton-${m.sklad.ton}`,
                   sostoyanie(m.gorod.id),
-                  vybranSklad !== null && vybranSklad !== m.sklad.id && 'is-skryt',
                 )}
                 style={nomer(i)}
               >
@@ -217,7 +235,7 @@ export function ShipmentMap() {
             {GORODA_NA_KARTE.map((t) => (
               <g
                 key={t.gorod.id}
-                className={cn('karta-gorod', sostoyanie(t.gorod.id), vneVybora(t.gorod) && 'is-skryt')}
+                className={cn('karta-gorod', sostoyanie(t.gorod.id))}
                 style={nomer(t.nomer)}
                 {...vybor(t.gorod.id)}
               >
@@ -268,7 +286,6 @@ export function ShipmentMap() {
                   `karta-podpis--${t.gorod.podpis}`,
                   t.gorod.id === 'novosibirsk' && 'karta-podpis--novosibirsk',
                   sostoyanie(t.gorod.id),
-                  vneVybora(t.gorod) && 'is-skryt',
                 )}
                 style={{ ...poziciya(t), ...nomer(t.nomer) }}
               >
@@ -276,16 +293,15 @@ export function ShipmentMap() {
               </span>
             ))}
           </div>
-          {aktivnyyGorod && (
-            <div className="karta-vybor" aria-hidden="true">
-              <strong>{aktivnyyGorod.nazvanie}</strong>
-              <span>Из Зеленодольска · {rasstoyanie(aktivnyyGorod.km)} · {srokDostavki(aktivnyyGorod.km)}</span>
-            </div>
-          )}
+          <div className="karta-vybor" aria-hidden="true">
+            {aktivnyyGorod
+              ? <SrokiGoroda gorod={aktivnyyGorod} sklady={sklady} />
+              : <p>Нажмите на город, чтобы увидеть расстояние и время в пути.</p>}
+          </div>
         </div>
 
         <div className="karta-legenda">
-          {SKLADY.map((sklad) => (
+          {sklady.map((sklad) => (
             <span key={sklad.id} className={cn('karta-legenda-punkt', `ton-${sklad.ton}`)}>
               <span className="karta-znak karta-znak--vagon" />
               Со склада {sklad.gde}
@@ -296,13 +312,15 @@ export function ShipmentMap() {
             Город назначения
           </span>
           <span className="karta-legenda-primechanie">
-            Схема условная: маршрут и вид транспорта подберём по заявке.
+            Маршруты на карте показаны схематично.
           </span>
         </div>
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-xl md:text-2xl font-bold tracking-tight">Сроки автодоставки из Зеленодольска</h3>
+        <h3 className="text-xl md:text-2xl font-bold tracking-tight">
+          Сроки автодоставки {sklady.length === 1 ? `со склада ${sklady[0].gde}` : 'с двух складов'}
+        </h3>
         <input
           type="search"
           className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-base focus-visible:outline-primary sm:w-80"
@@ -316,7 +334,8 @@ export function ShipmentMap() {
         />
       </div>
       <p className="mt-3 max-w-4xl text-sm leading-relaxed text-muted-foreground">
-        Сроки указаны от склада под Казанью до центра города при пробеге{' '}
+        Сравните время в пути из Зеленодольска и Екатеринбурга или выберите склад над картой.
+        Для расчёта берём расстояние по дорогам между центрами городов и пробег{' '}
         <strong className="whitespace-nowrap text-foreground">{PROBEG.min}–{PROBEG.max} км в сутки</strong>.
         Время в пути округляем вверх до целого дня. Подготовку груза и ожидание на границе считаем отдельно.
         Точный срок до вашего объекта подтвердим по заявке.
@@ -335,22 +354,12 @@ export function ShipmentMap() {
                     className={cn(
                       'karta-knopka',
                       aktivnyy === gorod.id && 'is-aktivnyy',
-                      vneVybora(gorod) && 'is-skryt',
                     )}
                     aria-pressed={aktivnyy === gorod.id}
                     onBlur={() => setAktivnyy((bylo) => (bylo === gorod.id ? null : bylo))}
                     {...vybor(gorod.id)}
                   >
-                    <span className="karta-knopka-sklady">
-                      {gorod.sklady.map((id) => (
-                        <i key={id} className={`ton-${TON_SKLADA.get(id)}`} />
-                      ))}
-                    </span>
-                    <span className="grow">
-                      {gorod.nazvanie}
-                      <small>{rasstoyanie(gorod.km)}</small>
-                    </span>
-                    <span className="karta-knopka-srok">{srokDostavki(gorod.km)}</span>
+                    <SrokiGoroda gorod={gorod} sklady={sklady} />
                   </button>
                 </li>
               ))}

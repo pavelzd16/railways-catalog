@@ -22,18 +22,18 @@ test('shipment map includes cities with 500k+ residents and keeps the existing d
   for (const region of REGIONY) assert.ok(region.goroda.length > 0, region.nazvanie)
 })
 
-test('every city is served by a known warehouse and gets a route unless it sits next to one', () => {
-  const sklady = new Set(SKLADY.map((s) => s.id))
+test('both warehouses have routes except for local deliveries and a nearby destination', () => {
   for (const gorod of VSE_GORODA) {
-    assert.ok(gorod.sklady.length > 0 && gorod.sklady.every((id) => sklady.has(id)), gorod.id)
-    const marshruty = MARSHRUTY.filter((m) => m.gorod.id === gorod.id)
-    assert.equal(marshruty.length, gorod.ryadomSoSkladom ? 0 : gorod.sklady.length, gorod.id)
+    for (const sklad of SKLADY) {
+      const id = `${sklad.id}-${gorod.id}`
+      const ryadom = ['zelenodolsk-kazan', 'ekaterinburg-ekaterinburg'].includes(id)
+      assert.equal(MARSHRUTY.some((m) => m.id === id), !ryadom, id)
+    }
   }
-  assert.ok(MARSHRUTY.some((m) => m.sklad.id === 'ekaterinburg'))
   assert.equal(new Set(MARSHRUTY.map((m) => m.id)).size, MARSHRUTY.length)
 })
 
-test('road times from Zelenodolsk round both ends of the 700–800 km/day range up', () => {
+test('road times round both ends of the 700–800 km/day range up', () => {
   for (const [km, srok] of [
     [42, '1 день'], [700, '1 день'], [701, '1–2 дня'], [800, '1–2 дня'],
     [801, '2 дня'], [1400, '2 дня'], [1401, '2–3 дня'], [1600, '2–3 дня'],
@@ -41,16 +41,25 @@ test('road times from Zelenodolsk round both ends of the 700–800 km/day range 
   ]) assert.equal(srokDostavki(km), srok, String(km))
 })
 
-test('all destinations have a road distance and travel time from Zelenodolsk', () => {
+test('travel times use the correct distance for each warehouse', () => {
   for (const gorod of VSE_GORODA) {
-    assert.ok(Number.isInteger(gorod.km) && gorod.km > 0, gorod.id)
-    assert.match(srokDostavki(gorod.km), /^\d+(–\d+)? (день|дня|дней)$/, gorod.id)
-    assert.ok(gorod.sklady.includes('zelenodolsk'), gorod.id)
+    for (const { id } of SKLADY) {
+      const km = gorod.km[id]
+      if (id === gorod.id) {
+        assert.equal(km, 0)
+        assert.equal(srokDostavki(km), 'уточним')
+      } else {
+        assert.ok(Number.isInteger(km) && km > 0, gorod.id)
+        assert.match(srokDostavki(km), /^\d+(–\d+)? (день|дня|дней)$/, gorod.id)
+      }
+    }
   }
-  const srok = (id) => srokDostavki(VSE_GORODA.find((g) => g.id === id).km)
-  assert.equal(srok('novosibirsk'), '4 дня')
-  assert.equal(srok('vladivostok'), '10–12 дней')
-  assert.equal(srok('almaty'), '4–5 дней')
+  const sroki = (id) => SKLADY.map((s) => srokDostavki(VSE_GORODA.find((g) => g.id === id).km[s.id]))
+  assert.deepEqual(sroki('novosibirsk'), ['4 дня', '2–3 дня'])
+  assert.deepEqual(sroki('vladivostok'), ['10–12 дней', '9–11 дней'])
+  assert.deepEqual(sroki('almaty'), ['4–5 дней', '3–4 дня'])
+  assert.deepEqual(sroki('kazan'), ['1 день', '2 дня'])
+  assert.deepEqual(sroki('ekaterinburg'), ['2 дня', 'уточним'])
 })
 
 test('warehouses and city points fit the frame with room for labels', () => {
