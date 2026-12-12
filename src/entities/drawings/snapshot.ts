@@ -3,7 +3,14 @@ import type { MainSizes } from './explore'
 // Снимок для пересылки. Выводим только модель, размеры и подпись.
 export async function saveView(canvas: HTMLCanvasElement, label: string, file: string, dark: boolean, sizes?: MainSizes) {
   const stage = canvas.closest('.model-stage')!
-  const brand = stage.querySelector('img') as HTMLImageElement
+  const mark = stage.querySelector<HTMLImageElement>('.model-watermark')!
+  const style = getComputedStyle(mark)
+  const rotation = new DOMMatrixReadOnly(style.transform)
+  const markWidth = mark.offsetWidth, markHeight = mark.offsetHeight
+  const markX = mark.offsetLeft + markWidth/2, markY = mark.offsetTop + markHeight/2
+  const opacity = Number(style.opacity)
+  const brand = new Image()
+  brand.src = mark.src
   const overlay = stage.querySelector('.model-rulers')
   const ratio = canvas.width / canvas.clientWidth
   const width = canvas.clientWidth, height = canvas.clientHeight
@@ -17,8 +24,16 @@ export async function saveView(canvas: HTMLCanvasElement, label: string, file: s
   ctx.fillRect(0,0,picture.width,picture.height)
   ctx.drawImage(canvas,0,0)
   ctx.scale(ratio,ratio)
-  if (overlay) {
-    const copy = overlay.cloneNode(true) as SVGSVGElement
+  // Фиксируем кадр и тему до ожидания декодирования, в том числе при быстрой смене фона.
+  const copy = overlay?.cloneNode(true) as SVGSVGElement | undefined
+  await brand.decode()
+  ctx.save()
+  ctx.translate(markX, markY)
+  ctx.transform(rotation.a, rotation.b, rotation.c, rotation.d, 0, 0)
+  ctx.globalAlpha = opacity
+  ctx.drawImage(brand, -markWidth/2, -markHeight/2, markWidth, markHeight)
+  ctx.restore()
+  if (copy) {
     copy.setAttribute('width', String(width))
     copy.setAttribute('height', String(height))
     if (dark) copy.setAttribute('color', '#d4e5ef')
@@ -27,9 +42,7 @@ export async function saveView(canvas: HTMLCanvasElement, label: string, file: s
     await img.decode()
     ctx.drawImage(img, 0, 0)
   }
-  ctx.fillStyle = '#fff'
-  ctx.fillRect(12,12,126,37)
-  if (brand.complete && brand.naturalWidth) ctx.drawImage(brand,19,18,112,25)
+  ctx.drawImage(brand,19,18,112,25)
   ctx.font = 'bold 16px Arial'
   ctx.fillStyle = dark ? '#f2f6fa' : '#203e54'
   ctx.fillText(label,150,36,width-165)

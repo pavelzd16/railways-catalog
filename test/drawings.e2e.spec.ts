@@ -91,6 +91,7 @@ test('чертёж открывается без GLB, интерактивный
   const canvas = page.locator('.model-object canvas')
   await expect(canvas).toBeVisible({timeout:12000})
   const initial = await canvas.screenshot()
+  await expect(page.locator('.model-watermark')).toBeVisible()
   await expect(page.locator('.model-sizes strong')).toHaveText('Рельс Р65')
   await page.getByLabel('Раздвинуть детали').fill('85')
   const clip = page.locator('.model-parts button').filter({hasText:'Жёсткие клеммы'})
@@ -98,6 +99,7 @@ test('чертёж открывается без GLB, интерактивный
   await expect(clip).toHaveAttribute('aria-pressed','true')
   expect((await canvas.screenshot()).equals(initial)).toBeFalsy()
   await page.getByRole('button', { name: 'Только выбранное' }).click()
+  await expect(page.locator('.model-watermark')).toBeVisible()
   await expect(page.locator('.model-sizes')).toHaveCount(0)
   await page.getByRole('button', { name: 'Показать узел' }).click()
   await expect(page.locator('.model-sizes strong')).toBeVisible()
@@ -180,14 +182,23 @@ test('размеры видны сразу, переключение сохра�
   await expect(values).toHaveText(['180 мм','150 мм','74,59 мм','18 мм'])
   await expect(page.locator('.model-rulers text')).toHaveText(['150','180'])
   const canvas = page.locator('.model-object canvas')
-  // В центре только модель, без кнопок, размерных линий и углов рамки.
+  // Сравниваем сам рельс. Браузер по-разному сглаживает водяной знак
+  // под SVG с размерами и без него, поэтому проверяем знак отдельно.
+  const watermark = page.locator('.model-watermark')
+  await expect(watermark).toBeVisible()
+  const markBox = await watermark.boundingBox()
   const picture = async () => {
     const box = (await canvas.boundingBox())!
-    return page.screenshot({clip: {x: box.x + box.width/2 - 100, y: box.y + box.height/2 - 100, width: 200, height: 200}})
+    return page.screenshot({
+      style: '.model-watermark { visibility: hidden !important }',
+      clip: {x: box.x + box.width/2 - 100, y: box.y + box.height/2 - 100, width: 200, height: 200},
+    })
   }
   const before = await picture()
   await page.getByRole('button',{name:'Скрыть размеры'}).click()
   await expect(page.locator('.model-sizes, .model-rulers')).toHaveCount(0)
+  await expect(watermark).toBeVisible()
+  expect(await watermark.boundingBox()).toEqual(markBox)
   expect((await picture()).equals(before)).toBeTruthy()
   await page.goto('/chertezhi/rels-r50?vid=3d')
   await page.getByRole('button',{name:'Показать размеры, мм'}).click()
@@ -232,7 +243,15 @@ test('размеры на модели, снимок PNG и сравнение �
   await expect(page.getByRole('button',{name:'Скрыть размеры'})).toBeVisible()
   await page.getByRole('button',{name:'Спереди',exact:true}).click()
   await expect(page.locator('.model-rulers text')).toHaveText(['150','180'])
+  const mark = page.locator('.model-watermark')
+  const logo = page.locator('.model-label img')
+  await expect(mark).toHaveAttribute('src','/logo-prorels.svg')
+  await expect(mark).toHaveCSS('pointer-events','none')
   await page.getByLabel('Тёмный фон').click()
+  await expect(logo).toHaveAttribute('src','/logo-prorels-light.svg')
+  await expect(logo).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+  await expect(mark).toHaveAttribute('src','/logo-prorels-light.svg')
+  await expect(mark).toBeVisible()
   const file=page.waitForEvent('download')
   await page.getByRole('button',{name:'PNG'}).click()
   expect((await file).suggestedFilename()).toBe('rels-r65.png')

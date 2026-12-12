@@ -1,0 +1,13 @@
+/* Угол как на печатном чертеже. Знак лежит над моделью и под выносками. */
+.model-watermark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(46%, 360px);
+  height: auto;
+  transform: rotate(-19deg);
+  opacity: .16;
+  pointer-events: none;
+  user-select: none;
+}
+.model-dark .model-watermark { opacity: .22 }

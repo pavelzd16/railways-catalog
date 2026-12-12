@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { FiCamera, FiDownload, FiEye, FiEyeOff, FiMaximize2, FiMinimize2, FiMinus, FiMoon, FiPause, FiPlay, FiPlus, FiRefreshCw, FiSun } from 'react-icons/fi'
 import type { Angle, mountScene } from './model-scene'
 import type { MainSizes, Rulers } from './explore'
+import { ModelWatermark } from '../../shared/ui/ModelWatermark'
 import { ModelRulers } from './ModelRulers'
 import { createRulerView } from './ruler-layout'
 import { saveView } from './snapshot'
@@ -10,6 +11,7 @@ import './model.css'
 type ModelProps = {
   poster?: string
   logo?: string
+  logoLight?: string
   code: string
   src: string
   file: string
@@ -23,7 +25,8 @@ type ModelProps = {
 
 const sizesKey = 'prorels.drawings.dimensions'
 
-export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', code, src, file, pdf, pdfId = file, note, parts }: ModelProps) {
+export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', logoLight = '/logo-prorels-light.svg',
+  code, src, file, pdf, pdfId = file, note, parts }: ModelProps) {
   const host = useRef<HTMLDivElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const scene = useRef<Awaited<ReturnType<typeof mountScene>> | null>(null)
@@ -34,6 +37,7 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', code,
   const [spread, setSpread] = useState(0)
   const [alone, isolate] = useState(false)
   const [dark, setDark] = useState(false)
+  const brand = dark ? logoLight : logo
   const [rulerView] = useState(createRulerView)
   const [showSizes, setShowSizes] = useState(() => {
     try { return typeof window === 'undefined' || localStorage.getItem(sizesKey) !== 'off' }
@@ -117,7 +121,7 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', code,
   }
   return <div ref={wrap} className={'model-wrap' + (large ? ' expanded' : '') + (dark ? ' model-dark' : '')}
     role={large ? 'dialog' : undefined} aria-modal={large || undefined} aria-label={large ? code : undefined}>
-    <div className="model-stage">
+    <div className="model-stage" data-measured={rulers ? true : undefined}>
       <div className="model-object" role="group" tabIndex={0} aria-label={'3D-модель ' + code + '. Поворот стрелками, масштаб плюс и минус'}
         ref={host} onPointerDown={() => spin(false)} onKeyDown={e => {
           if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','0'].includes(e.key)) return
@@ -128,8 +132,10 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', code,
           else scene.current?.turn(e.key === 'ArrowLeft' ? -.16 : e.key === 'ArrowRight' ? .16 : 0,
             e.key === 'ArrowUp' ? -.16 : e.key === 'ArrowDown' ? .16 : 0)
         }} />
+      {status !== 'ready' && poster && <img className="model-poster" src={poster} alt={code} />}
+      <ModelWatermark src={brand} />
       {visible && rulers && <ModelRulers ruler={rulers} view={rulerView} />}
-      <div className="model-label"><img width="112" height="25" alt="#ПроРельс" src={logo} /> {code}</div>
+      <div className="model-label"><img width="112" height="25" alt="#ПроРельс" src={brand} /> {code}</div>
       {status === 'ready' && available && <button type="button" className="model-measure"
         aria-label={action} title={action} aria-pressed={showSizes} onClick={toggleSizes}>
         {showSizes ? <FiEyeOff aria-hidden /> : <FiEye aria-hidden />}<span>{showSizes ? 'Скрыть размеры' : 'Показать размеры'}</span>
@@ -138,7 +144,6 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', code,
         onClick={() => setDark(!dark)}>{dark ? <FiSun /> : <FiMoon />}</button>
       <button type="button" className="model-enlarge" onClick={() => setLarge(!large)}
         aria-label={large ? 'Свернуть модель' : 'Развернуть модель'}>{large ? <FiMinimize2 /> : <FiMaximize2 />}</button>
-      {status !== 'ready' && poster && <img className="model-poster" src={poster} alt={code} />}
       {status !== 'ready' && <p role="status" className="model-status">{status === 'loading' ? 'Загрузка модели…'
         : 'Не удалось открыть 3D. Проверьте поддержку WebGL 2 или откройте чертёж в PDF.'}</p>}
       {status === 'ready' && <div className="model-nav">
