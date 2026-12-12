@@ -24,10 +24,13 @@
 
 .karta-holst {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .karta-svg {
   display: block;
+  grid-area: 1 / 1;
   width: 100%;
   height: auto;
 }
@@ -228,8 +231,9 @@
 /* Подписи — HTML поверх SVG, чтобы шрифт не мельчал вместе с картой */
 
 .karta-podpisi {
-  position: absolute;
-  inset: 0;
+  /* Подписи занимают только область SVG, без строки сравнения под ней. */
+  grid-area: 1 / 1;
+  position: relative;
   pointer-events: none;
 }
 
