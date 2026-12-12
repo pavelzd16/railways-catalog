@@ -3,6 +3,7 @@ import type { Server } from 'vike/types'
 import { apiOrigin, siteUrl } from './src/renderer/server-config'
 import { hostRedirect, publicRequestUrl } from './src/renderer/site-origin'
 import { attachChatUpgrade } from './src/renderer/chat-proxy'
+import { getPriceList } from './src/renderer/price-list'
 import { catalogSelection } from './src/shared/seo/route-data'
 import type { Server as HttpServer } from 'node:http'
 
@@ -11,6 +12,13 @@ export default {
     const moved = hostRedirect(request.url, request.method, siteUrl)
     if (moved) return new Response(null, { status: 301, headers: { Location: moved } })
     const url = new URL(request.url)
+    if (url.pathname === '/prays/positions' && request.method === 'GET') {
+      try {
+        return Response.json((await getPriceList()).sections, { headers: { 'Cache-Control': 'no-store' } })
+      } catch {
+        return new Response(null, { status: 503 })
+      }
+    }
     if (url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt' || url.pathname.startsWith('/sitemaps/') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/')) {
       try {
         const headers = new Headers(request.headers)

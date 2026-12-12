@@ -1,5 +1,5 @@
 import { categoryComparison } from '@/entities/drawings/library'
-import { FiColumns } from 'react-icons/fi'
+import { FiColumns, FiList } from 'react-icons/fi'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useCatalog } from '../model/use-catalog'
 import { catalogPath } from '@/shared/seo/route-data'
@@ -100,12 +100,20 @@ export function CatalogPage() {
       <div className="container mx-auto px-6 py-10 xl:px-8">
         <Breadcrumbs items={crumbs} />
         <div className="mb-8">
-          <h1 className="page-title wrap-break-word">
-            {text?.h1 ??
-              currentSubcategory?.name ??
-              currentCategory?.name ??
-              (siteSearch ? `Результаты поиска «${siteSearch}»` : 'Каталог материалов')}
-          </h1>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="page-title min-w-0 wrap-break-word">
+              {text?.h1 ??
+                currentSubcategory?.name ??
+                currentCategory?.name ??
+                (siteSearch ? `Результаты поиска «${siteSearch}»` : 'Каталог материалов')}
+            </h1>
+            {!referenceOnly && (
+              <Link className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 font-bold text-primary hover:border-primary"
+                to={category ? '/prays?razdel=' + encodeURIComponent(category) : '/prays'}>
+                <FiList aria-hidden />Прайс-лист
+              </Link>
+            )}
+          </div>
           {pageText && <CategoryIntro text={pageText} />}
           {comparison && <Link className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 font-bold text-primary hover:border-primary"
             to={comparison}><FiColumns aria-hidden />Сравнить размеры профилей</Link>}
