@@ -1,26 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
-import { FiDownload, FiMaximize2, FiMinimize2, FiMinus, FiPause, FiPlay, FiPlus, FiRefreshCw } from 'react-icons/fi'
-import type { Angle, mountScene } from './model-scene'
+import { FiCamera, FiDownload, FiEye, FiMaximize2, FiMinimize2, FiMinus, FiMoon, FiPause, FiPlay, FiPlus, FiRefreshCw, FiSun } from 'react-icons/fi'
+import type { Angle, mountScene, Projection } from './model-scene'
+import type { Rulers } from './explore'
+import { ModelRulers } from './ModelRulers'
+import { saveView } from './snapshot'
 import './model.css'
 
 type ModelProps = {
+  poster?: string
   logo?: string
   code: string
   src: string
   file: string
   pdf: string
+  pdfId?: string
   note: string
   parts?: [string, string][]
+  rulers?: Rulers
 }
 
-export function Model({ logo = '/logo-prorels.svg', code, src, file, pdf, note, parts }: ModelProps) {
+export function Model({ rulers, poster, logo = '/logo-prorels.svg', code, src, file, pdf, pdfId = file, note, parts }: ModelProps) {
   const host = useRef<HTMLDivElement>(null)
+  const wrap = useRef<HTMLDivElement>(null)
   const scene = useRef<Awaited<ReturnType<typeof mountScene>> | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [spinning, setSpin] = useState(false)
   const [large, setLarge] = useState(false)
   const [part, setPart] = useState('')
   const [spread, setSpread] = useState(0)
+  const [alone, isolate] = useState(false)
+  const [dark, setDark] = useState(false)
+  const [projection, project] = useState<Projection | null>(null)
+  const [snapshotError, setError] = useState(false)
+  function choose(id: string) {
+    setPart(id)
+    if (!id) isolate(false)
+  }
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
@@ -29,7 +44,7 @@ export function Model({ logo = '/logo-prorels.svg', code, src, file, pdf, note, 
     node.addEventListener('webglcontextlost', onError, true)
     import('./model-scene').then(async ({ mountScene }) => {
       if (signal.aborted) return
-      const api = await mountScene(node, src, signal, setPart)
+      const api = await mountScene(node, src, signal, choose, project)
       if (!signal.aborted) {
         scene.current = api
         setStatus('ready')
@@ -41,26 +56,75 @@ export function Model({ logo = '/logo-prorels.svg', code, src, file, pdf, note, 
       scene.current = null
     }
   }, [src])
-  useEffect(() => { scene.current?.highlight(part) }, [part])
+  useEffect(() => { scene.current?.highlight(part, alone) }, [part, alone])
+  useEffect(() => {
+    if (!spinning || !host.current) return
+    const observer = new IntersectionObserver(([entry]) => scene.current?.spin(entry.isIntersecting))
+    observer.observe(host.current)
+    return () => observer.disconnect()
+  }, [spinning])
   useEffect(() => {
     if (!large) return
     const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setLarge(false) }
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLarge(false)
+      if (e.key !== 'Tab') return
+      const elements = wrap.current?.querySelectorAll<HTMLElement>('a,button:not(:disabled),[tabindex="0"],input')
+      if (!elements?.length) return
+      const first = elements[0], last = elements[elements.length-1]
+      if (document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus()
+      }
+    }
     document.addEventListener('keydown', escape)
     return () => {
       document.body.style.overflow = previous
       document.removeEventListener('keydown', escape)
     }
   }, [large])
-  const spin = (on: boolean) => { scene.current?.spin(on); setSpin(on) }
+  const spin = (on: boolean) => {
+    if (on && projection) scene.current?.view('iso')
+    scene.current?.spin(on)
+    setSpin(on)
+  }
   const view = (angle: Angle) => { spin(false); scene.current?.view(angle) }
-  return <div className={'model-wrap' + (large ? ' expanded' : '')}>
+  function measure() {
+    spin(false)
+    if (projection) view('iso')
+    else scene.current?.view(rulers?.top ? 'top' : 'front', true)
+  }
+  async function capture() {
+    setError(false)
+    spin(false)
+    const canvas = scene.current?.capture()
+    const title = parts?.find(([key]) => key === part)?.[1]
+    if (canvas) {
+      try { await saveView(canvas, title ? code + ' · ' + title : code, file, dark) }
+      catch { setError(true) }
+    }
+  }
+  return <div ref={wrap} className={'model-wrap' + (large ? ' expanded' : '') + (dark ? ' model-dark' : '')}
+    role={large ? 'dialog' : undefined} aria-modal={large || undefined} aria-label={large ? code : undefined}>
     <div className="model-stage">
-      <div className="model-object" role="img" aria-label={'3D-модель ' + code} ref={host} onPointerDown={() => spin(false)} />
+      <div className="model-object" role="group" tabIndex={0} aria-label={'3D-модель ' + code + '. Поворот стрелками, масштаб плюс и минус'}
+        ref={host} onPointerDown={() => spin(false)} onKeyDown={e => {
+          if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','0'].includes(e.key)) return
+          e.preventDefault()
+          spin(false)
+          if (e.key === '0') view('iso')
+          else if (['+','=','-'].includes(e.key)) scene.current?.zoom(e.key === '-' ? .8 : 1.25)
+          else scene.current?.turn(e.key === 'ArrowLeft' ? -.16 : e.key === 'ArrowRight' ? .16 : 0,
+            e.key === 'ArrowUp' ? -.16 : e.key === 'ArrowDown' ? .16 : 0)
+        }} />
+      {projection && rulers && <ModelRulers ruler={rulers} projection={projection} />}
       <div className="model-label"><img width="112" height="25" alt="#ПроРельс" src={logo} /> {code}</div>
+      <button type="button" className="model-theme" title="Сменить фон" aria-label="Тёмный фон" aria-pressed={dark}
+        onClick={() => setDark(!dark)}>{dark ? <FiSun /> : <FiMoon />}</button>
       <button type="button" className="model-enlarge" onClick={() => setLarge(!large)}
         aria-label={large ? 'Свернуть модель' : 'Развернуть модель'}>{large ? <FiMinimize2 /> : <FiMaximize2 />}</button>
+      {status !== 'ready' && poster && <img className="model-poster" src={poster} alt={code} />}
       {status !== 'ready' && <p role="status" className="model-status">{status === 'loading' ? 'Загрузка модели…'
         : 'Не удалось открыть 3D. Проверьте поддержку WebGL 2 или откройте чертёж в PDF.'}</p>}
       {status === 'ready' && <div className="model-nav">
@@ -75,17 +139,25 @@ export function Model({ logo = '/logo-prorels.svg', code, src, file, pdf, note, 
         <button type="button" onClick={() => scene.current?.zoom(.8)} aria-label="Отдалить модель"><FiMinus /></button>
       </div>}
     </div>
+    {status === 'ready' && rulers && <button type="button" className="model-measure" aria-pressed={!!projection} onClick={measure}>
+      <span aria-hidden>↔</span>{projection ? 'Скрыть размеры' : 'Показать размеры, мм'}
+    </button>}
     {parts && status === 'ready' && <div className="model-parts">
       <label>В сборе <input type="range" min="0" max="100" aria-label="Раздвинуть детали" value={spread}
         onChange={e => { setSpread(+e.target.value); scene.current?.explode(+e.target.value / 100) }} /> По деталям</label>
       {parts.map(([id, name], i) => <button key={id} type="button" aria-pressed={part === id}
-        onClick={() => setPart(part === id ? '' : id)}>{i+1}. {name}</button>)}
+        onClick={() => choose(part === id ? '' : id)}>{i+1}. {name}</button>)}
+      {part && <button className="model-solo" type="button" onClick={() => isolate(!alone)}>
+        <FiEye aria-hidden />{alone ? 'Показать узел' : 'Только выбранное'}
+      </button>}
     </div>}
     <div className="sheet-tools">
       <span className="model-tip">Потяните, чтобы повернуть</span>
+      {status === 'ready' && <button type="button" title="Сохранить ракурс" onClick={capture}><FiCamera aria-hidden />PNG</button>}
       <a href={src} download={file + '.glb'}><FiDownload aria-hidden />GLB</a>
-      <a href={pdf} download={file + '.pdf'} className="sheet-download"><FiDownload aria-hidden />PDF</a>
+      <a href={pdf} download={pdfId + '.pdf'} className="sheet-download"><FiDownload aria-hidden />PDF</a>
     </div>
+    {snapshotError && <p role="alert">Сохранить снимок не удалось. Попробуйте ещё раз.</p>}
     <p className="model-note">{note}</p>
   </div>
 }

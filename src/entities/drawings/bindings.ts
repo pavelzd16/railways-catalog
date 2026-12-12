@@ -1,5 +1,6 @@
 import type { Product } from '../product/model/types.ts'
 import { drawings } from './data.ts'
+import { weldedSheet } from './library.ts'
 import type { Drawing, Sheet } from './types.ts'
 
 // Привязка только проверенных артикулов. Например, Р65, РП65, Р65К и накладка 1Р65 не взаимозаменяемы.
@@ -58,9 +59,10 @@ export function productSheets(product: Offer): ProductSheet[] {
   const drilled = rail && product.sku === 'TM-0751' && /с болтовыми отверстиями/i.test(product.title)
     && !welded && holes.includes('под болтовой стык')
   if (rail && !drilled && !welded) return []
-  const main = drawing.sheets[0]
+  const main = welded ? weldedSheet(drawing) : drawing.sheets[0]
+  if (!main) return []
   const result: ProductSheet[] = [{
-    drawing, sheet: welded ? { ...main, id: main.id + '-svarka' } : main,
+    drawing, sheet: main,
     label: 'Чертёж с размерами',
   }]
   const foot = drawing.sheets.find(s => s.id.endsWith('-podoshva'))

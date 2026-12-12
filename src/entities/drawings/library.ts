@@ -1,6 +1,6 @@
 import { drawings } from './data.ts'
 import { craneFastenerNativePath } from '../../shared/seo/crane-fastener-draft.ts'
-import type { Drawing } from './types.ts'
+import type { Drawing, Sheet } from './types.ts'
 
 export const libraryPath = '/chertezhi'
 export const trail = [{ label: 'Главная', href: '/' }, { label: 'Чертежи и размеры', href: libraryPath }]
@@ -9,8 +9,18 @@ export const drawingPath = (d: Drawing) => libraryPath + '/' + d.slug
 export const filePath = (id: string, format: 'svg' | 'pdf' | 'glb' = 'svg') => '/drawings/' + id + '.' + format
 export const hasModel = (d: Drawing) => ['Профили', 'Болты', 'Гайки', 'Подкладки', 'Узлы', 'Накладки', 'Отверстия'].includes(d.group)
 export const modelPath = (d: Drawing, id = d.slug) => drawingPath(d) + '?vid=3d' +
-  (d.group === 'Подкладки' && id !== d.slug ? '&list=' + id.slice(d.slug.length + 1) : '')
+  (id !== d.slug ? '&list=' + id.slice(d.slug.length + 1) : '')
 export const profiles = drawings.filter(d => d.family)
+
+export function weldedSheet(d: Drawing): Sheet | undefined {
+  if (!['rels-r65','rels-r50'].includes(d.slug)) return
+  const main = d.sheets[0]
+  return {
+    ...main, id: d.slug + '-svarka', label: 'Без отверстий',
+    note: 'Исполнение без болтовых отверстий. Знаком ≈ отмечены размеры, рассчитанные по профилю.',
+    more: main.more?.filter(([name]) => !name.includes('отверсти')),
+  }
+}
 
 export function findDrawing(path: string) {
   return drawings.find(d => drawingPath(d) === path)
@@ -27,9 +37,14 @@ function normalize(text: string) {
 
 export function searchDrawings(query: string, group: string) {
   const q = normalize(query)
-  return drawings.filter(d => (!group || d.group === group) &&
-    [d.code, ...(d.aliases ?? []), ...(d.series === 'CR' ? [d.code.slice(2) + ' CR'] : []), d.heading, d.standard, d.kind + d.code, d.group, d.family ?? '', d.subtitle, ...d.sheets.map(s => s.label)]
-      .some(field => normalize(field).includes(q)))
+  const words = query.trim().split(/\s+/).map(normalize).filter(Boolean)
+  return drawings.filter(d => {
+    if (group && d.group !== group) return false
+    const values = [d.code, d.slug.replace(/^[^-]+-/, ''), ...(d.aliases ?? []), ...(d.series === 'CR' ? [d.code.slice(2) + ' CR'] : []), d.heading, d.standard, d.kind + d.code, d.group, d.family ?? '', d.subtitle, ...d.sheets.map(s => s.label)]
+      .map(normalize)
+    return values.some(field => field.includes(q)) ||
+      (words.length > 1 && words.every(word => values.some(field => field.includes(word))))
+  })
 }
 
 export function measurement(d: Drawing, label: string) {

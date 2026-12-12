@@ -1,0 +1,32 @@
+.comparison-mode, .compare-links, .comparison-mode button, .compare-links a, .comparison-overlay label {
+  display:flex; align-items:center; gap:8px;
+}
+.comparison-mode { margin:20px 0 16px }
+.comparison-mode button { background:#edf2f6; padding:9px 14px; min-height:40px; font-size:14px; font-weight:650; border-radius:9px }
+.comparison-mode button[aria-pressed=true] { background:#1b3445; color:white }
+.comparison-mode button:last-child { margin-left:auto }
+.comparison-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px }
+.comparison-columns label { display:block; border:1px solid; border-left-width:6px; border-radius:9px; overflow:hidden }
+.comparison-columns select { background:white; font-size:16px; padding:11px 12px; font-weight:700; width:100%; cursor:pointer }
+.comparison-columns label:focus-within { outline:2px solid #152c40; outline-offset:3px }
+.compare-links { justify-content:space-between; margin-top:6px; flex-wrap:wrap }
+.compare-links a { min-height:34px; font-size:14px; font-weight:700; color:#b4480d }
+.comparison-columns p, .comparison-view > p, .comparison-overlay p { color:#526878; font-size:14px }
+.comparison-view > p { margin-top:10px }
+.comparison-overlay { border:1px solid #d5dfe6; border-radius:12px; padding:12px; margin-top:15px; text-align:center }
+.comparison-overlay svg { width:min(440px,100%); margin:auto }
+.comparison-overlay label { max-width:475px; margin:4px auto; color:#15557a; gap:14px }
+.comparison-overlay label b:last-child { color:#bb4c10 }
+.comparison-overlay input { min-width:55px; flex:1; accent-color:#214660; cursor:pointer; height:36px }
+.comparison-view .sheet-comparison th:first-child { width:37% }
+.comparison-view .sheet-comparison tr > :last-child { background:#edf4f880; color:#1e506a }
+@media (max-width:640px) {
+  .comparison-columns { gap:10px }
+  .comparison-columns select { padding:9px 4px }
+  .comparison-columns .sheet-grid { padding:4px }
+  .compare-links, .compare-links a { gap:4px; font-size:12px }
+  .compare-links a:first-child svg { display:none }
+  .comparison-columns p, .comparison-view > p, .comparison-overlay p { font-size:12px }
+  .comparison-view .sheet-comparison :is(th,td) { font-size:12px; padding:10px 4px; overflow-wrap:anywhere }
+  .comparison-view .sheet-comparison th:first-child { width:32% }
+}
