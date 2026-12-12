@@ -13,13 +13,24 @@
 }
 .pl-page button:disabled { opacity: .58; cursor: default; }
 .pl-hero {
-  background: linear-gradient(90deg, #212932 46%, transparent 72%),
-    url('/price-rail.svg') right center / auto 100% no-repeat, #27343f;
+  position: relative;
+  isolation: isolate;
+  background: #151d25 url('/price-mark.svg') right bottom / auto 128% no-repeat;
   border-radius: 14px;
   padding: 1.7rem 2rem 1.9rem;
   color: white;
 }
-.pl-hero p { margin: .55rem 0 1.2rem; max-width: min(57%, 35rem); color: #e2e8ed; line-height: 1.55; }
+.pl-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 12% 0 auto;
+  width: min(46%, 32rem);
+  background: url('/price-rail.svg') center / auto 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 32%, black 65%, transparent);
+  z-index: -1;
+  pointer-events: none;
+}
+.pl-hero p { margin: .55rem 0 1.2rem; max-width: min(49%, 32rem); color: #e2e8ed; line-height: 1.55; }
 .pl-actions, .pl-actions button, .pl-summary, .pl-summary button, .pl-band, .pl-band a, .pl-search, .pl-tabs {
   display: flex;
   align-items: center;
@@ -142,7 +153,9 @@
 @media (max-width: 1199px) {
   .pl-body { gap: 1rem; }
   .pl-section :is(th, td) { padding-inline: .75rem; }
-  .pl-hero { background-position: center, right -70px center; }
+  .pl-hero { background-size: auto 118%; }
+  .pl-hero::before { width: 39%; right: 14%; }
+  .pl-hero p { max-width: 46%; }
   .pl-tip { display: none; }
   .pl-cost button { font-size: .9rem; }
 }
@@ -153,18 +166,18 @@
   .pl-controls select { display: block; width: 100%; }
   .pl-tabs { grid-column: span 2; }
   .pl-tabs button { flex: 1; }
-  .pl-hero { background-position: center, right -92px center; background-size: auto, 52% auto; }
+  .pl-hero::before { display: none; }
   .pl-hero p { max-width: 65%; }
 }
 @media (max-width: 759px) {
   .pl-page { padding-top: 1rem; }
   .pl-page nav { margin-bottom: 1rem; }
   .pl-body { margin-top: 1rem; }
-  .pl-hero { background: #232e38; padding: 1.15rem; }
+  .pl-hero { background-size: min(36%, 9.5rem) auto; padding: 1.15rem; }
   .pl-hero h1 { font-size: 1.75rem; }
-  .pl-hero p { max-width: none; font-size: .84rem; margin-block: .4rem .8rem; }
+  .pl-hero p { max-width: 73%; font-size: .84rem; margin-block: .4rem .8rem; }
   .pl-actions { gap: .45rem; flex-wrap: wrap; }
-  .pl-actions button { padding: .6rem; font-size: .78rem; gap: .35rem; }
+  .pl-actions button { background: #242d35; padding: .6rem; font-size: .78rem; gap: .35rem; }
   .pl-actions button:last-child { padding: .6rem; }
   .pl-actions button:first-child svg { display: none; }
   .pl-controls { display: flex; flex-direction: column; gap: .6rem; }
@@ -198,6 +211,7 @@
   body:has(.pl-page) :is(.site-header, .site-footer, .cookie-notice, .chat-widget, .pl-page nav, .pl-actions, .pl-body aside, .pl-controls, .pl-tip, .pl-summary button, .pl-band a) { display: none !important; }
   body:has(.pl-page) :is(.site-shell, .pl-page, .pl-body, .pl-section, .pl-hero, .pl-band) { display: block; margin: 0; padding: 0; background: white; color: black; border: 0; content-visibility: visible; }
   .pl-page .pl-hero h1 { font-size: 18pt; }
+  .pl-hero::before { display: none; }
   .pl-page .pl-hero p { max-width: none; color: black; font-size: 10pt; margin-block: 4pt; }
   .pl-print { display: block; }
   .pl-section .pl-band { break-after: avoid; padding-block: 6pt; }
