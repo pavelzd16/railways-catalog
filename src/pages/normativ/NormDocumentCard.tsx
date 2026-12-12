@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import { Link } from 'react-router'
 import { FiDownload, FiExternalLink, FiFileText } from 'react-icons/fi'
+import { moscowDay, transitionFor } from '@/entities/normativ/lib/norm-changes'
 import type { NormDocumentFull } from '@/entities/normativ/model/types'
 import { formatFileSize, formatIntroducedAt, kindLabel, statusLabel } from '@/entities/normativ/lib/norm-labels'
 import { documentViewer, sourceLabel } from '@/entities/normativ/lib/norm-document-view'
@@ -13,7 +14,19 @@ const DOWNLOAD_BUTTON = `${BUTTON} normativ-btn bg-accent text-accent-foreground
 const OPEN_BUTTON = `${BUTTON} normativ-btn border border-border bg-white text-foreground hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))]`
 
 /** Метка «Действует» / «Заменён на …»: замена — ссылка, если она есть в справочнике. */
-export function NormStatus({ document }: { document: Pick<NormDocumentFull, 'status' | 'replacedBy'> & { replacedByDoc?: { slug: string; code: string } | null } }) {
+export function NormStatus({ document }: { document: Pick<NormDocumentFull, 'code' | 'status' | 'replacedBy'> }) {
+  const change = document.status === 'active' ? transitionFor(document.code) : null
+  if (change) {
+    const pending = moscowDay() < change.date
+    return (
+      <>
+        {pending && <span className="normativ-chip normativ-chip--active">Действует</span>}
+        <span className={'normativ-chip normativ-chip--' + (change.replacement || pending ? 'replaced' : 'cancelled')}>
+          {change.label}
+        </span>
+      </>
+    )
+  }
   return (
     <span className={`normativ-chip normativ-chip--${document.status}`}>
       {statusLabel(document.status)}

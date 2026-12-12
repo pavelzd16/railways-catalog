@@ -1,6 +1,52 @@
 /* Раздел «ГОСТы и нормативы»: общие стили шапки и текста берутся из stati.css (классы .stati-hero, .stati-html, .stati-body);
    здесь карточка документа, список, листалка страниц в шапке и окно чтения. */
 
+.norm-switch {
+  display: flex;
+  gap: clamp(14px, 4vw, 32px);
+  border-bottom: 1px solid hsl(var(--border));
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+}
+.norm-switch a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0 10px;
+  border-bottom: 3px solid transparent;
+  font-size: clamp(14px, 3.8vw, 17px);
+}
+.norm-switch a[aria-current], .norm-switch a:hover {
+  border-color: hsl(var(--primary));
+}
+.norm-switch span {
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: hsl(var(--muted));
+}
+.norm-change {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: clamp(16px, 3vw, 24px);
+  border-radius: 10px;
+  border: 1px solid hsl(var(--border));
+  overflow-wrap: anywhere;
+}
+.norm-change a {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 720px) {
+  .norm-change { grid-template-columns: 195px minmax(0, 1fr); }
+}
+@media (max-width: 719px) {
+  .norm-change > div:first-child { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .norm-change > div:first-child p { margin-top: 0; }
+}
+
 /* Карточка документа в тёмной шапке: светлая плашка, чтобы читалась на тёмном фоне */
 .normativ-card {
   background: #fff;
