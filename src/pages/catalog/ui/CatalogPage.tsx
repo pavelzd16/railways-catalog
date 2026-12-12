@@ -1,4 +1,5 @@
 import { categoryComparison } from '@/entities/drawings/library'
+import { R65_OFFERS, R65_PATH } from '@/shared/lib/r65-offers'
 import { FiColumns, FiList } from 'react-icons/fi'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useCatalog } from '../model/use-catalog'
@@ -115,6 +116,11 @@ export function CatalogPage() {
             )}
           </div>
           {pageText && <CategoryIntro text={pageText} />}
+          {(R65_OFFERS.some(item => item.subcategorySlug === subcategorySlug) || /^(?:рельсы?\s+)?[рp]\s*-?\s*65$/i.test(siteSearch)) && (
+            <Link to={R65_PATH} className="mt-4 mr-3 inline-flex items-center rounded-lg border border-border px-4 py-2.5 font-bold text-primary hover:border-primary">
+              Все варианты Р65 и расчёт партии →
+            </Link>
+          )}
           {comparison && <Link className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 font-bold text-primary hover:border-primary"
             to={comparison}><FiColumns aria-hidden />Сравнить размеры профилей</Link>}
           {category === craneFastenerCategorySlug && !subcategorySlug && pagination.page <= 1 && !filterValue.search && (

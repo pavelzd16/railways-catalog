@@ -8,7 +8,8 @@ import { movedProductSlug } from '@/shared/seo/product-slug-moves'
 import { catalogQuery, productQueryString } from '@/shared/lib/catalog-query'
 import { loadCatalogResults } from '@/shared/lib/catalog-results'
 import { catalogCategoryOrder } from '@/shared/lib/category-groups'
-import { normalizeR65Offer } from '@/shared/lib/r65-offers'
+import { normalizeR65Offer, R65_PATH } from '@/shared/lib/r65-offers'
+import { loadR65Offers } from '@/pages/catalog/model/r65-selection'
 import { resolveMassConflict } from '@/shared/lib/catalog-mass'
 import { craneFastenerNativePath } from '@/shared/seo/crane-fastener-draft'
 import { withCraneReferenceCategory } from '@/shared/lib/crane-reference-category'
@@ -98,6 +99,15 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     } catch { result.status = 503 }
   }
   result.categories = await categories
+  if (pathname === R65_PATH) {
+    try {
+      result.r65Offers = await loadR65Offers(async params => {
+        const response = await fetchFromApi(apiOrigins, '/api/product?' + productQueryString(params), 8000)
+        if (!response.ok) throw new Error('Не удалось получить исполнения Р65')
+        return response.json()
+      })
+    } catch { result.status = 503 }
+  }
   if (pathname === '/prays') {
     try {
       const { categories, sections } = await getPriceList()

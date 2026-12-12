@@ -1,3 +1,5 @@
+export const R65_PATH = '/catalog/relsy-r65'
+
 export const R65_OFFERS = [
   { slug: 'relsy-zheleznodorozhnye-r-65', categorySlug: 'zheleznodorozhnye-relsy', subcategorySlug: 'magistralnye-relsy', label: 'Новый', condition: 'new' },
   { slug: 'rels-r65-starogodnyj', categorySlug: 'starogodnye-materialy-vsp', subcategorySlug: 'starogodnye-relsy', label: 'Б/у (старогодный)', condition: 'used' },
