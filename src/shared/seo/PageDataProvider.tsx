@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import { categoryApi } from '@/entities/category/api/category.api'
 import { productApi } from '@/entities/product/api/product.api'
 import { serviceApi } from '@/entities/service/api/service.api'
+import { localService } from '@/entities/service/model/guide'
 import { articleApi } from '@/entities/article/api/article.api'
 import { normativApi } from '@/entities/normativ/api/normativ.api'
 import { detailRoute, productPath, type PageData } from './route-data'
@@ -57,7 +58,8 @@ export function PageDataProvider({ initial, children }: { initial: PageData; chi
         })
       : route.kind === 'product'
       ? productApi.getBySlug(route.slug).catch((error) => { if (moved && error?.response?.status === 404) return productApi.getBySlug(moved); throw error })
-      : route.kind === 'service' ? serviceApi.getBySlug(route.slug) : route.kind === 'normativ' ? normativApi.getBySlug(route.slug) : articleApi.getBySlug(route.slug)
+      : route.kind === 'service' ? Promise.resolve(localService(route.slug) ?? serviceApi.getBySlug(route.slug))
+      : route.kind === 'normativ' ? normativApi.getBySlug(route.slug) : articleApi.getBySlug(route.slug)
     request.then((value) => {
       if (cancelled) return
       const detailValue = route.kind === 'product' ? resolveMassConflict(normalizeR65Offer(value as NonNullable<PageData['product']>)) : value

@@ -14,6 +14,7 @@ import { resolveMassConflict } from '@/shared/lib/catalog-mass'
 import { craneFastenerNativePath } from '@/shared/seo/crane-fastener-draft'
 import { withCraneReferenceCategory } from '@/shared/lib/crane-reference-category'
 import { publicCatalogProducts } from '@/shared/lib/public-catalog-products'
+import { localService } from '@/entities/service/model/guide'
 
 export async function data(pageContext: PageContextServer): Promise<PageData> {
   const url = new URL(pageContext.urlOriginal, siteUrl)
@@ -58,7 +59,10 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
         return { key, ...results }
       })().catch(() => null)
     : Promise.resolve(null)
-  if (route?.kind === 'product' && pathname.startsWith(craneFastenerNativePath + '/')) {
+  const service = route?.kind === 'service' && localService(route.slug)
+  if (service) {
+    result.service = service
+  } else if (route?.kind === 'product' && pathname.startsWith(craneFastenerNativePath + '/')) {
     const { findCraneReferenceProduct } = await import('@/pages/catalog/model/crane-reference-products')
     result.product = findCraneReferenceProduct(route.slug)
     if (!result.product) result.status = 404

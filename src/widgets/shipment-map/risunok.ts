@@ -1,4 +1,4 @@
-import type { Igra, Vid } from './model/igra.ts'
+import { HZ, KOFE, SCHIT_KOFE, schitKofe, type Igra, type Vid } from './model/igra.ts'
 
 type C = CanvasRenderingContext2D
 type Ton = string | CanvasGradient
@@ -120,19 +120,31 @@ export function gruzovik(c: C, g: Igra) {
   c.fillText('#Про', -16, -17, 30)
   c.fillStyle = 'white'
   c.fillText('Рельс', 16, -17, 34)
-  if (g.schit) {
-    c.strokeStyle = '#7bf4ff'
-    c.lineWidth = 2.5
+  const pole = schitKofe(g)
+  if (g.schit || pole) {
+    c.save()
+    if (pole) {
+      c.shadowColor = '#18e8ff'
+      c.shadowBlur = 12
+      c.strokeStyle = '#69edff'
+      c.lineWidth = 5
+      c.beginPath()
+      c.arc(0, -52, 86, -Math.PI / 2, Math.PI * ((2 * pole) / (SCHIT_KOFE * HZ) - 0.5))
+      c.stroke()
+    }
+    c.strokeStyle = pole ? '#d9ffff' : '#7bf4ff'
+    c.lineWidth = pole ? 3.5 : 2.5
     c.beginPath()
     c.ellipse(0, -52, 76, 78, 0, 0, Math.PI * 2)
     c.stroke()
     c.fillStyle = '#5de7ff2b'
     c.fill()
+    c.restore()
   }
 }
 
 export const bonusInfo = {
-  kofe: ['#b86835', 'Кофе', 'Разгон и очки за монеты ×2'],
+  kofe: ['#b86835', 'Кофе', `Скорость ×2 на ${KOFE} с, щит на ${SCHIT_KOFE} с`],
   moneta: ['#ffb524', 'Монеты', 'Больше очков за серию'],
   krylya: ['#38c8ed', 'Крылья', '5 секунд над дорогой'],
   nitro: ['#fa6621', 'Турбо', 'Мощный разгон'],
