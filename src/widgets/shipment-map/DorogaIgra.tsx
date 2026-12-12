@@ -19,6 +19,8 @@ import {
   SUTKI,
   NEDELYA,
   HZ,
+  KREYSERSKAYA,
+  MAKS_SKOROST,
   RAZGON,
   SCHIT_KOFE,
   KOMANDY,
@@ -28,7 +30,7 @@ import {
   rezultat,
   schitKofe,
   shag,
-  temp,
+  skorost,
   upravlyat,
   type Igra,
   type Komanda,
@@ -73,13 +75,15 @@ const klavishiPodpis = [
 ] as const
 
 function pokazateli(g: Igra) {
+  const speed = skorost(g)
   return {
     km: Math.floor(g.km),
     ochki: rezultat(g),
     zhizni: g.zhizni,
     monety: g.monety,
     den: g.den,
-    temp: (Math.floor(temp(g) * 100) / 100).toLocaleString('ru-RU'),
+    temp: (Math.floor((speed / KREYSERSKAYA) * 100) / 100).toLocaleString('ru-RU'),
+    maksimum: speed === MAKS_SKOROST,
     kofe: Math.ceil(g.kofe / HZ),
     schitKofe: Math.ceil(schitKofe(g) / HZ),
     seriya: mnozhitel(g),
@@ -489,7 +493,7 @@ export function DorogaIgra() {
                 <>
                   <div className="reys-temp">
                     <b aria-label={'Скорость ×' + schet.temp}>
-                      <FiChevronsRight aria-hidden />×{schet.temp}
+                      {schet.maksimum ? 'МАКС ' : <FiChevronsRight aria-hidden />}×{schet.temp}
                     </b>
                     {!!schet.kofe && (
                       <span aria-label={'Кофе, осталось ' + schet.kofe + ' с'}>
