@@ -9,6 +9,8 @@ import type { NormDocumentFull, NormListItem } from '@/entities/normativ/model/t
 import type { PaginatedResponse } from '@/shared/api'
 import type { CatalogResults } from '../lib/catalog-results'
 import type { PriceSection } from '../../pages/price-list/model'
+import { R65_PATH } from '../lib/r65-offers.ts'
+import type { RailOffer } from '../../pages/catalog/model/r65-selection'
 
 export type DetailRoute = { kind: 'product' | 'service' | 'article' | 'normativ'; slug: string }
 export type PageData = {
@@ -20,6 +22,7 @@ export type PageData = {
   desktopCatalog?: boolean
   catalog?: { key: string } & CatalogResults
   priceList?: PriceSection[]
+  r65Offers?: RailOffer[]
   product?: ProductDetailed
   service?: Service
   article?: ArticleFull
@@ -85,6 +88,7 @@ export function catalogPath(categorySlug?: string, subcategorySlug?: string): st
 
 /** Раздел и категория из адреса списка каталога; null — это не список каталога (карточка товара, другая страница). */
 export function catalogSelection(pathname: string): CatalogSelection | null {
+  if (pathname === R65_PATH || pathname === R65_PATH + '/') return null
   const match = pathname.match(/^\/catalog(?:\/([^/]+)(?:\/([^/]+))?)?\/?$/)
   if (!match) return null
   try { return { categorySlug: match[1] && decodeURIComponent(match[1]), subcategorySlug: match[2] && decodeURIComponent(match[2]) } } catch { return null }
@@ -121,6 +125,7 @@ export function articlesPage(searchParams: URLSearchParams): number {
 }
 
 export function isKnownPath(pathname: string): boolean {
+  if (pathname === R65_PATH) return true
   if (pathname === newsPath || findNews(pathname)) return true
   if (fasteningAt(pathname)) return true
   if (pathname === libraryPath || pathname === comparePath || findDrawing(pathname)) return true

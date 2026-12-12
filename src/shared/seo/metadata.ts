@@ -3,6 +3,7 @@ import { libraryPath, comparePath, findDrawing, filePath, dimensions } from '../
 import { newsPath, newsImage, newsUrl, findNews, archive } from '../../entities/news/archive.ts'
 import { plainText } from '../lib/plain-text.ts'
 import { primaryRailPrice } from '../lib/price-convert.ts'
+import { R65_PATH } from '../lib/r65-offers.ts'
 import { PHONE_CITY, PHONE_FREE, PHONE_MOBILE } from '../lib/phones.ts'
 import { buildProductFaq, type FaqItem } from '../lib/product-faq.ts'
 import { SITE_FAQ } from '../lib/site-faq.ts'
@@ -15,6 +16,7 @@ export type Metadata = { title: string; description: string; socialDescription: 
 // Title и description страниц, услуг, каталога и товаров — из таблицы мета-тегов (meta-traer.ts, meta-tovary.ts).
 // Ниже — запасные шаблоны в том же стиле: для корзины и для того, что появится на сайте позже таблицы.
 const pages: Record<string, MetaPair> = {
+  [R65_PATH]: ['Рельсы Р65 новые и старогодные — цены за тонну и штуку | ПроРельс', 'Сравните исполнения Р65 по состоянию, длине, цене и наличию. Рассчитайте число рельсов, массу и стоимость партии, посмотрите чертёж профиля и оба ГОСТа.'],
   [newsPath]: ['Новости #ПроРельсы | ПроРельс', 'Новости железнодорожной отрасли, трамвайных и крановых путей. Строительство, ремонт, производство рельсов и изменения нормативов с датами и источниками.'],
   [libraryPath]: ['Чертежи и размеры рельсов, накладок и крепежа | ПроРельс', 'Чертежи рельсов, подкладок и деталей стыка. Сравнение размеров, интерактивные 3D-модели и схемы узлов КБ-65, ЖБР-65ПШ и АРС-4. Скачать PDF, SVG и GLB.'],
   [comparePath]: ['Сравнение профилей рельсов по размерам | ПроРельс', 'Сравните поперечные сечения двух рельсов в одном масштабе по высоте, ширине головки и подошвы, толщине шейки.'],
@@ -119,7 +121,7 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     if (data.status === 404) [title, description] = notFound
     else jsonLd.push({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: data.siteUrl + canonicalPath, isPartOf: { '@type': 'WebSite', name: 'ПроРельс', url: data.siteUrl }, publisher: company })
   }
-  if (path === '/normativ' || path === '/prays') {
+  if (path === '/normativ' || path === '/prays' || path === R65_PATH) {
     // Варианты списка с фильтрами не индексируем. Канонический адрес ведёт на полный список.
     noindex ||= [...url.searchParams.keys()].some((key) => !['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].includes(key))
     if (data.status === 404) [title, description] = notFound
