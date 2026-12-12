@@ -1,9 +1,28 @@
 import type { Product } from '../product/model/types.ts'
 import { drawings } from './data.ts'
+import { weldedSheet } from './library.ts'
 import type { Drawing, Sheet } from './types.ts'
 
 // Привязка только проверенных артикулов. Например, Р65, РП65, Р65К и накладка 1Р65 не взаимозаменяемы.
 const offers: Record<string, string[]> = {
+  'rels-rt62': ['TM-0127', 'TM-0128'],
+  'rels-or50': ['TM-0743'],
+  'rels-or65': ['TM-0742'],
+  'rels-rk50': ['TM-0745'],
+  'rels-rk65': ['TM-0744'],
+  'rels-r33': ['TM-0929'],
+  'rels-rp50': ['TM-0445'],
+  'rels-rp65': ['TM-0447'],
+  'rels-rp75': ['TM-0105'],
+  'podkladka-d18': ['TM-0017'],
+  'podkladka-d24': ['TM-0022'],
+  'podkladka-d33': ['TM-0042'],
+  'podkladka-d50': ['TM-0066'],
+  'podkladka-d65': ['TM-0075'],
+  'podkladka-dn6-65': ['TM-0080'],
+  'podkladka-sd50': ['TM-0086'],
+  'podkladka-sd65': ['TM-0090'],
+  'podkladka-kb50': ['TM-0002'],
   'rels-r65': ['TM-0747', 'TM-0748', 'TM-0749'],
   'rels-r50': ['TM-0750', 'TM-0751'],
   'rels-r43': ['TM-0051'],
@@ -27,9 +46,12 @@ export interface ProductSheet { drawing: Drawing; sheet: Sheet; label: string; h
 
 export function productSheets(product: Offer): ProductSheet[] {
   if (product.condition !== 'new') return []
+  const kit = drawings.find(d => d.parts && d.sku === product.sku)
+  if (kit) return [{ drawing: kit, sheet: kit.sheets[0], label: 'Состав узла', hint: kit.sheets[0].point }]
   const drawing = drawings.find(d => offers[d.slug]?.includes(product.sku))
   if (!drawing || !product.gost?.split(';').some(part => part.trim() === drawing.standard)) return []
   const spec = (label: string) => String(product.specs?.find(s => s.label === label)?.value ?? '')
+  if (drawing.code === 'Д-33' && !product.specs?.some(s => /16\s*×\s*18/.test(String(s.value)))) return []
   if (drawing.group === 'Болты' && spec('Исполнение') !== 'исполнение 1') return []
   const rail = drawing.family === 'Магистральные'
   const holes = spec('Болтовые отверстия').toLowerCase()
@@ -37,9 +59,10 @@ export function productSheets(product: Offer): ProductSheet[] {
   const drilled = rail && product.sku === 'TM-0751' && /с болтовыми отверстиями/i.test(product.title)
     && !welded && holes.includes('под болтовой стык')
   if (rail && !drilled && !welded) return []
-  const main = drawing.sheets[0]
+  const main = welded ? weldedSheet(drawing) : drawing.sheets[0]
+  if (!main) return []
   const result: ProductSheet[] = [{
-    drawing, sheet: welded ? { ...main, id: main.id + '-svarka' } : main,
+    drawing, sheet: main,
     label: 'Чертёж с размерами',
   }]
   const foot = drawing.sheets.find(s => s.id.endsWith('-podoshva'))
@@ -55,7 +78,7 @@ export function calculatorDrawing(id: string) {
 }
 
 export function normDrawings(slug: string, status: string) {
-  return status === 'active' ? drawings.filter(d => d.norm === slug) : []
+  return slug && status === 'active' ? drawings.filter(d => d.norm === slug) : []
 }
 
 const main = ['rels-r65', 'rels-r50', 'rels-r75']

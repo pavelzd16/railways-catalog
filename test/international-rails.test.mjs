@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { railSpecs, internationalDrawings, mm, toeHeight } from '../src/entities/drawings/international.ts'
-import { searchDrawings, catalogLink, comparisonLink, measurement } from '../src/entities/drawings/library.ts'
+import { profiles, searchDrawings, catalogLink, comparisonLink, measurement } from '../src/entities/drawings/library.ts'
 import { railFitProfiles } from '../src/pages/catalog/model/crane-fastener-profile-fit.ts'
 import { railDrawing, drawingFittings } from '../src/pages/catalog/model/rail-drawings.ts'
 import { section } from '../scripts/rail-section.mjs'
@@ -50,11 +50,11 @@ test('сечения без обратных участков, габариты,
   }
 })
 
-test('34 точных маркировки связаны с 344 прижимами и 16 прокладками без потери условий', () => {
-  assert.equal(railFitProfiles.filter(p => railDrawing(p.label)).length, 34)
+test('39 точных маркировок связаны с 387 прижимами и 18 прокладками без потери условий', () => {
+  assert.equal(railFitProfiles.filter(p => railDrawing(p.label)).length, 39)
   for (const label of ['MRS87', 'MRS87A', 'MRS87A (PRI85R)', 'BS 105 A']) assert.equal(railDrawing(label), undefined)
   const items = new Set()
-  for (const d of internationalDrawings) {
+  for (const d of profiles.filter(p => p.series)) {
     const rows = drawingFittings(d)
     assert.ok(rows.length)
     assert.equal(new Set(rows.map(r => r.item)).size, rows.length)
@@ -68,6 +68,6 @@ test('34 точных маркировки связаны с 344 прижима�
       }
     }
   }
-  assert.equal([...items].filter(i => i.type !== 'pad').length, 344)
-  assert.equal([...items].filter(i => i.type === 'pad').length, 16)
+  assert.equal([...items].filter(i => i.type !== 'pad').length, 387)
+  assert.equal([...items].filter(i => i.type === 'pad').length, 18)
 })

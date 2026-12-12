@@ -74,7 +74,7 @@ test('поиск понимает обозначения и транслитер
   }
   assert.match(categoryComparison('zheleznodorozhnye-relsy','magistralnye-relsy'), /rels-r65&b=rels-r50/)
   assert.match(categoryComparison('kranovye-relsy','relsy-kranovye-kr-80'), /a=rels-kr80/)
-  assert.equal(categoryComparison('zheleznodorozhnye-relsy','tramvajnye-relsy'), undefined)
+  assert.match(categoryComparison('zheleznodorozhnye-relsy','tramvajnye-relsy'), /a=rels-rt58&b=rels-rt60e$/)
 })
 
 test('показываем только проверенные исполнения, без оси сверления под сварку', () => {

@@ -1,3 +1,6 @@
+import { assemblyDrawings } from './assemblies.ts'
+import { specialDrawings } from './special.ts'
+import { plateDrawings } from './plates.ts'
 import { internationalDrawings } from './international.ts'
 import type { Drawing } from './types.ts'
 
@@ -874,4 +877,7 @@ export const drawings: Drawing[] = [
     ],
   },
   ...internationalDrawings,
+  ...specialDrawings,
+  ...plateDrawings,
+  ...assemblyDrawings,
 ]
