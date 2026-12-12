@@ -27,15 +27,19 @@ function Dateline({ item }: {item: NewsItem}) {
   </div>
 }
 
+function Brief({ item }: { item: NewsItem }) {
+  return <p className="prn-brief"><strong>Главное</strong>{item.lead}</p>
+}
+
 function NewsCard({ item, lead = false, back }: { item: NewsItem; lead?: boolean; back?: string }) {
   return (
     <article className={lead ? 'prn-card prn-lead' : 'prn-card'}>
-      <Link to={newsUrl(item)} state={{ newsBack: back }} aria-label={item.title}>
+      <Link to={newsUrl(item)} state={{ newsBack: back }} aria-label={item.title} aria-description={item.lead}>
         <Cover item={item} large={lead} first={lead} />
         <div className="prn-copy">
           <Dateline item={item} />
           <h2>{item.title}</h2>
-          <p>{item.lead}</p>
+          <Brief item={item} />
           {lead && <span className="prn-go">Читать новость <FiArrowRight aria-hidden /></span>}
         </div>
       </Link>
@@ -127,7 +131,7 @@ export function NewsPage() {
         <article className="prn-article">
           <Dateline item={item} />
           <h1>{item.title}</h1>
-          <p className="prn-intro">{item.lead}</p>
+          <Brief item={item} />
           <figure>
             <Cover item={item} large first />
             <figcaption>Иллюстрация #ПроРельс, создана с помощью ИИ</figcaption>

@@ -1,3 +1,4 @@
+import { AtlasLink } from '@/features/fastenings/FasteningAtlas'
 import { ProductGallery } from '@/entities/drawings/Viewer'
 import { productSheets } from '@/entities/drawings/bindings'
 import { formatSpec, paragraphs, plainText } from '@/shared/lib/plain-text'
@@ -463,6 +464,7 @@ export function ProductPage() {
           </div>
         </section>
 
+        <AtlasLink sku={product.sku} />
         {kit && <KitComposition kit={kit} />}
 
         <section className="mb-12 border-t border-border pt-10">

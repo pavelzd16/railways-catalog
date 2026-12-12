@@ -6,6 +6,15 @@ import { isKnownPath, rendersOnServer } from '../src/shared/seo/route-data.ts'
 import { getMetadata } from '../src/shared/seo/metadata.ts'
 
 const page = { siteUrl: 'https://prorelsa.ru', ssr: true, status: 200 }
+test('Каждая выжимка дополняет заголовок и полностью помещается в описание новости', () => {
+  for (const n of archive) {
+    const text = n.lead.trim()
+    assert.ok(text && text !== n.title && !n.body.includes(text), n.slug)
+    const sentences = new Intl.Segmenter('ru', { granularity: 'sentence' }).segment(text)
+    assert.ok([...sentences].length <= 2, n.slug)
+    assert.equal(getMetadata(newsUrl(n), page).description, text, n.slug)
+  }
+})
 test('Архив и отдельные новости доступны по уникальным адресам, неизвестная новость даёт 404', () => {
   assert.ok(isKnownPath('/novosti'))
   assert.equal(new Set(archive.map(newsUrl)).size, archive.length)
