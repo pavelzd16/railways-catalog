@@ -10,6 +10,8 @@ import { KIND_GROUPS, formatIntroducedAt, kindLabel } from '@/entities/normativ/
 import { useCategoryData, usePageData } from '@/shared/seo/page-context'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { NormStatus } from './NormDocumentCard'
+import { NormChanges } from './NormChanges'
+import { normEvents } from '@/entities/normativ/lib/norm-events'
 import '../stati/stati.css'
 import './normativ.css'
 
@@ -38,6 +40,7 @@ function useNormativList() {
 
 export function NormativListPage() {
   const { search, key } = useLocation()
+  const changes = new URLSearchParams(search).get('changes') === '1'
   const { list, error } = useNormativList()
   const { categories } = useCategoryData()
   const [filters, setFilters] = useState<Filters>(() => readFilters(search))
@@ -112,6 +115,12 @@ export function NormativListPage() {
 
         {list && list.length > 0 && (
           <>
+            <nav aria-label="Разделы справочника" className="norm-switch">
+              <Link to="/normativ" aria-current={!changes ? 'page' : undefined}>Документы</Link>
+              <Link to={'/normativ?changes=1' + (filters.q ? '&q=' + encodeURIComponent(filters.q) : '')}
+                aria-current={changes ? 'page' : undefined}>Изменения <span>{normEvents.length}</span></Link>
+            </nav>
+            {changes ? <NormChanges key={key} slugs={slugByCode} search={search} /> : <>
             <div className="relative mb-5 max-w-[640px]">
               <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <input
@@ -165,6 +174,7 @@ export function NormativListPage() {
             {shown.length === 0 ? (
               <div className="py-10 text-center">
                 <p className="text-lg font-bold">Ничего не нашлось</p>
+                {filters.q.trim() && <Link className="mt-2 inline-block underline" to={'/normativ?changes=1&q=' + encodeURIComponent(filters.q)}>Искать в изменениях</Link>}
                 <p className="mt-2 text-muted-foreground">Проверьте номер или уберите фильтры.</p>
                 <button type="button" onClick={reset} className="mt-4 font-bold text-[hsl(var(--primary))] hover:underline">
                   Сбросить поиск и фильтры
@@ -196,6 +206,7 @@ export function NormativListPage() {
                 })}
               </ul>
             )}
+            </>}
           </>
         )}
       </div>
