@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { FiChevronDown, FiChevronUp, FiList } from 'react-icons/fi'
+import { FiChevronDown, FiChevronUp, FiMapPin } from 'react-icons/fi'
 import { cn } from '@/shared/lib/cn'
 import { PROBEG, REGIONY, SKLADY, srokDostavki, type Gorod, type Sklad } from './model/goroda.ts'
 import { VSE_GORODA } from './model/marshruty.ts'
@@ -82,13 +82,24 @@ export function ShipmentMap() {
         Точный срок до вашего объекта подтвердим по заявке.
       </p>
       <details ref={spisok} className="group mt-4">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-lg border border-border bg-background px-4 py-3 font-semibold transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
-          <FiList aria-hidden className="size-5 shrink-0 text-primary" />
-          <span className="group-open:hidden">
-            {zapros ? 'Показать результаты поиска' : `Показать все ${VSE_GORODA.length} города`}
+        <summary className="goroda-vhod">
+          <FiMapPin aria-hidden />
+          <span className="goroda-strany">Россия и Казахстан<small>Сроки и расстояния по городам</small></span>
+          <svg aria-hidden className="goroda-put" viewBox="0 0 480 72" fill="none">
+            <path d="M6 48C86 77 93 -10 196 31S305 64 351 34S398 10 474 36" stroke="#88acbc" strokeWidth="2" strokeDasharray="5 6" />
+            {[ [6, 48], [196, 31], [351, 34], [474, 36] ].map(([x, y], i) => (
+              <g key={x} transform={`translate(${x} ${y})`} fill={i % 2 ? '#ff873b' : '#59c6ff'}>
+                <circle r="10" opacity=".17" /><circle r="4" stroke="white" />
+              </g>
+            ))}
+          </svg>
+          <span className="goroda-otkryt">
+            <span className="group-open:hidden">
+              {zapros ? 'Показать результаты поиска' : `Показать все ${VSE_GORODA.length} города`}
+            </span>
+            <span className="hidden group-open:inline">Свернуть список</span>
+            <FiChevronDown aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-180" />
           </span>
-          <span className="hidden group-open:inline">Свернуть список</span>
-          <FiChevronDown aria-hidden className="ml-auto size-5 shrink-0 text-primary transition-transform group-open:rotate-180" />
         </summary>
         <ul className="mt-4 gap-4 sm:columns-2 xl:columns-4">
           {regiony.map((region) => (
