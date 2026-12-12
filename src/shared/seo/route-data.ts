@@ -24,7 +24,7 @@ export type PageData = {
   priceList?: PriceSection[]
   r65Offers?: RailOffer[]
   product?: ProductDetailed
-  service?: Service
+  service?: Pick<Service, 'slug' | 'title' | 'description' | 'fullDescription' | 'features' | 'image'> & { id?: string }
   article?: ArticleFull
   articles?: PaginatedResponse<ArticleListItem>
   normativ?: NormDocumentFull
