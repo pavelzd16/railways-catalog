@@ -9,6 +9,21 @@
 .connection-types label { min-width: 0; max-width: 100%; position: relative; flex: 1 1 245px }
 .connection-types select { width: 100%; appearance: none; padding-right: 32px; text-overflow: ellipsis }
 .connection-types label svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none }
+.clip-models { display: grid; grid-template-columns: repeat(auto-fit, minmax(143px, 1fr)); gap: 7px; margin-top: 10px }
+.clip-models button {
+  text-align: left; cursor: pointer; color: #233f54; padding: 9px 10px; font-size: 15px;
+  background: #f6f9fb; border: 1px solid #d5dfe6; border-radius: 9px; line-height: 1.4;
+}
+.clip-models span { display: block; font-size: 12px; margin-top: 2px }
+.clip-models button:hover { border-color: #ef883d }
+.clip-models button[aria-pressed=true] { color: #fff; background: #1c3c53; border-color: #1c3c53 }
+.clip-models button[aria-pressed=true] span { color: #ffbf8e }
+@container (max-width: 601px) {
+  .clip-models { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .clip-models button { padding: 7px; font-size: 14px }
+  .clip-models span { font-size: 11px }
+  .clip-models button:only-child { grid-column: 1/-1 }
+}
 .clip-condition { padding: 6px 10px; color: #435b6e; background: #edf2f6; border-radius: 7px; font-size: 13px }
 .crane-links { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 15px 0; font-size: 13px }
 .crane-links strong { margin-right: 4px }
@@ -19,7 +34,7 @@
 .crane-links [aria-current=page], .crane-links a:hover, .crane-links button:hover { color: #923800; background: #fff3e7; border-color: #ef883d }
 @media (max-width: 520px) {
   .crane-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px }
-  .crane-links strong, .crane-links :last-child { grid-column: 1 / -1 }
+  .crane-links strong, .crane-links :last-child:nth-child(even) { grid-column: 1 / -1 }
   .crane-links a, .crane-links button { justify-content: center; padding: 6px 3px; font-size: 12px }
 }
 .connection-summary { margin: 11px 0 14px; color: #425d71; font-size: 14px; line-height: 1.5 }

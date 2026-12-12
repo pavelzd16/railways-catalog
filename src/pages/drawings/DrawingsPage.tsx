@@ -6,7 +6,7 @@ import { useBookmarks } from '@/entities/drawings/saved'
 import { Bookmark, ShareLink } from '@/entities/drawings/Bookmarks'
 import { displayMass, thumbnail, modelSizes, mainSizes } from '@/entities/drawings/explore'
 import { atlasPath, fastenings } from '@/features/fastenings/registry'
-import { craneShortcuts } from '@/entities/drawings/crane-mounts'
+import { clipSlug, craneShortcuts } from '@/entities/drawings/crane-mounts'
 import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
 import { productPath } from '@/shared/seo/route-data'
 import { fastenerTypes } from '../catalog/model/crane-fastener-series'
@@ -105,7 +105,7 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
           <aside className="sheet-info">
             {example ? <>
               <h2 className="text-xl font-bold">{{ joint: 'Стык рельсов', support: 'Крепление к шпале', plates: 'Крепление планками', clip: 'Эластичный прижим' }[example.kind]}</h2>
-              <p className="my-3 text-sm leading-6">{example.kind === 'clip' && 'Gantrail '}{example.title}</p>
+              <p className="my-3 text-sm leading-6">{example.kind === 'clip' && example.clip.brand + ' '}{example.title}</p>
               <Dimensions rows={example.parts.map(p => [p.name, p.count + ' шт.'])} />
               <p className="mt-4 text-sm leading-6">Показано количество деталей на модели. Нажмите «Разобрать» и остановите движение в нужный момент.</p>
               {example.kind === 'support' ? <Link className="atlas-guide" to={atlasPath(example.fastening)}>Весь узел в атласе <FiArrowRight /></Link>
@@ -114,12 +114,12 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
                     <Link className="atlas-guide" to="/normativ/gost-24741-2016">ГОСТ 24741-2016 <FiArrowRight /></Link> :
                     <Link className="atlas-guide" to={productPath({
                       categorySlug: craneFastenerNativeSlug,
-                      subcategorySlug: fastenerTypes[example.clip.type === 'bolted' ? 'bolted' : 'welded'].slug,
-                      slug: 'gantrail-' + example.clip.code.replaceAll('/', '-'),
+                      subcategorySlug: fastenerTypes[example.clip.mount].slug,
+                      slug: clipSlug(example.clip),
                     })}>Прижим в каталоге <FiArrowRight /></Link>}
                   <nav className="crane-links" aria-label="Другие крепления">
                     {craneShortcuts.filter(s => s.slug !== d.slug).map(s =>
-                      <Link key={s.slug} to={'/chertezhi/' + s.slug + '?vid=kreplenie'}>{s.label}</Link>)}
+                      <Link key={s.slug} to={'/chertezhi/' + s.slug + '?vid=kreplenie' + (s.scene ? '&uzel=' + s.scene : '')}>{s.label}</Link>)}
                   </nav>
                 </> : <div className="mt-4 grid gap-2">{[example.end, example.plate, example.bolt, example.nut].map(id => {
                   const part = drawings.find(item => item.slug === id)!

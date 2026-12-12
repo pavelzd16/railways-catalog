@@ -1,10 +1,10 @@
-import { clips, platePairs, presses, stops, type Clip } from '../../entities/drawings/crane-mounts.ts'
+import { clips, clipSlug, platePairs, presses, stops, type Clip } from '../../entities/drawings/crane-mounts.ts'
 import type { Example, Part } from './options.ts'
 
 type Pair = typeof platePairs[number]
 export type BeamConnection = Example & { slug: string } & (
   | { kind: 'plates'; pair: Pair; version: 1 | 2 }
-  | { kind: 'clip'; clip: Clip; withPad: boolean }
+  | { kind: 'clip'; clip: Clip; withPad: boolean; nose?: 'S' | 'H' | 'Q' }
 )
 
 function part(id: string, name: string, count: number, note: string): Part {
@@ -36,23 +36,26 @@ function plates(pair: Pair, version: 1 | 2): BeamConnection {
 
 function elastic(clip: Clip, rail: string, withPad: boolean): BeamConnection {
   const slug = 'rels-' + rail.toLowerCase()
-  const bolted = clip.type === 'bolted'
-  const double = clip.type === 'double'
+  const bolted = clip.mount === 'bolted'
+  const double = clip.bolts === 2
+  const nose = clip.brand !== 'Sinchold' ? undefined : !withPad ? 'H' : clip.padQ?.includes(rail) ? 'Q' : 'S'
   const count = double ? 4 : 2
-  const type = bolted ? 'Сквозной болт' : double ? 'Два закладных болта' : 'Один закладной болт'
-  const description = bolted ? 'Болт проходит сквозь пояс балки. Специальная шайба удерживает корпус прижима.' :
-    'Основание приварено к балке. На каждом основании ' + (double ? 'два болта удерживают общую крышку.' : 'один болт удерживает крышку.')
+  const type = (bolted ? 'Болтовой' : 'Приварной') + (double ? ' · 2 болта' : ' · 1 болт')
+  const description = bolted
+    ? (double ? 'Два сквозных болта удерживают каждый прижим на балке.' : 'Болт проходит сквозь пояс балки.') +
+      (double ? ' Под каждой гайкой стоит специальная шайба.' : ' Специальная шайба удерживает корпус прижима.')
+    : 'Основание приварено к балке. На каждом основании ' + (double ? 'два болта удерживают общую крышку.' : 'один болт удерживает крышку.')
   return {
-    id: clipId(clip, rail, withPad), kind: 'clip', clip, rail, slug, withPad, focus: 'cap',
+    id: clipId(clip, rail, withPad), kind: 'clip', clip, rail, slug, withPad, nose, focus: 'cap',
     title: clip.code + ' · ' + type, label: rail + ' · ' + clip.code,
-    description: description + ' Упругая вставка опирается на подошву рельса. ' +
+    description: description + ' Упругая вставка' + (nose ? ' ' + nose : '') + ' опирается на подошву рельса. ' +
       (withPad ? 'Под рельсом показана отдельная прокладка.' : 'Рельс лежит прямо на балке.'),
     parts: [
       part('cap', bolted ? 'Корпус прижима' : 'Крышка прижима', 2, 'Размеры в плане ' + clip.width + ' × ' + clip.length + ' мм. Выступ над подошвой передаёт усилие через упругую вставку.'),
-      part('rubber', 'Упругая вставка', 2, 'Эластомер закреплён в прижиме и перемещается вместе с ним. Вставку можно выделить отдельно.'),
-      bolted ? part('washer', 'Специальная шайба', 2, 'Профильная шайба находится в углублении корпуса под гайкой.') :
+      part('rubber', 'Упругая вставка' + (nose ? ' ' + nose : ''), 2, 'Эластомер закреплён в прижиме и перемещается вместе с ним. Вставку можно выделить отдельно.'),
+      bolted ? part('washer', 'Специальная шайба', count, 'Профильная шайба находится в углублении корпуса под гайкой.') :
         part('base', 'Приварное основание', 2, 'Основание остаётся на балке. В нём удерживается головка закладного болта.'),
-      part('bolt', bolted ? 'Сквозной болт' : 'Закладной болт', count,
+      part('bolt', (bolted ? 'Сквозной болт' : 'Закладной болт') + (nose ? (bolted ? ' М24' : ' М20') : ''), count,
         bolted ? 'Болт соединяет прижим с верхним поясом балки через сквозное отверстие.' : 'Головка находится в основании. Стержень проходит через продолговатый паз крышки.'),
       part('nut', bolted ? 'Гайка' : 'Фланцевая гайка', count, 'Гайка стягивает элементы прижима на болте.'),
       ...(withPad ? [part('pad', 'Подрельсовая прокладка', 1, 'Прокладка лежит между подошвой и балкой по всей длине показанного участка.')] : []),
@@ -62,7 +65,7 @@ function elastic(clip: Clip, rail: string, withPad: boolean): BeamConnection {
 }
 
 function clipId(clip: Clip, rail: string, withPad: boolean) {
-  return 'gantrail-' + clip.code.replaceAll('/', '-') + '-' + rail.toLowerCase() + (withPad ? '-pad' : '')
+  return clipSlug(clip) + '-' + rail.toLowerCase() + (withPad ? '-pad' : '')
 }
 
 export const beamConnections = [
@@ -77,8 +80,12 @@ export function craneResult(slug: string, query: string) {
   const scene = beamConnections.find(c => {
     if (c.slug !== slug) return false
     if (c.kind === 'plates') return /планк|24741|[уп][1-3]/.test(key)
+    const name = key.replace('синшолд', 'sinchold').replace('гантрейл', 'gantrail')
+    const brand = c.clip.brand.toLowerCase()
     const code = c.clip.code.replaceAll('/', '')
-    return /эластич|прижим|gantrail$/.test(key) || key.includes(code.slice(0, 4))
+    if (/sinchold|gantrail/.test(name) && !name.includes(brand)) return false
+    if (/\d{4}/.test(name)) return name.includes(code.slice(0,4))
+    return name.includes(brand) || /эластич|прижим/.test(key)
   })
   if (!scene) return
   const part = scene.kind === 'plates' && (key.includes('упор') || key.includes('у' + scene.pair.stop.slice(1))) ? 'stop' : scene.focus
@@ -87,5 +94,5 @@ export function craneResult(slug: string, query: string) {
 
 export function clipFor(slug: string, itemSlug: string, mount: string) {
   return beamConnections.find(c => c.kind === 'clip' && c.slug === slug &&
-    'gantrail-' + c.clip.code.replaceAll('/', '-') === itemSlug && (!mount || mount === (c.withPad ? 'with' : 'without')))
+    clipSlug(c.clip) === itemSlug && (!mount || mount === (c.withPad ? 'with' : 'without')))
 }

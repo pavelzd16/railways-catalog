@@ -120,7 +120,7 @@ export function DrawingsPage() {
       <Cover />
       {!query && !bookmarks && !section && <nav className="crane-links" aria-label="Крепления крановых рельсов">
         <strong>На балке в 3D</strong>
-        {craneShortcuts.map(s => <Link key={s.slug} to={'/chertezhi/' + s.slug + '?vid=kreplenie'}>{s.label}</Link>)}
+        {craneShortcuts.map(s => <Link key={s.slug} to={'/chertezhi/' + s.slug + '?vid=kreplenie' + (s.scene ? '&uzel=' + s.scene : '')}>{s.label}</Link>)}
       </nav>}
       <div className="drawing-search">
         <label><FiSearch aria-hidden />

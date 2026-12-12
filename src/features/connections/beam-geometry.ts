@@ -105,6 +105,7 @@ export function bolt(parent: Group, x: number, z: number, diameter: number, head
   for (let y = top - 1; y > Math.max(head + 1, top - 3.9*r); y -= 2.8) {
     mesh(bolt, new TorusGeometry(r-.48, .55, 6, 32), steel, x, y, z).rotation.x = Math.PI/2
   }
+  return bolt
 }
 
 export function mountingPlane(rail: Group) {

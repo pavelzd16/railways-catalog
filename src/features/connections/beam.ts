@@ -1,4 +1,5 @@
 import { Group, Shape } from 'three'
+import { sincholdAxes, sincholdMount } from './sinchold.ts'
 import { presses, stops } from '../../entities/drawings/crane-mounts.ts'
 import type { BeamConnection } from './crane-options.ts'
 import {
@@ -18,7 +19,12 @@ function support(root: Group, c: BeamConnection, edge: number) {
   for (const sign of sides) {
     if (c.kind === 'plates') {
       for (const z of [-40, 40]) hole(shape, sign * c.pair.axis, z, 14)
-    } else if (c.clip.type === 'bolted') hole(shape, sign * (edge + 37), 0, 11)
+    } else if (c.clip.mount === 'bolted') {
+      if (c.clip.brand === 'Sinchold') {
+        const { axis, zs } = sincholdAxes(c, edge)
+        for (const z of zs) hole(shape, sign * axis, z, 13.5)
+      } else hole(shape, sign * (edge + 37), 0, 11)
+    }
   }
   planar(part, dark, shape, -flange, flange)
   block(part, dark, 0, -flange-34, 0, 14, 68, 278)
@@ -105,7 +111,7 @@ function weldedBase(parent: Group, first: number, length: number, zs: number[]) 
 function shoe(parent: Group, surface: Surface, c: Elastic) {
   const { edge, heightAt } = surface
   const { clip, withPad } = c
-  const through = clip.type === 'bolted', twin = clip.type === 'double'
+  const through = clip.mount === 'bolted', twin = clip.bolts === 2
   const first = edge + (through ? 0 : 11)
   const axis = through ? edge + 37 : first + 22.5
   const xs = edge + (through ? 66 : twin ? 77.5 : 81)
@@ -162,9 +168,10 @@ export function buildBeam(c: BeamConnection, rail: Group) {
   const railGroup = piece(root, 'rail', [0,145,0], [.71,1])
   railGroup.add(rail)
   if (pad) {
-    railGroup.position.y = 6
+    const thickness = c.clip.brand === 'Sinchold' ? 7 : 6
+    railGroup.position.y = thickness
     const mat = piece(root, 'pad', [0,47,0], [.8,1])
-    block(mat, rubber, 0, 3, 0, surface.edge * 2, 6, 278)
+    block(mat, rubber, 0, thickness/2, 0, surface.edge * 2, thickness, 278)
   }
   support(root, c, surface.edge)
   for (const s of sides) {
@@ -172,6 +179,7 @@ export function buildBeam(c: BeamConnection, rail: Group) {
     side.rotation.y = s === 1 ? 0 : Math.PI
     root.add(side)
     if (c.kind === 'plates') plateMount(side, c, surface)
+    else if (c.clip.brand === 'Sinchold') sincholdMount(side, c, surface, flange)
     else shoe(side, surface, c)
   }
   root.scale.setScalar(.001)
