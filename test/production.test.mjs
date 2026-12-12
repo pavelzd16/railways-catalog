@@ -8,9 +8,9 @@ import { getMetadata } from '../src/shared/seo/metadata.ts'
 const siteUrl = 'https://prorelsa.ru'
 const meta = (url, status = 200) => getMetadata(url, { url, siteUrl, status, ssr: true })
 
-test('Раздел производства содержит восемь направлений с собственными адресами и заголовками', () => {
+test('Раздел производства содержит девять направлений с собственными адресами и заголовками', () => {
   const paths = directions.map(productionUrl)
-  assert.equal(new Set(paths).size, 8)
+  assert.equal(new Set(paths).size, 9)
   const collection = meta(productionPath).jsonLd.find(row => row['@type'] === 'CollectionPage')
   assert.deepEqual(collection.mainEntity.itemListElement.map(row => row.url), paths.map(path => siteUrl + path))
   const titles = new Set()
@@ -29,11 +29,20 @@ test('Раздел производства содержит восемь нап
       assert.equal(result.jsonLd.find(s => s['@type'] === 'Service').name, item.title)
     }
   }
-  assert.equal(titles.size, 9)
+  assert.equal(titles.size, paths.length + 1)
   for (const path of [productionPath + '/missing', paths[0] + '/missing']) {
     assert.equal(isKnownPath(path), false)
     assert.equal(meta(path, 404).canonical, null)
   }
+})
+
+test('Прижимные планки заказываются отдельно от упорных', () => {
+  const clamping = findProduction(productionPath + '/prizhimnye-planki')
+  const stops = findProduction(productionPath + '/planki-i-prizhimy')
+  assert.match(clamping.summary, /Изготавливаем прижимные планки/)
+  assert.equal(clamping.related.url, productionUrl(stops))
+  assert.deepEqual(clamping.examples.map(p => p.sku), ['TM-0013', 'TM-0034', 'TM-0790', 'TM-0835'])
+  assert.deepEqual(stops.examples.map(p => p.sku), ['TM-0006', 'TM-0025', 'TM-0043', 'TM-0789'])
 })
 
 test('У каждого направления есть исходные данные для заявки и примеры из каталога или услуг', () => {
@@ -44,7 +53,7 @@ test('У каждого направления есть исходные дан�
     assert.ok(item.sample.length && item.hint.length)
     assert.ok(item.examples.length >= 3)
     for (const entry of [...item.examples, item.related]) {
-      assert.match(entry.url, /^\/(services|catalog|chertezhi)(\/|$)/)
+      assert.match(entry.url, /^\/(services|catalog|chertezhi|proizvodstvo)(\/|$)/)
       assert.ok(isKnownPath(entry.url), entry.url)
       if (entry.url.startsWith('/services/')) assert.ok(guides.some(g => '/services/' + g.slug === entry.url))
       if (entry.sku) {

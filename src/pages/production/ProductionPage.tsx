@@ -95,7 +95,7 @@ function Overview({ selected, toggle, order }: Actions) {
           return <article key={item.key} className={chosen ? 'pf-card pf-selected' : 'pf-card'}>
             <Link to={productionUrl(item)} aria-label={item.title}>
               <div className={'pf-image' + (item.photo ? ' pf-photo' : '')}>
-                <Picture image={item.image} alt={item.title} sizes="(max-width: 590px) 91vw, (max-width: 1040px) 46vw, 345px" />
+                <Picture image={item.image} alt={item.title} sizes="(max-width: 590px) 91vw, (max-width: 1120px) 46vw, (max-width: 1530px) 30vw, 455px" />
               </div>
               <h3>{item.title}</h3>
               <p>{item.caption}</p>

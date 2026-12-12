@@ -47,6 +47,9 @@
 .pf-tabs button:hover { color: var(--pf-ink); }
 .pf-tabs [aria-pressed=true], .pf-tabs [aria-pressed=true]:hover { color: white; background: #202e39; }
 .pf-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: clamp(13px,1.38vw,22px); }
+@media (min-width: 1121px) {
+  .pf-grid:has(> :nth-child(9)), .pf-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
 .pf-card { display: flex; flex-direction: column; border-radius: 16px; background: white; border: 1px solid var(--pf-line); overflow: hidden; transition: box-shadow .18s, border-color .18s; }
 .pf-card:hover { box-shadow: 0 6px 21px #1a2e3c0d; border-color: #b7c3ca; }
 .pf-card.pf-selected { border-color: #f17430; }
