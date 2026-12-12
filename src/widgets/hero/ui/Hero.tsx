@@ -3,6 +3,14 @@ import { Link } from 'react-router'
 import { FiArrowRight, FiFileText } from 'react-icons/fi'
 import { HomeCategoriesSidebar } from '@/widgets/home-categories-sidebar/HomeCategoriesSidebar'
 import { POSITIONS_CAPTION, positionsValue } from '@/shared/lib/positions-count'
+import './hero-facts.css'
+
+const facts = [
+  { value: positionsValue(), label: POSITIONS_CAPTION },
+  { value: '16+', label: 'лет на рынке' },
+  { value: '3', unit: 'года', label: 'гарантии по договору' },
+  { prefix: 'до', value: '48', unit: 'ч', label: 'отгрузка со склада после подтверждения' },
+]
 
 export function Hero({ onOpenFeedback }: { onOpenFeedback: () => void }) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -44,17 +52,16 @@ export function Hero({ onOpenFeedback }: { onOpenFeedback: () => void }) {
       />
       <div className="hero-content container relative mx-auto grid content-center gap-4 px-4 pt-4 sm:gap-6 sm:px-6 sm:pt-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:items-center lg:gap-10 lg:pt-8 xl:gap-12 xl:px-8">
         <HomeCategoriesSidebar />
-        <div className="hero-copy min-w-0 lg:self-center">
+        <div className="hero-copy @container min-w-0 lg:self-center">
           <p className="hero-enter mb-5 hidden text-sm font-bold tracking-[.035em] text-white/85 sm:block">
             ПроРельс — торговая площадка ООО «ИНВИА»
           </p>
           <h1 className="hero-title hero-enter hero-delay-1">
-            Материалы верхнего строения железнодорожного пути
+            <span className="block">Производство, комплексные поставки.</span>{' '}
+            <span className="block">Рельсы, шпалы, накладки и скрепления.</span>
           </h1>
-          <p className="hero-enter hero-delay-2 mt-3 max-w-2xl text-base leading-normal text-white/95 sm:mt-6 sm:leading-relaxed md:text-lg">
-            Комплексные поставки рельсов, шпал и скреплений.
-            <br className="hidden sm:block" />{' '}
-            Доставка с наших складов по России и СНГ.
+          <p className="hero-enter hero-delay-2 mt-3 max-w-2xl text-base leading-normal text-balance text-white/95 sm:mt-6 sm:leading-relaxed md:text-lg">
+            Материалы верхнего строения железнодорожного пути.
           </p>
           <div className="hero-enter hero-delay-2 mt-4 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-3">
             <button
@@ -75,19 +82,16 @@ export function Hero({ onOpenFeedback }: { onOpenFeedback: () => void }) {
             </Link>
           </div>
           {/* Четыре цифры: на телефоне — два на два, с 640 px — в один ряд. */}
-          <dl className="hero-enter hero-delay-3 mt-4 grid max-w-3xl grid-cols-2 gap-x-4 gap-y-4 border-t border-white/25 pt-4 sm:mt-10 sm:grid-cols-4 sm:pt-7 md:gap-x-8">
-            {[
-              [positionsValue(), POSITIONS_CAPTION],
-              ['16+', 'лет на рынке'],
-              ['3 года', 'гарантии по договору'],
-              ['до 48 ч', 'отгрузка со склада после подтверждения'],
-            ].map(([value, label]) => (
+          <dl className="hero-facts hero-enter hero-delay-3 mt-4 grid max-w-3xl grid-cols-2 gap-x-4 gap-y-4 border-t border-white/25 pt-4 sm:mt-10 sm:grid-cols-4 sm:pt-7 md:gap-x-8">
+            {facts.map(({ value, label, prefix, unit }) => (
               <div key={label} className="flex flex-col max-sm:nth-last-[-n+2]:order-first">
-                <dt className="mt-1 text-xs text-white/90 sm:mt-2 sm:text-sm">
+                <dt className="mt-1 sm:mt-2">
                   {label}
                 </dt>
-                <dd className="-order-1 whitespace-nowrap text-[30px] font-bold leading-none text-accent [font-variant-numeric:tabular-nums] sm:text-4xl xl:text-5xl">
-                  {value}
+                <dd className="-order-1 whitespace-nowrap text-accent">
+                  {prefix && <span>{prefix} </span>}
+                  {value.endsWith('+') ? <>{value.slice(0, -1)}<sup>+</sup></> : value}
+                  {unit && <span> {unit}</span>}
                 </dd>
               </div>
             ))}
