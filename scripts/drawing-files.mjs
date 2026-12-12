@@ -2,6 +2,11 @@
 import { chromium } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { drawings } from '../src/entities/drawings/data.ts'
+import { assemblyDrawings } from '../src/entities/drawings/assemblies.ts'
+import { specialDrawings } from '../src/entities/drawings/special.ts'
+import { plateDrawings } from '../src/entities/drawings/plates.ts'
+
+const newSheets = new Set([...specialDrawings, ...plateDrawings, ...assemblyDrawings].map(d => d.slug))
 
 // Фирменный знак и слово берём из векторного логотипа шапки.
 // Оставляем только основные контуры, без мелкой строки под названием.
@@ -33,6 +38,7 @@ try {
   await page.route('**/*', route => route.abort())
   const logo = await drawingLogo(page)
   for (const drawing of drawings) {
+    if (process.argv.includes('--new') && !newSheets.has(drawing.slug)) continue
     if (process.argv.includes('--international') && !drawing.series) continue
     for (const sheet of drawing.sheets) {
       const base = 'public/drawings/' + sheet.id
@@ -61,7 +67,7 @@ try {
         await page.setContent(`<!doctype html><meta charset="utf-8"><title>${drawing.heading} · ${sheet.label}</title>
         <style>@page{size:A4 landscape;margin:8mm 11mm}body{margin:0;color:#16344a;font:10pt Arial}
         svg{display:block;width:100%;height:182mm}footer{display:flex;justify-content:space-between;border-top:1px solid #aebcc6;padding-top:2mm}</style>
-        ${image}<footer><span>Справочная схема. Размеры в мм, допуски не показаны.</span><span>${!drawing.series && image.includes('≈') ? '≈ Расчёт по геометрии профиля' : ''}</span><b>${drawing.standard}</b></footer>`)
+        ${image}<footer><span>${drawing.parts ? 'Схема для знакомства с деталями. Для монтажа используйте документацию изделия.' : 'Справочная схема. Размеры в мм, допуски не показаны.'}</span><span>${!drawing.series && image.includes('≈') ? '≈ Расчёт по геометрии профиля' : ''}</span><b>${drawing.standard}</b></footer>`)
         await page.pdf({ path: file + '.pdf', printBackground: true, preferCSSPageSize: true })
       }
     }

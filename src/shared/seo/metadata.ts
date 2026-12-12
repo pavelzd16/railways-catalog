@@ -16,7 +16,7 @@ export type Metadata = { title: string; description: string; socialDescription: 
 // Ниже — запасные шаблоны в том же стиле: для корзины и для того, что появится на сайте позже таблицы.
 const pages: Record<string, MetaPair> = {
   [newsPath]: ['Новости #ПроРельсы | ПроРельс', 'Новости железнодорожной отрасли, трамвайных и крановых путей. Строительство, ремонт, производство рельсов и изменения нормативов с датами и источниками.'],
-  [libraryPath]: ['Чертежи и размеры рельсов, накладок и крепежа | ПроРельс', 'Профили рельсов, расположение болтовых отверстий, стыковые накладки, болты и гайки. Сравнение размеров, чертежи по ГОСТ и зарубежным стандартам для скачивания в PDF и SVG.'],
+  [libraryPath]: ['Чертежи и размеры рельсов, накладок и крепежа | ПроРельс', 'Чертежи рельсов, подкладок и деталей стыка. Сравнение размеров, интерактивные 3D-модели и схемы узлов КБ-65, ЖБР-65ПШ и АРС-4. Скачать PDF, SVG и GLB.'],
   [comparePath]: ['Сравнение профилей рельсов по размерам | ПроРельс', 'Сравните поперечные сечения двух рельсов в одном масштабе по высоте, ширине головки и подошвы, толщине шейки.'],
   '/stati': ['Статьи о материалах ВСП: рельсы, шпалы, стрелочные переводы | ПроРельс', 'Полезные материалы о верхнем строении пути: как выбрать рельсы, шпалы, скрепления и стрелочные переводы, что проверить и что указать в заявке.'],
   '/normativ': ['ГОСТы и нормативы на материалы ВСП: рельсы, шпалы, крепёж | ПроРельс', 'Справочник ГОСТ, ТУ и документов РЖД на рельсы, шпалы, скрепления и крановые пути: что действует, чем заменено, с файлом для скачивания.'],
@@ -64,8 +64,9 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     })
   }
   if (drawing && data.status < 400) {
-    title = drawing.heading + (drawing.series ? ' · ' : ' с размерами по ') + drawing.standard + ' | ПроРельс'
-    description = drawing.kind + ' ' + drawing.code + '. ' + drawing.subtitle + ', ' + dimensions(drawing) + '. Размеры в мм. Скачать чертёж в PDF или SVG.'
+    title = drawing.heading + (!drawing.norm ? ' · ' : ' с размерами по ') + drawing.standard + ' | ПроРельс'
+    description = drawing.parts ? drawing.heading + '. ' + drawing.subtitle + '. Схема состава и разборная 3D-модель. Скачать PDF, SVG или GLB.'
+      : drawing.kind + ' ' + drawing.code + '. ' + drawing.subtitle + ', ' + dimensions(drawing) + '. Размеры в мм. Скачать чертёж в PDF или SVG.'
     image = data.siteUrl + filePath(drawing.slug)
     jsonLd.push({ '@context': 'https://schema.org', '@type': 'ImageObject', name: drawing.heading, description,
       url: data.siteUrl + path, contentUrl: image, encodingFormat: 'image/svg+xml', publisher: company })

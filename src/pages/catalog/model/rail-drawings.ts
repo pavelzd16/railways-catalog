@@ -1,3 +1,4 @@
+import { specialDrawings } from '../../../entities/drawings/special.ts'
 import { internationalDrawings } from '../../../entities/drawings/international.ts'
 import type { Drawing } from '../../../entities/drawings/types.ts'
 import { searchKey, type FastenerItem } from './crane-fastener-markings.ts'
@@ -5,7 +6,7 @@ import { railFitProfiles } from './crane-fastener-profile-fit.ts'
 
 // Сопоставляем целую маркировку, включая индексы. У MRS87, MRS87A и MRS87B разные сечения.
 const index = new Map<string, Drawing>()
-for (const d of internationalDrawings) {
+for (const d of [...internationalDrawings, ...specialDrawings.filter(p => p.series)]) {
   const labels = [d.code]
   if (d.series === 'CR') {
     const number = d.code.slice(2)
