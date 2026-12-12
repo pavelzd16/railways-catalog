@@ -7,6 +7,13 @@ import {
   HZ,
   KM_NA_EDINICU,
   MAKS_SKOROST,
+  OBGON,
+  TRAFIK,
+  VTOROY_RAZGON,
+  predel,
+  poziciya,
+  stopSignaly,
+  legkovaya,
   PREGRADY,
   schitKofe,
   skorost,
@@ -257,8 +264,9 @@ test('at maximum speed a driver can wait 400 ms after each row and still change 
       const lane = g.plan.find((p) => p.km === km && !pregrada(p.vid)).polosa
       const start = g.kadr
       while (g.km < km) {
-        if (g.kadr - start === HZ * 0.4 && g.cel !== lane) upravlyat(g, lane < g.cel ? 'levo' : 'pravo')
+        if (g.kadr - start >= HZ * 0.4 && g.cel !== lane) upravlyat(g, lane < g.cel ? 'levo' : 'pravo')
         Object.assign(g, { kofe: 0, nitro: 150, krylya: 0, schit: false })
+        if (g.manevr && g.kadr === g.manevr.start + 3 * HZ) upravlyat(g, 'pryzhok')
         shag(g)
         assert.ok(!g.konec && !g.udar && !g.tormoz)
         assert.equal(skorost(g), MAKS_SKOROST)
@@ -270,7 +278,148 @@ test('at maximum speed a driver can wait 400 ms after each row and still change 
   }
 })
 
-test('a passive run matches server replay v4', () => {
+test('every two minutes a car comes up alongside, brakes in our lane, then takes the shoulder', () => {
+  for (const lane of [0, 1, 2]) {
+    const g = novayaIgra(7)
+    g.plan = []
+    g.weeks = 100
+    g.polosa = g.cel = lane
+    g.kadr = OBGON - 1
+    assert.equal(legkovaya(g), null)
+    shag(g)
+    assert.equal(legkovaya(g).fraza, 'мне надо!')
+    assert.equal(Math.abs(legkovaya(g).polosa - lane), 1)
+    assert.ok(legkovaya(g).d < 0)
+    proehat(g, 2.4 * HZ)
+    assert.equal(legkovaya(g).polosa, lane)
+    assert.ok(legkovaya(g).stop && legkovaya(g).d > 30)
+    proehat(g, 1.2 * HZ)
+    assert.equal(g.zhizni, 2)
+    assert.equal(legkovaya(g).fraza, 'поеду отдохну')
+    proehat(g, HZ)
+    assert.ok([-1, 3].includes(legkovaya(g).polosa))
+    proehat(g, 2 * HZ)
+    assert.equal(g.zhizni, 2)
+    assert.equal(legkovaya(g), null)
+    g.kadr = 2 * OBGON - 1
+    g.weeks = 1
+    shag(g)
+    assert.equal(legkovaya(g).fraza, 'мне надо!')
+  }
+})
+
+test('braking, changing lane, flying and a coffee shield each avoid the passing car', () => {
+  for (const action of ['tormoz', 'levo', 'pravo', 'pryzhok', 'kofe']) {
+    const g = novayaIgra(33)
+    g.kadr = OBGON - 1
+    g.plan = []
+    shag(g)
+    proehat(g, 3 * HZ)
+    if (action === 'kofe') vzyat(g, 'kofe')
+    else upravlyat(g, action)
+    proehat(g, HZ)
+    assert.equal(g.zhizni, 3, action)
+    assert.equal(g.udar, 0)
+    if (action === 'tormoz') assert.ok(legkovaya(g).d > 20)
+  }
+})
+
+test('from 3:00 some vehicles vary their longitudinal position and collision time, never static objects', () => {
+  const g = novayaIgra(55)
+  const car = g.plan.find((p) => p.hod)
+  assert.ok(car)
+  assert.ok(g.plan.some((p) => ['avto', 'furgon'].includes(p.vid) && !p.hod))
+  assert.ok(g.plan.every((p) => !p.hod || ['avto', 'furgon'].includes(p.vid)))
+  g.kadr = TRAFIK
+  assert.equal(poziciya(g, car), car.km)
+  assert.equal(stopSignaly(g, car), false)
+  const deltas = []
+  const brakes = new Set()
+  for (let i = 0; i < 180; i++) {
+    g.kadr++
+    deltas.push(poziciya(g, car) - car.km)
+    brakes.add(stopSignaly(g, car))
+  }
+  assert.ok(Math.max(...deltas) > 0 && Math.min(...deltas) < 0)
+  assert.equal(brakes.size, 2)
+  g.plan = [car]
+  g.cel = g.polosa = car.polosa
+  while (poziciya(g, car) >= car.km - 1) g.kadr++
+  g.km = car.km - 0.8
+  shag(g)
+  assert.equal(g.zhizni, 2)
+  assert.ok(g.km < car.km)
+})
+
+test('the 4:00 ramp raises cruising speed and the hard cap smoothly, once, over 40 seconds', () => {
+  const g = novayaIgra(5)
+  g.kadr = VTOROY_RAZGON
+  g.weeks = 100
+  g.plan = []
+  g.baza = 17
+  assert.equal(skorost(g), 34)
+  assert.equal(predel(g), 68)
+  g.kofe = 30 * HZ
+  for (let i = 1; i <= 40 * HZ; i++) {
+    const old = predel(g)
+    g.kofe = 30 * HZ
+    shag(g)
+    assert.ok(predel(g) > old && predel(g) - old < 0.05)
+    assert.equal(skorost(g), predel(g))
+    if (i === 20 * HZ) assert.equal(predel(g), 102)
+  }
+  assert.equal(skorost(g), 136)
+  g.nitro = 180
+  upravlyat(g, 'gaz')
+  proehat(g, 2 * HZ)
+  assert.equal(skorost(g), 136)
+  upravlyat(g, 'tormoz')
+  shag(g)
+  assert.ok(skorost(g) < 136)
+  g.kofe = 0
+  proehat(g, 3 * HZ)
+  assert.equal(skorost(g), 68)
+  g.kadr = 20 * 60 * HZ
+  assert.equal(predel(g), 136)
+})
+
+test('at ×8 Monday coffee changes lanes and moving traffic still leaves 600 ms between rows', () => {
+  for (const seed of [0, 7, 42, 500, 9999]) {
+    const g = novayaIgra(seed)
+    g.kadr = VTOROY_RAZGON - 1
+    shag(g)
+    g.kadr += 40 * HZ
+    g.manevr = null
+    g.baza = 17
+    const cups = []
+    let lastRow = -Infinity
+    let lastTime = -Infinity
+    while (g.km < 5 * NEDELYA) {
+      const row = g.plan.find((p) => p.vid === 'kofe' || pregrada(p.vid))
+      const lane = g.plan.find((p) => p.km === row.km && !pregrada(p.vid))?.polosa
+      if (lane !== undefined && lane !== g.cel && g.kadr - lastTime >= 0.4 * HZ) {
+        upravlyat(g, lane < g.cel ? 'levo' : 'pravo')
+      }
+      Object.assign(g, { kofe: 15 * HZ, krylya: 0, schit: false })
+      const near = g.plan.filter((p) => pregrada(p.vid) && p.km - g.km < 7 * KM_NA_EDINICU)
+      shag(g, (s) => {
+        if (s === 'kofe') cups.push(g.cel)
+      })
+      for (const p of near) {
+        if (g.plan.includes(p)) continue
+        if (p.km !== lastRow) assert.ok(g.kadr - lastTime >= HZ * 0.6)
+        lastRow = p.km
+        lastTime = g.kadr
+      }
+      assert.equal(skorost(g), 136)
+      assert.equal(g.zhizni, 3)
+      assert.equal(g.tormoz, 0)
+    }
+    assert.deepEqual(cups, [0, 1, 2, 1, 0])
+  }
+})
+
+test('a passive run matches server replay v5', () => {
   const g = novayaIgra(42)
   proehat(g, 6000)
   assert.deepEqual([g.kadr, g.zhizni, Math.floor(g.km), rezultat(g)], [1451, 0, 6608, 7983])

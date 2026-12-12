@@ -1,5 +1,15 @@
-import { KM_NA_EDINICU, skorost, vysota, type Igra, type Predmet } from './model/igra.ts'
-import { gruzovik, krug, pereliv, poligon, predmet, ten } from './risunok'
+import {
+  KM_NA_EDINICU,
+  dorogaSvobodna,
+  legkovaya,
+  poziciya,
+  skorost,
+  stopSignaly,
+  vysota,
+  type Igra,
+  type Predmet,
+} from './model/igra.ts'
+import { gruzovik, krug, kupe, pereliv, poligon, predmet, ten } from './risunok'
 
 type C = CanvasRenderingContext2D
 const fon = [
@@ -259,20 +269,60 @@ export function risovat(c: C, g: Igra, w: number, h: number, vhod = false, spoko
     }
   }
   const items = vhod ? demo : g.plan
+  const obgon = legkovaya(g)
   for (let i = items.length - 1; i >= 0; i--) {
-    const item = items[i],
-      d = vhod ? item.km : (item.km - g.km) / KM_NA_EDINICU
+    const item = items[i]
+    if (dorogaSvobodna(g) && item.vid !== 'kofe') continue
+    const d = vhod ? item.km : (poziciya(g, item) - g.km) / KM_NA_EDINICU
     if (d > 155 || d < 0) continue
     const v = t(d)
     c.save()
     c.translate(x(v) + ((item.polosa - 1) * half * v * 2) / 3, y(v))
     c.scale(v * size, v * size)
     ten(c, 0, 0, 39, 7)
-    predmet(c, item.vid, ts)
+    predmet(c, item.vid, ts, stopSignaly(g, item))
     c.restore()
   }
   const X = cx + ((g.polosa - 1) * half * 2) / 3,
     Y = y0 - a * h * 0.345
+  let replika: (() => void) | undefined
+  if (obgon) {
+    const v = t(Math.max(-9, obgon.d))
+    const px = x(v) + ((obgon.polosa - 1) * half * Math.min(v, 1.08) * 2) / 3
+    const py = y(v)
+    const s = v * size * 1.3
+    c.save()
+    c.globalAlpha = obgon.vidimost
+    c.translate(px, py)
+    c.scale(s, s)
+    if (!spokoyno) c.rotate(obgon.naklon)
+    kupe(c, obgon.stop, obgon.povorot)
+    c.restore()
+    replika = () => {
+      c.save()
+      c.globalAlpha = obgon.vidimost
+      c.font = 'bold ' + (uzko ? 14 : 18) + 'px "Segoe UI", Arial'
+      const bw = c.measureText(obgon.fraza).width + 26
+      const bh = uzko ? 31 : 39
+      const bx = Math.min(w - bw - 8, Math.max(8, px - bw / 2))
+      const by = Math.min(h - bh - 28, py - 68 * s - bh - 12)
+      const tip = Math.max(bx + 15, Math.min(bx + bw - 15, px))
+      c.fillStyle = '#fff6cf'
+      c.strokeStyle = '#152137'
+      c.lineWidth = 2.5
+      c.beginPath()
+      c.roundRect(bx, by, bw, bh, 10)
+      c.fill()
+      c.stroke()
+      poligon(c, '#152137', tip - 9, by + bh - 1, tip, by + bh + 12, tip + 9, by + bh - 1)
+      poligon(c, '#fff6cf', tip - 7, by + bh - 3, tip, by + bh + 8, tip + 7, by + bh - 3)
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillStyle = '#152137'
+      c.fillText(obgon.fraza, bx + bw / 2, by + bh / 2)
+      c.restore()
+    }
+  }
   if (!spokoyno && (g.gaz || g.nitro || g.krylya || (g.kofe && !g.tormoz && !g.udar))) {
     for (let j = 1; j <= 26; j++) {
       const v = fr(ts / 33 + shum(j))
@@ -286,12 +336,15 @@ export function risovat(c: C, g: Igra, w: number, h: number, vhod = false, spoko
     }
   }
   ten(c, X, y0, size * 72 * (1 - a * 0.28), size * 12)
+  c.save()
   c.translate(X, Y - sinBache(g))
   c.rotate((g.cel - g.polosa) * 0.09)
   const truck = Math.min(h * 0.0024, size * (vhod ? 1.27 : 1.04)) * (1 + a * 0.09)
   c.scale(truck, truck)
   if (g.zashchita > 0 && !spokoyno && ts % 14 < 6) c.globalAlpha = 0.6
   gruzovik(c, g)
+  c.restore()
+  replika?.()
   c.restore()
 }
 function sinBache(g: Igra) {

@@ -153,7 +153,43 @@ export const bonusInfo = {
   remont: ['#23c891', 'Ремонт', 'Вернёт одну жизнь'],
 } as const
 
-export function predmet(c: C, v: Vid, t: number) {
+function stopOgni(c: C) {
+  c.save()
+  c.shadowBlur = 14
+  c.shadowColor = '#ff2500'
+  for (const x of [-40, 23]) {
+    blok(c, '#ff1205', x, -24, 17, 10, 2)
+    blok(c, '#fff3ae', x + 2, -22, 13, 5, 1)
+  }
+  blok(c, '#ff2812', -13, -32, 26, 4, 2)
+  c.restore()
+}
+
+export function kupe(c: C, stop: boolean, povorot: number) {
+  ten(c, 0, 0, 53, 9)
+  for (const x of [-42, 26]) blok(c, '#101725', x, -23, 16, 24, 4)
+  poligon(c, '#101b2c', -48, -9, -49, -32, -40, -43, -30, -64, 30, -64, 40, -43, 49, -32, 48, -9)
+  poligon(c, '#ffbb15', -45, -12, -46, -31, -37, -42, -28, -61, 28, -61, 37, -42, 46, -31, 45, -12)
+  poligon(c, '#18253a', -35, -39, -26, -57, 26, -57, 35, -39)
+  poligon(c, '#547a94', -31, -41, -24, -55, 13, -55, -6, -41)
+  for (const x of [-9, 2]) {
+    blok(c, '#222d3a', x, -61, 7, 4)
+    blok(c, '#222d3a', x, -39, 7, 12)
+  }
+  blok(c, '#fff79b', -40, -38, 80, 2)
+  blok(c, '#192338', -46, -28, 92, 16, 4)
+  blok(c, '#fff5cb', -12, -24, 24, 9, 1)
+  for (const x of [-40, 23]) blok(c, '#ee3428', x, -24, 17, 8, 2)
+  for (const x of [-33, 24]) blok(c, '#acbbc9', x, -11, 9, 4, 2)
+  if (stop) stopOgni(c)
+  if (povorot) {
+    c.shadowColor = '#ffa712'
+    c.shadowBlur = 12
+    blok(c, '#ffed7a', povorot < 0 ? -45 : 37, -25, 8, 10, 2)
+  }
+}
+
+export function predmet(c: C, v: Vid, t: number, stop = false) {
   const d = '#142236'
   if (v === 'avto' || v === 'furgon') {
     const van = v === 'furgon'
@@ -175,6 +211,7 @@ export function predmet(c: C, v: Vid, t: number) {
     blok(c, '#283042', -41, -24, 82, 12)
     blok(c, '#f8f2cd', -11, -22, 22, 8)
     for (const x of [-39, 24]) blok(c, '#ff5036', x, -22, 15, 7, 1)
+    if (stop) stopOgni(c)
     return
   }
   if (v === 'barier') {

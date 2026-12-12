@@ -20,7 +20,10 @@ import {
   NEDELYA,
   HZ,
   KREYSERSKAYA,
-  MAKS_SKOROST,
+  TRAFIK,
+  VTOROY_RAZGON,
+  legkovaya,
+  predel,
   RAZGON,
   SCHIT_KOFE,
   KOMANDY,
@@ -76,6 +79,8 @@ const klavishiPodpis = [
 
 function pokazateli(g: Igra) {
   const speed = skorost(g)
+  const obgon = legkovaya(g)
+  const sek = Math.floor(g.kadr / HZ)
   return {
     km: Math.floor(g.km),
     ochki: rezultat(g),
@@ -83,12 +88,16 @@ function pokazateli(g: Igra) {
     monety: g.monety,
     den: g.den,
     temp: (Math.floor((speed / KREYSERSKAYA) * 100) / 100).toLocaleString('ru-RU'),
-    maksimum: speed === MAKS_SKOROST,
+    maksimum: speed === predel(g),
+    obgon,
+    razgon: g.kadr >= VTOROY_RAZGON && g.kadr < VTOROY_RAZGON + RAZGON * HZ,
+    trafik: g.kadr >= TRAFIK && g.kadr < TRAFIK + 3 * HZ,
+    timer: Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0'),
     kofe: Math.ceil(g.kofe / HZ),
     schitKofe: Math.ceil(schitKofe(g) / HZ),
     seriya: mnozhitel(g),
     prolety: g.prolety,
-    vremya: Math.floor(g.kadr / HZ),
+    vremya: sek,
     gotov: Math.ceil(g.zaryadka / HZ),
     schit: g.schit,
     krylya: Math.ceil(g.krylya / HZ),
@@ -97,6 +106,14 @@ function pokazateli(g: Igra) {
     gaz: g.gaz > 0,
     tormoz: g.tormoz > 0,
   }
+}
+
+function soobshchenie(schet: ReturnType<typeof pokazateli>, podskazka: string, bonus: string) {
+  if (schet.obgon?.opasno) return 'Тормози или объезжай!'
+  if (schet.trafik) return 'Машины меняют скорость'
+  if (podskazka === znaki.udar || podskazka === znaki.zashchita || podskazka === znaki.obgon) return podskazka
+  if (schet.razgon && schet.vremya < VTOROY_RAZGON / HZ + 6) return 'Разгон до ×8'
+  return schet.obgon ? '' : podskazka || bonus
 }
 
 function Bonus({ vid }: { vid: keyof typeof bonusInfo }) {
@@ -380,7 +397,11 @@ export function DorogaIgra() {
         <div className={'reys-okno' + (vhod ? ' reys-vhod' : '')}>
           <canvas
             ref={canvas}
-            aria-label="Грузовик на трёхполосной трассе"
+            aria-label={
+              edem && schet.obgon
+                ? 'Водитель легковушки говорит «' + schet.obgon.fraza + '»'
+                : 'Грузовик на трёхполосной трассе'
+            }
             onPointerDown={(e) => {
               if (!edem) return
               e.preventDefault()
@@ -414,8 +435,8 @@ export function DorogaIgra() {
                 РЕЙС <i>1500</i>
               </h3>
               <p>
-                Езжайте по 1 500 км в сутки, пока есть жизни. За {RAZGON} секунд скорость удвоится. Ловите кофе по
-                понедельникам, чтобы разогнаться до ×4!
+                Проезжайте по 1 500 км в сутки. За {RAZGON} секунд скорость удвоится. Берите кофе по понедельникам и
+                следите за обгонами. После четырёх минут разгоняйтесь до ×8!
               </p>
               <label htmlFor="reys-nick">Имя игрока</label>
               <div className="reys-forma">
@@ -457,7 +478,7 @@ export function DorogaIgra() {
                 <div>
                   <b>{DNI[schet.den]}</b>
                   <small>
-                    {trenirovka ? 'Тренировка · ' : ''}День {Math.floor(schet.km / SUTKI) + 1}
+                    {trenirovka ? 'Тренировка' : 'День ' + (Math.floor(schet.km / SUTKI) + 1)} · {schet.timer}
                   </small>
                 </div>
                 <div>
@@ -492,7 +513,7 @@ export function DorogaIgra() {
               {edem && (
                 <>
                   <div className="reys-temp">
-                    <b aria-label={'Скорость ×' + schet.temp}>
+                    <b aria-label={'Скорость ×' + schet.temp} title={schet.razgon ? 'Разгон до ×8' : undefined}>
                       {schet.maksimum ? 'МАКС ' : <FiChevronsRight aria-hidden />}×{schet.temp}
                     </b>
                     {!!schet.kofe && (
@@ -509,7 +530,7 @@ export function DorogaIgra() {
                     )}
                   </div>
                   <div className="reys-signal" role="status">
-                    {podskazka || signalBonus}
+                    {soobshchenie(schet, podskazka, signalBonus)}
                   </div>
                 </>
               )}
