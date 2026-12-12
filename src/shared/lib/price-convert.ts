@@ -43,7 +43,7 @@ export interface PriceConversion {
  * (Р-50 TM-0020, Р-65 TM-0039, Р-43 TM-0051 …). Нужна карточкам рельсов, у которых
  * массы метра в характеристиках нет («Рельс Р65 ДТ350, 25 м, новый», старогодные).
  */
-const RAIL_MASS: Record<string, number> = {
+export const RAIL_MASS: Readonly<Record<string, number>> = {
   '8': 8.42,
   '11': 11.18,
   '18': 17.9,
