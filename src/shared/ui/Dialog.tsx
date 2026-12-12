@@ -73,6 +73,7 @@ export function Dialog({
             >
               <button
                 type="button"
+                data-slot="dialog-close"
                 aria-label="Закрыть"
                 onClick={() => onOpenChange(false)}
                 className="absolute right-3 top-3 z-20 inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -94,7 +95,7 @@ export function Dialog({
               </button>
 
               {(title || description) && (
-                <div className="shrink-0 border-b border-border bg-background px-4 py-5 pr-16 sm:px-6 sm:pr-16">
+                <div data-slot="dialog-header" className="shrink-0 border-b border-border bg-background px-4 py-5 pr-16 sm:px-6 sm:pr-16">
                   {title && (
                     <h2 id={titleId} className="text-lg font-semibold">
                       {title}
