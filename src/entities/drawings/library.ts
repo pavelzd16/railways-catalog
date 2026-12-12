@@ -1,3 +1,4 @@
+import { craneKeywords } from './crane-mounts.ts'
 import { drawings } from './data.ts'
 import { craneFastenerNativePath } from '../../shared/seo/crane-fastener-draft.ts'
 import type { Drawing, Sheet } from './types.ts'
@@ -8,7 +9,7 @@ export const comparePath = libraryPath + '/sravnenie'
 export const drawingPath = (d: Drawing) => libraryPath + '/' + d.slug
 export const filePath = (id: string, format: 'svg' | 'pdf' | 'glb' = 'svg') => '/drawings/' + id + '.' + format
 export const hasModel = (d: Drawing) => ['Профили', 'Болты', 'Гайки', 'Подкладки', 'Узлы', 'Накладки', 'Отверстия'].includes(d.group)
-export const modelPath = (d: Drawing, id = d.slug) => drawingPath(d) + '?vid=3d' +
+export const modelPath = (d: Drawing, id = d.slug, mode: '3d' | 'kreplenie' = '3d') => drawingPath(d) + '?vid=' + mode +
   (id !== d.slug ? '&list=' + id.slice(d.slug.length + 1) : '')
 export const profiles = drawings.filter(d => d.family)
 
@@ -40,7 +41,8 @@ export function searchDrawings(query: string, group: string) {
   const words = query.trim().split(/\s+/).map(normalize).filter(Boolean)
   return drawings.filter(d => {
     if (group && d.group !== group) return false
-    const values = [d.code, d.slug.replace(/^[^-]+-/, ''), ...(d.aliases ?? []), ...(d.series === 'CR' ? [d.code.slice(2) + ' CR'] : []), d.heading, d.standard, d.kind + d.code, d.group, d.family ?? '', d.subtitle, ...d.sheets.map(s => s.label)]
+    if (/^(?:у|п)[1-3]$/.test(q)) return craneKeywords(d.slug).some(name => normalize(name).endsWith(q))
+    const values = [d.code, d.slug.replace(/^[^-]+-/, ''), ...(d.aliases ?? []), ...(d.series === 'CR' ? [d.code.slice(2) + ' CR'] : []), d.heading, d.standard, d.kind + d.code, d.group, d.family ?? '', d.subtitle, ...d.sheets.map(s => s.label), ...craneKeywords(d.slug)]
       .map(normalize)
     return values.some(field => field.includes(q)) ||
       (words.length > 1 && words.every(word => values.some(field => field.includes(word))))

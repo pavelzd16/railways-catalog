@@ -13,6 +13,7 @@ import {
   FiEyeOff,
 } from 'react-icons/fi'
 import { Callouts } from './Callouts'
+import { ModelWatermark } from '../../shared/ui/ModelWatermark'
 import type { Fastening } from './registry'
 import type { Detail } from './composition'
 import type { Viewer, Marks } from './assembly'
@@ -223,6 +224,7 @@ export function ModelViewer({ item, detail, pick, solo, setSolo, setAvailable }:
             </small>
           </>
         )}
+        <ModelWatermark />
         {ready && !isolated && labels && marks && (
           <Callouts
             item={item}

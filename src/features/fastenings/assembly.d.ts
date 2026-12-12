@@ -1,3 +1,10 @@
+import type { Group, Vector3 } from 'three'
+
+export function fasteningParts(id: string, outline: number[][]): {
+  root: Group
+  parts: { n: number; obj: Group; base: Vector3; diff: Vector3 }[]
+}
+
 export interface Marker {
   x: number
   y: number

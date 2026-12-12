@@ -610,6 +610,23 @@ function setupWorld(renderer) {
   world.add(floor)
   return { world, floor, sun, studio }
 }
+// Общая геометрия для атласа и вкладки «Как крепится».
+export function fasteningParts(id, outline) {
+  const root = new T.Group()
+  const parts = []
+  function make(n, xyz, delta) {
+    const obj = gr(root, ...xyz)
+    obj.userData.key = n
+    parts.push({ n, obj, base: new T.Vector3(...xyz), diff: new T.Vector3(...delta) })
+    return obj
+  }
+  const build = id === 'ars-4' ? ars : id.startsWith('zhbr-') ? zhbr : rigid
+  build(root, make, outline, id)
+  if (root.children[0].isGroup) combine(root.children[0])
+  for (const p of parts) combine(p.obj)
+  return { root, parts }
+}
+
 export function assembly(container, outline, onPick, onMarks) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
   const canvas = renderer.domElement
@@ -640,25 +657,12 @@ export function assembly(container, outline, onPick, onMarks) {
     offY = 0
   const memo = new Map()
   let disposed = false
-  function make(n, xyz, delta) {
-    const a = gr(root, ...xyz)
-    a.userData.key = n
-    parts.push({ n, obj: a, base: new T.Vector3(...xyz), diff: new T.Vector3(...delta) })
-    return a
-  }
   function load(key) {
     if (id === key) return
     if (root) world.remove(root)
     id = key
-    if (!memo.has(id)) {
-      root = new T.Group()
-      parts = []
-      const build = id === 'ars-4' ? ars : id.startsWith('zhbr-') ? zhbr : rigid
-      build(root, make, id.endsWith('50') ? outline[50] : outline[65], id)
-      if (root.children[0].isGroup) combine(root.children[0])
-      for (let p of parts) combine(p.obj)
-      memo.set(id, { root, parts })
-    } else ({ root, parts } = memo.get(id))
+    if (!memo.has(id)) memo.set(id, fasteningParts(id, id.endsWith('50') ? outline[50] : outline[65]))
+    ;({ root, parts } = memo.get(id))
     world.add(root)
     const r = 695
     sun.shadow.camera.left = sun.shadow.camera.bottom = -r
