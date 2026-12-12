@@ -23,19 +23,6 @@ export type PriceRow = {
 
 export type PriceSection = { slug: string; name: string; rows: PriceRow[] }
 
-function massLabel(product: Product) {
-  // «Древесина» содержит «вес», но не описывает массу.
-  const spec = product.specs?.find(s => /(?:^|\s)(?:масса|вес|weight)(?:\s|,|$)/i.test(s.label))
-  if (!spec) return catalogMass({ ...product, specs: product.specs?.filter(s => !/вес/i.test(s.label)) })
-  const value = catalogMass({ ...product, specs: [spec] })
-  if (!value || value === '—') return '—'
-  const withUnit = /,\s*кг$/i.test(spec.label) && !/кг/i.test(value) ? value + ' кг' : value
-  if (/^масса\s+1\s*000\s*шт/i.test(spec.label)) return withUnit + ' / 1 000 шт.'
-  if (/^масса 1 м(?:,|$)|^(теоретическая )?масса( 1 шт\.)?(, кг)?$/i.test(spec.label)) return withUnit
-  if (/^масса, не более$/i.test(spec.label)) return 'до ' + withUnit
-  return spec.label + ' — ' + withUnit
-}
-
 export function toPriceRow(product: Product): PriceRow {
   const rail = primaryRailPrice(product)
   const price = rail?.price ?? product.price
@@ -46,7 +33,7 @@ export function toPriceRow(product: Product): PriceRow {
   const standard = plainText(product.gost) || plainText(specs.find(s => /^(ГОСТ|ТУ|Стандарт|Нормативный документ)$/i.test(s.label.trim()))?.value)
   return {
     id: product.id, sku: product.sku, title: plainText(product.title), url: productPath(product),
-    mass: massLabel(product), standard, stock: product.stock > 0, used: product.condition === 'used',
+    mass: catalogMass(product), standard, stock: product.stock > 0, used: product.condition === 'used',
     price: price != null && price > 0 ? price : null, from: Boolean(rail),
     unit: unit || (rawUnit ? rawUnit + ' (уточнить)' : 'уточните единицу'),
   }

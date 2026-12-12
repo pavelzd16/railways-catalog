@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '@/shared/lib/cn'
 import { SectionHeading } from '@/shared/ui/SectionHeading'
-import { REGIONY, SKLADY, type Gorod } from './model/goroda.ts'
+import { PROBEG, REGIONY, SKLADY, srokDostavki, type Gorod, type Sklad } from './model/goroda.ts'
 import { TranzitDostavka } from './TranzitDostavka'
 import { OZERA, REKI, SUSHA } from './model/kontury.ts'
 import {
@@ -28,7 +28,25 @@ const PERED_PRIBYTIEM = doli(DOLYA_V_PUTI - 0.04)
 const PERED_VSPYSHKOY = doli(DOLYA_V_PUTI - 0.01)
 const PRIBYL = doli(DOLYA_V_PUTI + 0.17)
 
-const TON_SKLADA = new Map(SKLADY.map((sklad) => [sklad.id, sklad.ton]))
+const dlyaPoiska = (s: string) => s.toLowerCase().replace(/[\s-]+/g, '')
+
+function SrokiGoroda({ gorod, sklady }: { gorod: Gorod; sklady: Sklad[] }) {
+  return (
+    <>
+      <strong>{gorod.nazvanie}</strong>
+      {sklady.map((sklad) => {
+        const km = gorod.km[sklad.id]
+        return (
+          <span key={sklad.id} className={`karta-srok ton-${sklad.ton}`}>
+            <span>{sklad.nazvanie}</span>
+            <span>{km ? `${km.toLocaleString('ru-RU')} км` : 'по городу'}</span>
+            <b>{srokDostavki(km)}</b>
+          </span>
+        )
+      })}
+    </>
+  )
+}
 
 const poziciya = ({ x, y }: Tochka): CSSProperties => ({
   left: `${(x / RAZMER.shirina) * 100}%`,
@@ -40,7 +58,8 @@ const nomer = (i: number) => ({ '--nomer': i }) as CSSProperties
 export function ShipmentMap() {
   const [faza, setFaza] = useState<Faza>('staticheskaya')
   const [aktivnyy, setAktivnyy] = useState<string | null>(null)
-  const [vybranSklad, setVybranSklad] = useState<string | null>(null)
+  const [vybranSklad, setVybranSklad] = useState<Sklad['id'] | null>(null)
+  const [poisk, setPoisk] = useState('')
   const karta = useRef<HTMLDivElement>(null)
   const ukazatel = useRef('mouse')
 
@@ -77,9 +96,22 @@ export function ShipmentMap() {
     },
   })
 
+  const zapros = dlyaPoiska(poisk)
+  const regiony = zapros ? REGIONY.map((region) => {
+    if (zapros === 'россия' && region.nazvanie !== 'Казахстан') return region
+    if (dlyaPoiska(region.nazvanie).includes(zapros)) return region
+    return { ...region, goroda: region.goroda.filter((g) => dlyaPoiska(g.nazvanie).includes(zapros)) }
+  }).filter((region) => region.goroda.length > 0) : REGIONY
   const aktivnyyGorod = VSE_GORODA.find((gorod) => gorod.id === aktivnyy)
+  const sklady = SKLADY.filter((s) => !vybranSklad || s.id === vybranSklad)
+  // На обзорной карте показываем ближайший склад. При выборе города сравниваем оба.
+  const marshruty = MARSHRUTY.filter(({ gorod, sklad }) => {
+    if (vybranSklad && sklad.id !== vybranSklad) return false
+    if (gorod.id === aktivnyy || gorod.id === 'ekaterinburg') return true
+    if (!gorod.podpis) return false
+    return vybranSklad !== null || gorod.km[sklad.id] === Math.min(...Object.values(gorod.km))
+  })
   const skladAktiven = (id: string) => aktivnyy === id || aktivnyyGorod?.ryadomSoSkladom === id
-  const vneVybora = (gorod: Gorod) => vybranSklad !== null && !gorod.sklady.includes(vybranSklad)
 
   const sostoyanie = (id: string) =>
     aktivnyy === id ? 'is-aktivnyy' : aktivnyy ? 'is-prigashen' : undefined
@@ -91,7 +123,7 @@ export function ShipmentMap() {
         <p className="mt-3 text-base md:text-lg text-muted-foreground leading-relaxed">
           Отгружаем с двух складов — в Зеленодольске (Татарстан) и Екатеринбурге — во все
           крупные города России и в Казахстан, железнодорожным и автомобильным транспортом.
-          Наведите на город или нажмите на него, чтобы увидеть направление.
+          Выберите город на карте или в списке, чтобы сравнить сроки с обоих складов.
         </p>
       </div>
 
@@ -103,9 +135,9 @@ export function ShipmentMap() {
           faza === 'vidno' && 'karta--vidno',
           aktivnyy && 'is-vybor',
         )}
-        style={{ '--vsego': MARSHRUTY.length } as CSSProperties}
+        style={{ '--vsego': marshruty.length } as CSSProperties}
       >
-        <div className="karta-sklady" role="group" aria-label="Маршруты какого склада показать">
+        <div className="karta-sklady" role="group" aria-label="Маршруты и сроки со склада">
           <button
             type="button"
             className="karta-sklad-knopka"
@@ -136,22 +168,21 @@ export function ShipmentMap() {
             viewBox={`0 0 ${RAZMER.shirina} ${RAZMER.vysota}`}
             className="karta-svg"
             role="img"
-            aria-label={`Схема отгрузок со складов в Зеленодольске и Екатеринбурге: ${VSE_GORODA.map((g) => g.nazvanie).join(', ')}`}
+            aria-label={`Схема отгрузок. Склады — ${sklady.map((s) => s.nazvanie).join(', ')}. Сроки по городам под картой.`}
           >
             <path d={SUSHA} className="karta-susha" fillRule="evenodd" />
             <path d={OZERA} className="karta-ozera" />
             <path d={REKI} className="karta-reki" />
 
-            {MARSHRUTY.map((m) => (
+            {marshruty.map((m, i) => (
               <g
                 key={m.id}
                 className={cn(
                   'karta-marshrut',
                   `ton-${m.sklad.ton}`,
                   sostoyanie(m.gorod.id),
-                  vybranSklad !== null && vybranSklad !== m.sklad.id && 'is-skryt',
                 )}
-                style={nomer(m.nomer)}
+                style={nomer(i)}
               >
                 <path d={m.put} className="karta-shpaly" />
                 <path d={m.put} className="karta-liniya" pathLength={1} />
@@ -204,12 +235,12 @@ export function ShipmentMap() {
             {GORODA_NA_KARTE.map((t) => (
               <g
                 key={t.gorod.id}
-                className={cn('karta-gorod', sostoyanie(t.gorod.id), vneVybora(t.gorod) && 'is-skryt')}
+                className={cn('karta-gorod', sostoyanie(t.gorod.id))}
                 style={nomer(t.nomer)}
                 {...vybor(t.gorod.id)}
               >
-                <circle cx={t.x} cy={t.y} r={16} className="karta-cel" />
-                <circle cx={t.x} cy={t.y} r={5} className="karta-tochka" />
+                <circle cx={t.x} cy={t.y} r={8} className="karta-cel" />
+                <circle cx={t.x} cy={t.y} r={t.gorod.podpis ? 5 : 3.5} className="karta-tochka" />
               </g>
             ))}
 
@@ -247,26 +278,30 @@ export function ShipmentMap() {
                 <small>{t.sklad.primechanie}</small>
               </span>
             ))}
-            {GORODA_NA_KARTE.map((t) => (
+            {GORODA_NA_KARTE.filter((t) => t.gorod.podpis).map((t) => (
               <span
                 key={t.gorod.id}
                 className={cn(
                   'karta-podpis karta-podpis--gorod',
                   `karta-podpis--${t.gorod.podpis}`,
+                  t.gorod.id === 'novosibirsk' && 'karta-podpis--novosibirsk',
                   sostoyanie(t.gorod.id),
-                  vneVybora(t.gorod) && 'is-skryt',
                 )}
                 style={{ ...poziciya(t), ...nomer(t.nomer) }}
               >
                 {t.gorod.nazvanie}
-                {aktivnyy === t.gorod.id && t.gorod.srok && <small>{t.gorod.srok} из Казани</small>}
               </span>
             ))}
+          </div>
+          <div className="karta-vybor" aria-hidden="true">
+            {aktivnyyGorod
+              ? <SrokiGoroda gorod={aktivnyyGorod} sklady={sklady} />
+              : <p>Нажмите на город, чтобы увидеть расстояние и время в пути.</p>}
           </div>
         </div>
 
         <div className="karta-legenda">
-          {SKLADY.map((sklad) => (
+          {sklady.map((sklad) => (
             <span key={sklad.id} className={cn('karta-legenda-punkt', `ton-${sklad.ton}`)}>
               <span className="karta-znak karta-znak--vagon" />
               Со склада {sklad.gde}
@@ -277,25 +312,41 @@ export function ShipmentMap() {
             Город назначения
           </span>
           <span className="karta-legenda-primechanie">
-            Схема условная: маршрут и вид транспорта подберём по заявке.
+            Маршруты на карте показаны схематично.
           </span>
         </div>
       </div>
 
-      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h3 className="text-xl md:text-2xl font-bold tracking-tight">Сроки доставки из Казани</h3>
-        <p className="text-sm text-muted-foreground">
-          Со склада в Зеленодольске под Казанью. Точный срок подтвердим при расчёте заявки.
-        </p>
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-xl md:text-2xl font-bold tracking-tight">
+          Сроки автодоставки {sklady.length === 1 ? `со склада ${sklady[0].gde}` : 'с двух складов'}
+        </h3>
+        <input
+          type="search"
+          className="w-full rounded-lg border border-border bg-background px-4 py-2.5 text-base focus-visible:outline-primary sm:w-80"
+          aria-label="Найти город или регион доставки"
+          placeholder="Найти город или регион"
+          value={poisk}
+          onChange={(e) => {
+            setPoisk(e.target.value)
+            setAktivnyy(null)
+          }}
+        />
       </div>
-
-      <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
-        {REGIONY.map((region) => (
-          <li key={region.nazvanie} className="rounded-lg border border-border bg-background p-4">
+      <p className="mt-3 max-w-4xl text-sm leading-relaxed text-muted-foreground">
+        Сравните время в пути из Зеленодольска и Екатеринбурга или выберите склад над картой.
+        Для расчёта берём расстояние по дорогам между центрами городов и пробег{' '}
+        <strong className="whitespace-nowrap text-foreground">{PROBEG.min}–{PROBEG.max} км в сутки</strong>.
+        Время в пути округляем вверх до целого дня. Подготовку груза и ожидание на границе считаем отдельно.
+        Точный срок до вашего объекта подтвердим по заявке.
+      </p>
+      <ul className="mt-4 gap-4 sm:columns-2 xl:columns-4">
+        {regiony.map((region) => (
+          <li key={region.nazvanie} className="mb-4 break-inside-avoid rounded-lg border border-border bg-background px-4 pt-4 pb-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {region.nazvanie}
             </p>
-            <ul className="mt-2 space-y-1">
+            <ul className="mt-2 divide-y divide-border">
               {region.goroda.map((gorod) => (
                 <li key={gorod.id}>
                   <button
@@ -303,22 +354,12 @@ export function ShipmentMap() {
                     className={cn(
                       'karta-knopka',
                       aktivnyy === gorod.id && 'is-aktivnyy',
-                      vneVybora(gorod) && 'is-skryt',
                     )}
                     aria-pressed={aktivnyy === gorod.id}
                     onBlur={() => setAktivnyy((bylo) => (bylo === gorod.id ? null : bylo))}
                     {...vybor(gorod.id)}
                   >
-                    <span className="karta-knopka-sklady">
-                      {gorod.sklady.map((id) => (
-                        <i key={id} className={`ton-${TON_SKLADA.get(id)}`} />
-                      ))}
-                    </span>
-                    <span>
-                      {gorod.nazvanie}
-                      {gorod.srok && <small className="karta-knopka-srok">{gorod.srok}</small>}
-                      {gorod.ryadomSoSkladom && <small>рядом со складом</small>}
-                    </span>
+                    <SrokiGoroda gorod={gorod} sklady={sklady} />
                   </button>
                 </li>
               ))}
@@ -326,6 +367,17 @@ export function ShipmentMap() {
           </li>
         ))}
       </ul>
+      {regiony.length === 0 && (
+        <p role="status" className="mb-4 text-sm">
+          Такого города или региона в списке нет. Уточните срок доставки при оформлении заявки.
+        </p>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Расстояния по дорогам рассчитаны в OSRM по данным{' '}
+        <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+          © OpenStreetMap
+        </a>.
+      </p>
 
       <TranzitDostavka />
     </section>

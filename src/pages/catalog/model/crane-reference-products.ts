@@ -3,12 +3,17 @@ import type { GetProductsParams } from '../../../entities/product/model/types.ts
 import category from './crane-reference-category.json' with { type: 'json' }
 import productsJson from './crane-reference-products.json' with { type: 'json' }
 import { searchKey } from './crane-fastener-markings.ts'
+import { fastenerMass } from './crane-reference-mass.ts'
 
-const products: ProductDetailed[] = productsJson.map(product => ({
-  ...product,
-  condition: 'new',
-  category: { ...product.category, description: category.description, image: category.image },
-}))
+const products: ProductDetailed[] = productsJson.map(product => {
+  const mass = product.specs.some(spec => spec.id === 'weight') ? undefined : fastenerMass(product.slug)
+  return {
+    ...product,
+    specs: mass ? [...product.specs, mass] : product.specs,
+    condition: 'new',
+    category: { ...product.category, description: category.description, image: category.image },
+  }
+})
 const bySlug = new Map(products.map(product => [product.slug, product]))
 const byName = new Intl.Collator('ru', { numeric: true, sensitivity: 'base' }).compare
 const inNameOrder = [...products].sort((a, b) => byName(a.title, b.title))
