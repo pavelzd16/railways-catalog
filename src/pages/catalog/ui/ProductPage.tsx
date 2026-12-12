@@ -17,7 +17,7 @@ import { productPriceConversion } from '@/shared/lib/price-convert'
 import { kitForSku } from '@/shared/lib/kit-composition'
 import { buildProductFaq } from '@/shared/lib/product-faq'
 import { splitSpecs } from '@/shared/lib/product-specs'
-import { missingRailMass } from '@/shared/lib/catalog-mass'
+import { supplementalMass } from '@/shared/lib/catalog-mass'
 import { isR65Offer, isR65Rail, R65_OFFERS } from '@/shared/lib/r65-offers'
 import { productPath } from '@/shared/seo/route-data'
 import { FastenerProductTables } from './FastenerSelectionTables'
@@ -132,7 +132,7 @@ export function ProductPage() {
     product.subcategory?.name,
   )
 
-  const mass = missingRailMass(product)
+  const mass = supplementalMass(product)
   const visibleSpecs = mass ? [...displaySpecs, mass] : displaySpecs
   const { main: mainSpecs, rest: restSpecs } = splitSpecs(
     visibleSpecs.map((spec) => ({
