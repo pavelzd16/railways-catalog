@@ -23,6 +23,7 @@
     "react-router": "^8.5.1",
     "react-toastify": "^11.1.0",
     "socket.io-client": "^4.8.4",
+    "three": "0.170.0",
     "vike": "^0.4.266",
     "write-excel-file": "4.1.1"
   },

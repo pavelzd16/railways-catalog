@@ -1,3 +1,4 @@
+import { fasteningAt } from '../../features/fastenings/registry.ts'
 import { libraryPath, comparePath, findDrawing } from '../../entities/drawings/library.ts'
 import { newsPath, findNews } from '../../entities/news/archive.ts'
 import type { Category } from '@/entities/category/model/types'
@@ -121,6 +122,7 @@ export function articlesPage(searchParams: URLSearchParams): number {
 
 export function isKnownPath(pathname: string): boolean {
   if (pathname === newsPath || findNews(pathname)) return true
+  if (fasteningAt(pathname)) return true
   if (pathname === libraryPath || pathname === comparePath || findDrawing(pathname)) return true
   return !!detailRoute(pathname) || !!catalogSelection(pathname) || ['/', '/catalog', '/prays', '/services', '/about', '/contacts', '/delivery', '/calculator', '/faq', '/stati', '/normativ', '/privacy', '/cart', '/admin'].includes(pathname) || pathname.startsWith('/admin/')
 }

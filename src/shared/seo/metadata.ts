@@ -1,3 +1,4 @@
+import { fasteningAt } from '../../features/fastenings/registry.ts'
 import { libraryPath, comparePath, findDrawing, filePath, dimensions } from '../../entities/drawings/library.ts'
 import { newsPath, newsImage, newsUrl, findNews, archive } from '../../entities/news/archive.ts'
 import { plainText } from '../lib/plain-text.ts'
@@ -68,6 +69,12 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     image = data.siteUrl + filePath(drawing.slug)
     jsonLd.push({ '@context': 'https://schema.org', '@type': 'ImageObject', name: drawing.heading, description,
       url: data.siteUrl + path, contentUrl: image, encodingFormat: 'image/svg+xml', publisher: company })
+  }
+  const fastening = fasteningAt(path)
+  if (fastening && data.status < 400) {
+    title = path === '/atlas' ? 'Атлас рельсовых скреплений в 3D — КБ-65, КД, АРС, ЖБР | ПроРельс' : 'Рельсовое скрепление ' + fastening.name + ' в 3D — состав и детали | ПроРельс'
+    description = 'Интерактивная модель ' + fastening.name + '. ' + fastening.description
+    image = data.siteUrl + '/atlas/' + fastening.slug + '.webp'
   }
   if (path === libraryPath && data.status < 400) {
     jsonLd.push({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: data.siteUrl + path, publisher: company })
