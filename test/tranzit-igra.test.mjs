@@ -6,6 +6,7 @@ import {
   SUTKI,
   HZ,
   KM_NA_EDINICU,
+  MAKS_SKOROST,
   PREGRADY,
   schitKofe,
   skorost,
@@ -213,8 +214,64 @@ test('display names are short, no HTML, links or phone numbers', () => {
     assert.equal(imyaIgroka(name), '')
 })
 
-test('a passive run matches server replay v3', () => {
+test('coffee, turbo and gas share a hard ×4 ceiling, with no delay when braking', () => {
+  const g = novayaIgra(2)
+  g.kadr = 40 * HZ
+  g.plan = []
+  proehat(g, HZ)
+  assert.equal(skorost(g), 34)
+  vzyat(g, 'kofe')
+  assert.equal(MAKS_SKOROST, 68)
+  assert.equal(skorost(g), MAKS_SKOROST)
+  upravlyat(g, 'gaz')
+  vzyat(g, 'nitro')
+  for (let i = 0; i < 2 * HZ; i++) {
+    const km = g.km
+    shag(g)
+    assert.equal(skorost(g), MAKS_SKOROST)
+    assert.ok(g.km - km <= (MAKS_SKOROST * KM_NA_EDINICU) / HZ + 1e-8)
+  }
+  upravlyat(g, 'tormoz')
+  shag(g)
+  assert.ok(skorost(g) < MAKS_SKOROST)
+
+  const turbo = novayaIgra(3)
+  turbo.kadr = 40 * HZ
+  vzyat(turbo, 'nitro')
+  proehat(turbo, 2 * HZ)
+  vzyat(turbo, 'kofe')
+  assert.equal(skorost(turbo), MAKS_SKOROST)
+  upravlyat(turbo, 'tormoz')
+  shag(turbo)
+  assert.ok(skorost(turbo) < MAKS_SKOROST)
+})
+
+test('at maximum speed a driver can wait 400 ms after each row and still change lanes', () => {
+  for (const seed of [0, 1, 42, 500, 4294967295]) {
+    const g = novayaIgra(seed)
+    g.kadr = HZ * 40
+    g.baza = MAKS_SKOROST / 2
+    // Hold maximum speed, with no flight, shields or coffee steering assistance.
+    while (g.km < 5 * NEDELYA) {
+      const { km } = g.plan.find((p) => pregrada(p.vid) || (p.vid === 'kofe' && p.km > NEDELYA))
+      const lane = g.plan.find((p) => p.km === km && !pregrada(p.vid)).polosa
+      const start = g.kadr
+      while (g.km < km) {
+        if (g.kadr - start === HZ * 0.4 && g.cel !== lane) upravlyat(g, lane < g.cel ? 'levo' : 'pravo')
+        Object.assign(g, { kofe: 0, nitro: 150, krylya: 0, schit: false })
+        shag(g)
+        assert.ok(!g.konec && !g.udar && !g.tormoz)
+        assert.equal(skorost(g), MAKS_SKOROST)
+      }
+      assert.ok(g.kadr - start >= HZ * 0.6)
+      assert.equal(g.polosa, lane)
+      assert.equal(g.zhizni, 3)
+    }
+  }
+})
+
+test('a passive run matches server replay v4', () => {
   const g = novayaIgra(42)
   proehat(g, 6000)
-  assert.deepEqual([g.kadr, g.zhizni, Math.floor(g.km), rezultat(g)], [1226, 0, 5213, 7308])
+  assert.deepEqual([g.kadr, g.zhizni, Math.floor(g.km), rezultat(g)], [1451, 0, 6608, 7983])
 })
