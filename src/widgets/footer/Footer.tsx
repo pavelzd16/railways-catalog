@@ -13,6 +13,7 @@ import { PHONE_CITY, PHONE_FREE, PHONE_FREE_NOTE, PHONE_MOBILE } from '@/shared/
 import { catalogPath } from '@/shared/seo/route-data'
 import { PARTNER_CARD_FILENAME, PARTNER_CARD_URL } from '@/widgets/requisites/Requisites'
 const companyLinks = [
+  ['Наше производство', '/proizvodstvo'],
   ['Услуги', '/services'],
   ['Доставка', '/delivery'],
   ...references,

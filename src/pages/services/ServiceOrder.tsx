@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { FiCheck, FiDownload, FiFile, FiMail, FiPaperclip, FiPlus, FiSend, FiX } from 'react-icons/fi'
-import { guides, type ServiceGuide } from '@/entities/service/model/guide'
 import { requestApi } from '@/entities/request/api/request.api'
 import { FORM_GOAL, metrikaReachGoal } from '@/shared/analytics/metrika'
 import { validateRequestContact } from '@/shared/lib/request-validation'
@@ -8,11 +7,15 @@ import { PhoneInput } from '@/shared/ui/PhoneInput'
 import { ServiceDialog } from './ServiceDetails'
 import { extensions, fileIssue, needsMail, saveOrder } from './order-files'
 
-type OrderProps = {
+type Choice = { key: string; title: string; ask: string[] }
+
+type OrderProps<T extends Choice> = {
   open: boolean
   close: () => void
-  selected: ServiceGuide[]
-  toggle: (item: ServiceGuide) => void
+  options: T[]
+  selected: T[]
+  toggle: (item: T) => void
+  production?: boolean
   note: string
   changeNote: (value: string) => void
   hint: string
@@ -23,7 +26,8 @@ type OrderProps = {
 const emptyContact = { phone: '', name: '', email: '', address: '', policyAccepted: false }
 const mail = 'zakaz@prorelsa.ru'
 
-export function ServiceOrder({ open, close, selected, toggle, note, changeNote, hint, reset, serviceId }: OrderProps) {
+export function ServiceOrder<T extends Choice>({ open, close, options, selected, toggle, note, changeNote, hint, reset, serviceId, production }: OrderProps<T>) {
+  const [quantities, setQuantities] = useState<Record<string, string>>({})
   const [files, setFiles] = useState<File[]>([])
   const [fileError, setFileError] = useState('')
   const [contact, setContact] = useState(emptyContact)
@@ -37,8 +41,11 @@ export function ServiceOrder({ open, close, selected, toggle, note, changeNote, 
   const { name, phone, email, address, policyAccepted } = contact
   const byMail = needsMail(files)
   const comment = [
-    'Услуги ПроРельс',
-    ...selected.map((item, index) => (index + 1) + '. ' + item.title),
+    production ? 'Наше производство · ПроРельс' : 'Услуги ПроРельс',
+    ...selected.map((item, index) => {
+      const quantity = quantities[item.key]?.trim()
+      return (index + 1) + '. ' + item.title + (quantity ? ' — ' + quantity : '')
+    }),
     note.trim(),
     address.trim() && 'Адрес доставки — ' + address.trim(),
   ].filter(Boolean).join('\n')
@@ -67,7 +74,7 @@ export function ServiceOrder({ open, close, selected, toggle, note, changeNote, 
   async function processOrder(download: boolean) {
     if (busy || fileError || (!download && byMail)) return
     if (!selected.length && !note.trim() && !files.length) {
-      setError('Выберите услугу, опишите задачу или приложите файл.')
+      setError(production ? 'Выберите направление, опишите изделие или приложите файл.' : 'Выберите услугу, опишите задачу или приложите файл.')
       return
     }
     if (!download) {
@@ -99,6 +106,7 @@ export function ServiceOrder({ open, close, selected, toggle, note, changeNote, 
         return
       }
       setSent(true)
+      setQuantities({})
       reset()
       setContact(emptyContact)
       setFiles([])
@@ -118,19 +126,24 @@ export function ServiceOrder({ open, close, selected, toggle, note, changeNote, 
       <div className="sheet-head"><div className="tag">Расчёт стоимости</div><h2>Моя заявка</h2></div>
       {sent ? <div className="sent" role="status">
         <FiCheck /><h3>Заявка отправлена</h3><p>Свяжемся с вами для уточнения деталей.</p>
-        <button className="plain" onClick={dismiss}>Вернуться к услугам</button>
+        <button className="plain" onClick={dismiss}>{production ? 'Вернуться к производству' : 'Вернуться к услугам'}</button>
       </div> : <form id="entry" onSubmit={submit} noValidate onChange={() => { setError(''); setDownloaded(false) }}>
         <fieldset className="formbody" disabled={busy}>
-          <label htmlFor="pick">Какие услуги нужны?</label>
-          <div id="chosen">{selected.map(item => <div key={item.key}>{item.title}
+          <label htmlFor={selected.length < options.length ? 'pick' : undefined}>{production ? 'Что нужно изготовить?' : 'Какие услуги нужны?'}</label>
+          <div id="chosen">{selected.map(item => <div key={item.key}>
+            {production ? <label className="work-quantity">{item.title}
+              <input aria-label={'Количество · ' + item.title} maxLength={50} placeholder="Количество, например 20 шт."
+                value={quantities[item.key] ?? ''} onChange={event => setQuantities({ ...quantities, [item.key]: event.target.value })} />
+            </label> : item.title}
             <button type="button" className="remove" aria-label={'Убрать из заявки. ' + item.title} onClick={() => toggle(item)}><FiX /></button>
           </div>)}</div>
-          {selected.length < guides.length && <select value="" id="pick" onChange={event => {
-            const item = guides.find(x => x.key === event.target.value)
+          {selected.length < options.length && <select value="" id="pick" onChange={event => {
+            const item = options.find(x => x.key === event.target.value)
             if (item) toggle(item)
           }}>
-            <option value="">{selected.length ? 'Добавить ещё услугу' : 'Выберите услугу или опишите задачу'}</option>
-            {guides.filter(x => !selected.includes(x)).map(item => <option value={item.key} key={item.key}>{item.title}</option>)}
+            <option value="">{production ? (selected.length ? 'Добавить направление' : 'Выберите направление')
+              : (selected.length ? 'Добавить ещё услугу' : 'Выберите услугу или опишите задачу')}</option>
+            {options.filter(x => !selected.includes(x)).map(item => <option value={item.key} key={item.key}>{item.title}</option>)}
           </select>}
           {selected.length > 0 && <div id="instructions"><details open={selected.length === 1 && !hint}>
             <summary>Что указать для расчёта <FiPlus /></summary>
@@ -142,7 +155,7 @@ export function ServiceOrder({ open, close, selected, toggle, note, changeNote, 
           <label htmlFor="note">Задача и объём работ</label>
           {hint && <p className="hint">{hint}</p>}
           <textarea id="note" rows={4} maxLength={4000} value={note} onChange={event => changeNote(event.target.value)}
-            placeholder="Например, нарезать рельсы Р65 по ведомости и подготовить отверстия под накладки" />
+            placeholder={production ? 'Например, изготовить партию прижимов для КР70 по эскизу' : 'Например, нарезать рельсы Р65 по ведомости и подготовить отверстия под накладки'} />
           <label htmlFor="upload">Фото, чертежи и спецификация</label>
           <button type="button" id="drop" className={drag ? 'hover' : ''} onClick={() => document.getElementById('upload')?.click()}
             onDragOver={event => { event.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)}
@@ -183,7 +196,7 @@ export function ServiceOrder({ open, close, selected, toggle, note, changeNote, 
           <button className="primary" type="submit" disabled={busy || !!fileError}>
             {busy ? 'Подождите…' : byMail ? <><FiDownload /> Скачать заявку и файлы · ZIP</> : <><FiSend /> Отправить заявку</>}
           </button>
-          {byMail ? <a className="mail" href={'mailto:' + mail + '?subject=' + encodeURIComponent('Заявка на расчёт услуг')}>
+          {byMail ? <a className="mail" href={'mailto:' + mail + '?subject=' + encodeURIComponent(production ? 'Заявка на изготовление' : 'Заявка на расчёт услуг')}>
             <FiMail /> Открыть почту и приложить архив
           </a> : <button className="save" type="button" disabled={busy || !!fileError} onClick={() => void processOrder(true)}>
             <FiDownload /> Скачать заявку {files.length ? 'и файл · ZIP' : '· TXT'}

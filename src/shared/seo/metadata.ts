@@ -4,6 +4,7 @@ import { newsPath, newsImage, newsUrl, findNews, archive } from '../../entities/
 import { plainText } from '../lib/plain-text.ts'
 import { primaryRailPrice } from '../lib/price-convert.ts'
 import { R65_PATH } from '../lib/r65-offers.ts'
+import { cover, directions, findProduction, productionPath, productionUrl } from '../../entities/production/directions.ts'
 import { PHONE_CITY, PHONE_FREE, PHONE_MOBILE } from '../lib/phones.ts'
 import { buildProductFaq, type FaqItem } from '../lib/product-faq.ts'
 import { SITE_FAQ } from '../lib/site-faq.ts'
@@ -16,6 +17,7 @@ export type Metadata = { title: string; description: string; socialDescription: 
 // Title и description страниц, услуг, каталога и товаров — из таблицы мета-тегов (meta-traer.ts, meta-tovary.ts).
 // Ниже — запасные шаблоны в том же стиле: для корзины и для того, что появится на сайте позже таблицы.
 const pages: Record<string, MetaPair> = {
+  [productionPath]: ['Наше производство — изделия для железнодорожных и крановых путей | ПроРельс', 'Изготовление термостыков, упоров, планок, крюков, болтов и деталей по чертежам. Подготовка рельсов по размерам заказчика. Соберите заявку на расчёт партии.'],
   [R65_PATH]: ['Рельсы Р65 новые и старогодные — цены за тонну и штуку | ПроРельс', 'Сравните исполнения Р65 по состоянию, длине, цене и наличию. Рассчитайте число рельсов, массу и стоимость партии, посмотрите чертёж профиля и оба ГОСТа.'],
   [newsPath]: ['Новости #ПроРельсы | ПроРельс', 'Новости железнодорожной отрасли, трамвайных и крановых путей. Строительство, ремонт, производство рельсов и изменения нормативов с датами и источниками.'],
   [libraryPath]: ['Чертежи и размеры рельсов, накладок и крепежа | ПроРельс', 'Чертежи рельсов, подкладок и деталей стыка. Сравнение размеров, интерактивные 3D-модели и схемы узлов КБ-65, ЖБР-65ПШ и АРС-4. Скачать PDF, SVG и GLB.'],
@@ -46,6 +48,23 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
   let image = `${data.siteUrl}/logo.png`
   if (path.startsWith('/admin')) [title, description] = ['Управление сайтом | ПроРельс', 'Вход в панель управления ПроРельс.']
   const drawing = findDrawing(path)
+  const direction = findProduction(path)
+  if (direction && data.status < 400) {
+    title = direction.title + ' — производство на заказ | ПроРельс'
+    description = direction.summary
+    image = new URL(direction.image, data.siteUrl).href
+    jsonLd.push({ '@context': 'https://schema.org', '@type': 'Service', name: direction.title,
+      provider: company, description, image, url: data.siteUrl + path })
+  } else if (path === productionPath && data.status < 400) {
+    image = new URL(cover, data.siteUrl).href
+    jsonLd.push({
+      '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Наше производство',
+      description, image, url: data.siteUrl + path, publisher: company,
+      mainEntity: { '@type': 'ItemList', itemListElement: directions.map((item, index) => ({
+        '@type': 'ListItem', name: item.title, position: index + 1, url: data.siteUrl + productionUrl(item),
+      })) },
+    })
+  }
   const story = findNews(path)
   if (story && data.status < 400) {
     title = story.title + ' | ПроРельс'
