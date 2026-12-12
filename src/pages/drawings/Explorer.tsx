@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import { FiArrowRight, FiBookmark, FiBox, FiColumns, FiDownload, FiFileText, FiGrid, FiList, FiSearch, FiSliders, FiX } from 'react-icons/fi'
 import { Layout } from '@/widgets/Layout'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
+import { craneResult } from '@/features/connections/crane-options'
+import { craneShortcuts } from '@/entities/drawings/crane-mounts'
 import { seriesNames } from '@/entities/drawings/international'
 import { drawings } from '@/entities/drawings/data'
 import { useBookmarks } from '@/entities/drawings/saved'
@@ -40,7 +42,8 @@ function Cover() {
   </div>
 }
 
-function Entry({ d, saved }: { d: Drawing; saved: boolean }) {
+function Entry({ d, saved, query }: { d: Drawing; saved: boolean; query: string }) {
+  const found = craneResult(d.slug, query)
   const rows = d.sheets[0].rows
   const label = d.family ? d.family + ' рельсы' : d.kind
   const spec = d.family ? 'Высота ' + rows[0][1] + ' · Подошва ' + rows[2][1] + ' мм'
@@ -63,6 +66,10 @@ function Entry({ d, saved }: { d: Drawing; saved: boolean }) {
       <p>{spec}</p>
       <span>{d.standard}</span>
     </Link>
+    {found && <Link className="flex items-center justify-center gap-1 px-2 py-2 text-center text-xs font-bold text-primary hover:underline"
+      to={modelPath(d, d.slug, 'kreplenie') + '&uzel=' + found.scene.id + '&detal=' + found.part}>
+      <FiBox aria-hidden />{found.scene.kind === 'clip' ? found.scene.clip.code : found.scene.label} в 3D
+    </Link>}
     <div className="entry-footer">
       <Link to={drawingPath(d)}><FiFileText aria-hidden />Чертёж</Link>
       <a href={filePath(d.slug, 'pdf')} aria-label={'Скачать PDF · ' + d.kind + ' ' + d.code} download={d.slug + '.pdf'}><FiDownload aria-hidden />PDF</a>
@@ -111,6 +118,10 @@ export function DrawingsPage() {
     <div className="drawing-library container mx-auto px-4 pt-5 pb-20 lg:px-8">
       <Breadcrumbs items={trail} />
       <Cover />
+      {!query && !bookmarks && !section && <nav className="crane-links" aria-label="Крепления крановых рельсов">
+        <strong>На балке в 3D</strong>
+        {craneShortcuts.map(s => <Link key={s.slug} to={'/chertezhi/' + s.slug + '?vid=kreplenie'}>{s.label}</Link>)}
+      </nav>}
       <div className="drawing-search">
         <label><FiSearch aria-hidden />
           <input disabled={!ready} value={query} onChange={e => update({ q: e.target.value })} type="search" maxLength={96}
@@ -168,7 +179,7 @@ export function DrawingsPage() {
           <h2>{title} <small>{items.length}</small></h2>
           {id === 'Узлы' && <Link className="atlas-guide" to="/atlas">Атлас скреплений <FiArrowRight /></Link>}
           <div className={'drawing-entries' + (compact ? ' as-list' : '')}>
-            {items.map(d => <Entry key={d.slug} d={d} saved={saved.has(d.slug)} />)}
+            {items.map(d => <Entry key={d.slug} d={d} query={query} saved={saved.has(d.slug)} />)}
           </div>
         </section>
       })}

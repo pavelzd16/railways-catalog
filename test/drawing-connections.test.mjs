@@ -13,13 +13,13 @@ const joints = examples.filter(c => c.kind === 'joint')
 test('Сочетания ограничены маркой рельса, сверлением и типом крепежа', () => {
   assert.equal(new Set(examples.map(c => c.id)).size, 14)
   assert.equal(joints.length, 5)
-  assert.equal(drawings.filter(d => connectionsFor(d.slug).length > 0).length, 20)
+  assert.equal(drawings.filter(d => connectionsFor(d.slug).length > 0).length, 34)
   for (const slug of ['rels-r50', 'rels-r65']) {
     const list = connectionsFor(slug, true)
     assert.ok(list.length && list.every(c => c.kind === 'support'))
   }
   assert.deepEqual(connectionsFor('rels-r75').map(c => c.plate), ['nakladka-1r65', 'nakladka-2r65'])
-  assert.deepEqual(connectionsFor('rels-kr70'), [])
+  assert.deepEqual(connectionsFor('rels-kr140'), [])
   assert.deepEqual(connectionsFor('gaika-m22'), [])
   assert.deepEqual(connectionsFor('bolt-m24x150').map(c => c.rail), ['Р50'])
   assert.deepEqual(connectionsFor('nakladka-1r65').map(c => c.rail), ['Р65', 'Р75'])

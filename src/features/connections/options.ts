@@ -1,8 +1,9 @@
 import { fastenings, type Fastening } from '../fastenings/registry.ts'
+import { beamConnections, type BeamConnection } from './crane-options.ts'
 import { composition } from '../fastenings/composition.ts'
 
 export type Part = { id: string; count: number; name: string; note: string }
-type Example = {
+export type Example = {
   id: string
   rail: string
   label: string
@@ -11,7 +12,7 @@ type Example = {
   parts: Part[]
   focus: string
 }
-export type Connection = Example & (
+export type Connection = BeamConnection | Example & (
   | { kind: 'support'; fastening: Fastening }
   | { kind: 'joint'; end: string; plate: string; bolt: string; nut: string; holes: number }
 )
@@ -67,12 +68,14 @@ const kits: Record<string, string> = {
 export function connectionsFor(slug: string, welded = false) {
   const rail = /^rels-r(50|65|75)$/.exec(slug)?.[1]
   if (rail) return [...supports, ...joints].filter(c => c.rail === 'Р' + rail && !(welded && c.kind === 'joint'))
+  if (slug.startsWith('rels-')) return beamConnections.filter(c => c.slug === slug)
   if (kits[slug]) return supports.filter(c => c.id === kits[slug])
   return joints.filter(c => c.kind === 'joint' && [c.plate, c.end, c.bolt, c.nut].includes(slug))
 }
 
 export function initialPart(c: Connection, slug: string) {
   if (c.kind === 'support') return slug.startsWith('podkladka-') ? '2' : c.focus
+  if (c.kind !== 'joint') return c.focus
   if (c.bolt === slug) return 'bolts'
   if (c.nut === slug) return 'nuts'
   if (c.end === slug) return 'rail'

@@ -181,6 +181,13 @@ export async function mountScene(host: HTMLElement, src: ModelSource, signal: Ab
       const [start, end] = node.userData.range ?? [0, 1]
       const progress = Math.max(0, Math.min(1, (fraction-start)/(end-start)))
       node.position.copy(initial).addScaledVector(delta, progress)
+      // Из пазов деталь сначала выходит по одной оси, затем отводится в сторону.
+      const { liftFirst, slideFirst } = node.userData
+      if (liftFirst) node.position.x = initial.x + delta.x * Math.max(0, (progress-liftFirst)/(1-liftFirst))
+      if (slideFirst) {
+        node.position.x = initial.x + delta.x * Math.min(1, progress/slideFirst)
+        node.position.y = initial.y + delta.y * Math.max(0, (progress-slideFirst)/(1-slideFirst))
+      }
     })
     root.position.set(0, 0, 0)
     root.position.copy(new Box3().setFromObject(root).getCenter(new Vector3())).negate()
@@ -190,7 +197,7 @@ export async function mountScene(host: HTMLElement, src: ModelSource, signal: Ab
   function highlight(id: string, alone: boolean) {
     let shown = false
     parts.forEach(({ node, id: name }) => {
-      // Для одинакового стыкового крепежа в режиме осмотра хватает одного экземпляра.
+      // Для одинакового крепежа в режиме осмотра хватает одного экземпляра.
       node.visible = !alone || !id || (id === name && !(node.userData.single && shown))
       if (node.visible) shown = true
       const active = name === id && !alone

@@ -73,6 +73,13 @@ export async function buildConnection(example: Connection, signal: AbortSignal, 
     signal.throwIfAborted()
     return buildJoint(example, end, plate, bolt, nut)
   }
+  if (example.kind === 'plates' || example.kind === 'clip') {
+    const [{ buildBeam }, rail] = await Promise.all([
+      import('./beam.ts'), loadGlb(url(example.slug, 'glb'), signal),
+    ])
+    signal.throwIfAborted()
+    return buildBeam(example, rail)
+  }
   const light = example.rail === 'Р50'
   const [module, response] = await Promise.all([
     import('../fastenings/assembly.js'),

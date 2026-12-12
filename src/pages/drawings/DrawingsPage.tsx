@@ -6,6 +6,10 @@ import { useBookmarks } from '@/entities/drawings/saved'
 import { Bookmark, ShareLink } from '@/entities/drawings/Bookmarks'
 import { displayMass, thumbnail, modelSizes, mainSizes } from '@/entities/drawings/explore'
 import { atlasPath, fastenings } from '@/features/fastenings/registry'
+import { craneShortcuts } from '@/entities/drawings/crane-mounts'
+import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
+import { productPath } from '@/shared/seo/route-data'
+import { fastenerTypes } from '../catalog/model/crane-fastener-series'
 import { connectionsFor } from '@/features/connections/options'
 import { ConnectionView } from '@/features/connections/ConnectionView'
 import './library.css'
@@ -74,7 +78,7 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
               {options.length > 0 && <Link preventScrollReset replace to={modelPath(d, selected.id, 'kreplenie')}
                 aria-current={example ? 'page' : undefined}><FiLayers aria-hidden />Как крепится</Link>}
             </nav>}
-            {example ? <ConnectionView slug={d.slug} current={example} options={options} select={id => {
+            {example ? <ConnectionView slug={d.slug} focus={params.get('detal')} current={example} options={options} select={id => {
               const next = new URLSearchParams(params)
               next.set('uzel', id)
               setParams(next, {replace:true, preventScrollReset:true})
@@ -100,12 +104,24 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
           </div>
           <aside className="sheet-info">
             {example ? <>
-              <h2 className="text-xl font-bold">{example.kind === 'joint' ? 'Стык рельсов' : 'Крепление к шпале'}</h2>
-              <p className="my-3 text-sm leading-6">{example.title}</p>
+              <h2 className="text-xl font-bold">{{ joint: 'Стык рельсов', support: 'Крепление к шпале', plates: 'Крепление планками', clip: 'Эластичный прижим' }[example.kind]}</h2>
+              <p className="my-3 text-sm leading-6">{example.kind === 'clip' && 'Gantrail '}{example.title}</p>
               <Dimensions rows={example.parts.map(p => [p.name, p.count + ' шт.'])} />
               <p className="mt-4 text-sm leading-6">Показано количество деталей на модели. Нажмите «Разобрать» и остановите движение в нужный момент.</p>
               {example.kind === 'support' ? <Link className="atlas-guide" to={atlasPath(example.fastening)}>Весь узел в атласе <FiArrowRight /></Link>
-                : <div className="mt-4 grid gap-2">{[example.end, example.plate, example.bolt, example.nut].map(id => {
+                : example.kind === 'plates' || example.kind === 'clip' ? <>
+                  {example.kind === 'plates' ?
+                    <Link className="atlas-guide" to="/normativ/gost-24741-2016">ГОСТ 24741-2016 <FiArrowRight /></Link> :
+                    <Link className="atlas-guide" to={productPath({
+                      categorySlug: craneFastenerNativeSlug,
+                      subcategorySlug: fastenerTypes[example.clip.type === 'bolted' ? 'bolted' : 'welded'].slug,
+                      slug: 'gantrail-' + example.clip.code.replaceAll('/', '-'),
+                    })}>Прижим в каталоге <FiArrowRight /></Link>}
+                  <nav className="crane-links" aria-label="Другие крепления">
+                    {craneShortcuts.filter(s => s.slug !== d.slug).map(s =>
+                      <Link key={s.slug} to={'/chertezhi/' + s.slug + '?vid=kreplenie'}>{s.label}</Link>)}
+                  </nav>
+                </> : <div className="mt-4 grid gap-2">{[example.end, example.plate, example.bolt, example.nut].map(id => {
                   const part = drawings.find(item => item.slug === id)!
                   return <Link key={id} className="flex items-center gap-2 font-semibold text-primary" to={modelPath(part)}>{part.kind} {part.code} <FiArrowRight /></Link>
                 })}</div>}

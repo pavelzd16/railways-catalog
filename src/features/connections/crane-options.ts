@@ -1,0 +1,91 @@
+import { clips, platePairs, presses, stops, type Clip } from '../../entities/drawings/crane-mounts.ts'
+import type { Example, Part } from './options.ts'
+
+type Pair = typeof platePairs[number]
+export type BeamConnection = Example & { slug: string } & (
+  | { kind: 'plates'; pair: Pair; version: 1 | 2 }
+  | { kind: 'clip'; clip: Clip; withPad: boolean }
+)
+
+function part(id: string, name: string, count: number, note: string): Part {
+  return { id, name, count, note }
+}
+const beam = part('beam', 'Подкрановая балка', 1, 'Виден фрагмент верхнего пояса стальной балки и её стенки.')
+const railPart = (rail: string) => part('rail', 'Рельс ' + rail, 1, 'Крепления охватывают края подошвы с двух сторон. По головке рельса движется колесо крана.')
+
+function plates(pair: Pair, version: 1 | 2): BeamConnection {
+  const { rail, slug, stop, press, axis } = pair
+  const label = stop + ' + ' + press
+  const form = version === 1 ? 'гнутые края' : 'скосы снизу'
+  return {
+    id: 'planki-' + slug.slice(5) + '-' + version, kind: 'plates', pair, version, rail, slug,
+    label: rail + ' · ' + label, title: label + ' · Исполнение ' + version + ' · ' + form, focus: 'press',
+    description: 'Планка ' + stop + ' приварена к балке и ограничивает боковое смещение рельса. ' +
+      'Планка ' + press + ' опирается на неё и прижимает подошву. Оси болтов находятся в ' + axis + ' мм от оси балки.',
+    parts: [
+      part('stop', 'Упорная планка ' + stop, 2, 'Размеры 170 × 85 × ' + stops[stop] + ' мм. Оба паза открыты наружу. При разборке планка остаётся на балке.'),
+      part('press', 'Прижимная планка ' + press, 2, 'Размеры 150 × ' + presses[press].width + ' × 16 мм. Исполнение ' + version +
+        ' (' + form + '). Два отверстия Ø28 мм расположены с шагом 80 мм.'),
+      part('bolt', 'Болт М24', 4, 'Головка находится под верхним поясом балки. Стержень проходит через пояс, паз упорной планки и отверстие прижимной.'),
+      part('washer', 'Шайба', 4, 'На каждом болте между прижимной планкой и нижней гайкой расположена шайба.'),
+      part('nut', 'Гайка М24', 8, 'На каждом болте две гайки. Нижняя опирается на шайбу, верхняя служит контргайкой.'),
+      railPart(rail), beam,
+    ],
+  }
+}
+
+function elastic(clip: Clip, rail: string, withPad: boolean): BeamConnection {
+  const slug = 'rels-' + rail.toLowerCase()
+  const bolted = clip.type === 'bolted'
+  const double = clip.type === 'double'
+  const count = double ? 4 : 2
+  const type = bolted ? 'Сквозной болт' : double ? 'Два закладных болта' : 'Один закладной болт'
+  const description = bolted ? 'Болт проходит сквозь пояс балки. Специальная шайба удерживает корпус прижима.' :
+    'Основание приварено к балке. На каждом основании ' + (double ? 'два болта удерживают общую крышку.' : 'один болт удерживает крышку.')
+  return {
+    id: clipId(clip, rail, withPad), kind: 'clip', clip, rail, slug, withPad, focus: 'cap',
+    title: clip.code + ' · ' + type, label: rail + ' · ' + clip.code,
+    description: description + ' Упругая вставка опирается на подошву рельса. ' +
+      (withPad ? 'Под рельсом показана отдельная прокладка.' : 'Рельс лежит прямо на балке.'),
+    parts: [
+      part('cap', bolted ? 'Корпус прижима' : 'Крышка прижима', 2, 'Размеры в плане ' + clip.width + ' × ' + clip.length + ' мм. Выступ над подошвой передаёт усилие через упругую вставку.'),
+      part('rubber', 'Упругая вставка', 2, 'Эластомер закреплён в прижиме и перемещается вместе с ним. Вставку можно выделить отдельно.'),
+      bolted ? part('washer', 'Специальная шайба', 2, 'Профильная шайба находится в углублении корпуса под гайкой.') :
+        part('base', 'Приварное основание', 2, 'Основание остаётся на балке. В нём удерживается головка закладного болта.'),
+      part('bolt', bolted ? 'Сквозной болт' : 'Закладной болт', count,
+        bolted ? 'Болт соединяет прижим с верхним поясом балки через сквозное отверстие.' : 'Головка находится в основании. Стержень проходит через продолговатый паз крышки.'),
+      part('nut', bolted ? 'Гайка' : 'Фланцевая гайка', count, 'Гайка стягивает элементы прижима на болте.'),
+      ...(withPad ? [part('pad', 'Подрельсовая прокладка', 1, 'Прокладка лежит между подошвой и балкой по всей длине показанного участка.')] : []),
+      railPart(rail), beam,
+    ],
+  }
+}
+
+function clipId(clip: Clip, rail: string, withPad: boolean) {
+  return 'gantrail-' + clip.code.replaceAll('/', '-') + '-' + rail.toLowerCase() + (withPad ? '-pad' : '')
+}
+
+export const beamConnections = [
+  ...platePairs.flatMap(p => [plates(p, 1), plates(p, 2)]),
+  ...clips.flatMap(c => [...c.without.map(rail => elastic(c, rail, false)), ...c.with.map(rail => elastic(c, rail, true))]),
+]
+
+// Ссылка из результатов поиска открывает выбранный прижим или конкретную планку.
+export function craneResult(slug: string, query: string) {
+  const key = query.toLowerCase().replace(/[^а-яa-z0-9]/g, '')
+  if (!key) return
+  const scene = beamConnections.find(c => {
+    if (c.slug !== slug) return false
+    if (c.kind === 'plates') return /планк|24741|[уп][1-3]/.test(key)
+    const code = c.clip.code.replaceAll('/', '')
+    return /эластич|прижим|gantrail$/.test(key) || key.includes(code.slice(0, 4))
+  })
+  if (!scene) return
+  const part = scene.kind === 'plates' && (key.includes('упор') || key.includes('у' + scene.pair.stop.slice(1))) ? 'stop' : scene.focus
+  return { scene, part }
+}
+
+export function clipFor(slug: string, itemSlug: string, mount: string) {
+  return beamConnections.find(c => c.kind === 'clip' && c.slug === slug &&
+    'gantrail-' + c.clip.code.replaceAll('/', '-') === itemSlug && (!mount || mount === (c.withPad ? 'with' : 'without')))
+}
