@@ -36,6 +36,24 @@ test('Sinchold 9220/20/45 for A100 uses the supplied sheet and retains its mount
   assert.match(fitDocuments[sources[0][0]].title, /с\. 2/)
 })
 
+test('Gantrex references for КР70 preserve the mounting and source for each part', () => {
+  const clip = findFastener('Gantrex', '21/080/BQ')
+  const pad = findFastener('Gantrex', 'MK6-RF-120')
+  const kr70 = railFitProfiles.find(entry => entry.key === searchKey('КР-70'))
+  const qu70 = railFitProfiles.find(entry => entry.key === searchKey('QU70'))
+  assert.ok(clip && pad && kr70 && qu70)
+
+  const clipSources = [...kr70.items.get(clip)]
+  const padSources = [...kr70.items.get(pad)]
+  assert.equal(clipSources.length, 1)
+  assert.equal(padSources.length, 1)
+  assert.deepEqual([...clipSources[0][1]], ['with'])
+  assert.deepEqual([...padSources[0][1]], ['rail'])
+  assert.match(fitDocuments[clipSources[0][0]].title, /РД 24\.090\.120-07.*табл\. Ц\.2/)
+  assert.match(fitDocuments[padSources[0][0]].title, /РД 24\.090\.120-07.*табл\. Ц\.1/)
+  assert.ok(!qu70.items.has(clip) && !qu70.items.has(pad))
+})
+
 test('MK3 has dimensional guidance without inferring any direct profile matches', () => {
   const item = findFastener('Sinchold', 'MK3')
   assert.ok(item)

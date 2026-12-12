@@ -152,7 +152,9 @@
     {"brand":"Bemo Rail","title":"Bemo Rail · STS20R"},
     {"brand":"Bemo Rail","title":"Bemo Rail · WM20"},
     {"brand":"Bemo Rail","title":"Bemo Rail · WM24"},
-    {"brand":"Bemo Rail","title":"Bemo Rail · 7ES"}
+    {"brand":"Bemo Rail","title":"Bemo Rail · 7ES"},
+    {"brand":"Gantrex","title":"РД 24.090.120-07 · рис. Ц.4 и табл. Ц.2"},
+    {"brand":"Gantrex","title":"РД 24.090.120-07 · табл. Ц.1"}
   ],
   "items": [
     {"brand":"Beket","type":"bolted","code":"BEKET 101","tables":[{"doc":0,"groups":{"without":["A45","A55","A65","S20","S24","S30","S33","S41 A","S49"]}}],"slug":"beket-beket-101"},
@@ -369,6 +371,8 @@
     {"brand":"Gantrex","type":"bolted","code":"RailLok BG20/CI","tables":[{"doc":80,"groups":{"with":["MRS85 (171 CR)"]}}],"slug":"gantrex-raillok-bg20-ci"},
     {"brand":"Gantrex","type":"bolted","code":"RailLok BG20/CJ","tables":[{"doc":80,"groups":{"with":["A120","CR73","MRS51 (104 CR)","MRS67 (135 CR)","MRS87B (175 CR)","QU120"]}}],"slug":"gantrex-raillok-bg20-cj"},
     {"brand":"Gantrex","type":"bolted","code":"RailLok BG20/CM","tables":[{"doc":80,"groups":{"with":["QU100"]}}],"slug":"gantrex-raillok-bg20-cm"},
+    {"brand":"Gantrex","type":"welded","code":"21/080/BQ","tables":[{"doc":153,"groups":{"with":["КР70"]}}],"slug":"gantrex-21-080-bq"},
+    {"brand":"Gantrex","type":"pad","code":"MK6-RF-120","tables":[{"doc":154,"groups":{"rail":["КР70"]}}],"slug":"gantrex-mk6-rf-120"},
     {"brand":"Gantrex","type":"pad","code":"MK2.0 - 160B x 125","tables":[{"doc":81,"groups":{"rail":["GX42"]}}],"slug":"gantrex-mk2-0-160b-x-125"},
     {"brand":"Gantrex","type":"pad","code":"MK6.1 75 RFS","tables":[{"doc":82,"groups":{"rail":["ASCE30"]}}],"slug":"gantrex-mk6-1-75-rfs"},
     {"brand":"Gantrex","type":"pad","code":"MK6.1 85 RFS","tables":[{"doc":82,"groups":{"rail":["ASCE40"]}}],"slug":"gantrex-mk6-1-85-rfs"},
