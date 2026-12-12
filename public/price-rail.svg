@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="590" height="250" viewBox="0 0 590 250" fill="none">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#90a5b5" opacity=".16"/></pattern>
+    <pattern id="cut" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M1 0V6" stroke="#ff9255" stroke-width=".8" opacity=".58"/></pattern>
+    <linearGradient id="top" x1="0" x2=".2" y1="0" y2="1"><stop stop-color="#455362"/><stop offset="1" stop-color="#8998a2"/></linearGradient>
+    <linearGradient id="web" x1="0" x2=".2" y1="0" y2="1"><stop stop-color="#17212b"/><stop offset=".7" stop-color="#485766"/><stop offset="1" stop-color="#33404a"/></linearGradient>
+    <path id="profile" d="M226 59Q226 48 235 47Q265 43 295 47Q304 48 304 59L303 83Q303 89 295 90L284 93Q274 96 274 116V155Q274 172 291 176L333 187Q341 189 341 194V201H189V194Q189 189 197 187L239 176Q256 172 256 155V116Q256 96 246 93L235 90Q227 89 227 83Z"/>
+  </defs>
+  <path fill="url(#grid)" d="M0 0H590V250H0z"/>
+  <g stroke="#c7d4da" stroke-width="1" stroke-linejoin="round">
+    <path fill="url(#web)" d="M259 192L698 95V-50L263 52Z"/>
+    <path fill="url(#top)" d="M197 187L239 176L678 79L636 90Z"/>
+    <path fill="url(#top)" d="M226 59Q226 48 235 47L674-50H744L304 59Z"/>
+    <path fill="#43505d" d="M295 47Q304 48 304 59L303 83 743-14V-52Z"/>
+    <path fill="#1e2933" d="M303 83Q303 89 295 90L284 93L723-4 742-14Z"/>
+    <path fill="url(#web)" d="M284 93Q274 96 274 116V155Q274 172 291 176L730 79V-4Z"/>
+    <path fill="url(#top)" d="M291 176L333 187 772 90 730 79Z"/>
+    <path fill="#3c4b57" d="M333 187Q341 189 341 194V201L780 104V90Z"/>
+    <path d="M274 116L713 19M274 155L713 58M341 194L780 97M304 59L743-38" opacity=".45"/>
+  </g>
+  <use href="#profile" fill="#262f39"/>
+  <use href="#profile" fill="url(#cut)" stroke="#ff8540" stroke-width="2.3"/>
+  <g stroke="#b5c5ce" opacity=".7">
+    <path d="M217 45H135M182 201H135M149 45V201M189 210V232M341 210V232M189 222H341" stroke-width=".9"/>
+    <path d="M144 50L154 40M144 206L154 196M184 227L194 217M336 227L346 217" stroke-width="2"/>
+    <path d="M265 22V238M114 123H390" stroke-dasharray="14 5 2 5"/>
+  </g>
+</svg>

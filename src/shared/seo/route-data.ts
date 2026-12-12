@@ -6,6 +6,7 @@ import type { ArticleFull, ArticleListItem } from '@/entities/article/model/type
 import type { NormDocumentFull, NormListItem } from '@/entities/normativ/model/types'
 import type { PaginatedResponse } from '@/shared/api'
 import type { CatalogResults } from '../lib/catalog-results'
+import type { PriceSection } from '../../pages/price-list/model'
 
 export type DetailRoute = { kind: 'product' | 'service' | 'article' | 'normativ'; slug: string }
 export type PageData = {
@@ -16,6 +17,7 @@ export type PageData = {
   categories?: Category[]
   desktopCatalog?: boolean
   catalog?: { key: string } & CatalogResults
+  priceList?: PriceSection[]
   product?: ProductDetailed
   service?: Service
   article?: ArticleFull
@@ -118,5 +120,5 @@ export function articlesPage(searchParams: URLSearchParams): number {
 
 export function isKnownPath(pathname: string): boolean {
   if (pathname === libraryPath || pathname === comparePath || findDrawing(pathname)) return true
-  return !!detailRoute(pathname) || !!catalogSelection(pathname) || ['/', '/catalog', '/services', '/about', '/contacts', '/delivery', '/calculator', '/faq', '/stati', '/normativ', '/privacy', '/cart', '/admin'].includes(pathname) || pathname.startsWith('/admin/')
+  return !!detailRoute(pathname) || !!catalogSelection(pathname) || ['/', '/catalog', '/prays', '/services', '/about', '/contacts', '/delivery', '/calculator', '/faq', '/stati', '/normativ', '/privacy', '/cart', '/admin'].includes(pathname) || pathname.startsWith('/admin/')
 }

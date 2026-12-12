@@ -18,6 +18,7 @@ const pages: Record<string, MetaPair> = {
   '/stati': ['Статьи о материалах ВСП: рельсы, шпалы, стрелочные переводы | ПроРельс', 'Полезные материалы о верхнем строении пути: как выбрать рельсы, шпалы, скрепления и стрелочные переводы, что проверить и что указать в заявке.'],
   '/normativ': ['ГОСТы и нормативы на материалы ВСП: рельсы, шпалы, крепёж | ПроРельс', 'Справочник ГОСТ, ТУ и документов РЖД на рельсы, шпалы, скрепления и крановые пути: что действует, чем заменено, с файлом для скачивания.'],
   '/faq': ['Частые вопросы: заказ рельсов и материалов ВСП | ПроРельс', 'Где заказать рельсы, шпалы, стрелочные переводы и путевой крепёж ПроРельс с доставкой по России и СНГ: ассортимент, адрес склада, телефоны и почта отдела продаж.'],
+  '/prays': ['Прайс-лист на рельсы, шпалы и материалы ВСП | ПроРельс', 'Цены на материалы верхнего строения пути, масса, ГОСТ и наличие. Поиск по артикулу и названию, скачивание прайса ПроРельс в Excel.'],
   '/cart': ['Корзина — заявка на материалы | ПроРельс', 'Выбранные материалы и количество для заявки в ПроРельс. Укажите контакты, чтобы согласовать стоимость и поставку.'],
 }
 const notFound: MetaPair = ['Страница не найдена | ПроРельс', 'Страница не найдена. Перейдите в каталог материалов или свяжитесь с ПроРельс.']
@@ -89,8 +90,8 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     if (data.status === 404) [title, description] = notFound
     else jsonLd.push({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: data.siteUrl + canonicalPath, isPartOf: { '@type': 'WebSite', name: 'ПроРельс', url: data.siteUrl }, publisher: company })
   }
-  if (path === '/normativ') {
-    // Поиск и фильтры списка (?q=, ?razdel=, ?tip=) — варианты страницы: в индекс не пускаем, canonical остаётся на /normativ.
+  if (path === '/normativ' || path === '/prays') {
+    // Варианты списка с фильтрами не индексируем. Канонический адрес ведёт на полный список.
     noindex ||= [...url.searchParams.keys()].some((key) => !['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].includes(key))
     if (data.status === 404) [title, description] = notFound
     else jsonLd.push({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: data.siteUrl + canonicalPath, isPartOf: { '@type': 'WebSite', name: 'ПроРельс', url: data.siteUrl }, publisher: company })
