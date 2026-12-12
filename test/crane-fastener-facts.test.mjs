@@ -36,6 +36,16 @@ test('Sinchold 9220/20/45 for A100 uses the supplied sheet and retains its mount
   assert.match(fitDocuments[sources[0][0]].title, /с\. 2/)
 })
 
+test('Sinchold 9116/08/37 for S24 uses the supplier’s unpadded H configuration', () => {
+  const clip = findFastener('Sinchold', '9116/08/37')
+  const profile = railFitProfiles.find(entry => entry.key === searchKey('S24'))
+  assert.ok(clip && profile)
+  const sources = [...profile.items.get(clip)]
+  assert.equal(sources.length, 1)
+  assert.deepEqual([...sources[0][1]], ['without H'])
+  assert.match(fitDocuments[sources[0][0]].title, /30\.11\.2026.*S24/)
+})
+
 test('Gantrex references for КР70 preserve the mounting and source for each part', () => {
   const clip = findFastener('Gantrex', '21/080/BQ')
   const pad = findFastener('Gantrex', 'MK6-RF-120')
