@@ -18,7 +18,7 @@ import { kitForSku } from '@/shared/lib/kit-composition'
 import { buildProductFaq } from '@/shared/lib/product-faq'
 import { splitSpecs } from '@/shared/lib/product-specs'
 import { supplementalMass } from '@/shared/lib/catalog-mass'
-import { isR65Offer, isR65Rail, R65_OFFERS } from '@/shared/lib/r65-offers'
+import { isR65Offer, isR65Rail, R65_OFFERS, R65_PATH } from '@/shared/lib/r65-offers'
 import { productPath } from '@/shared/seo/route-data'
 import { FastenerProductTables } from './FastenerSelectionTables'
 import { findFastener } from '../model/crane-fastener-markings'
@@ -305,6 +305,12 @@ export function ProductPage() {
               {product.title}
             </h1>
 
+            {isR65Rail(product) && (
+              <Link to={R65_PATH + '?sku=' + encodeURIComponent(product.sku)}
+                className="mb-4 inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+                Сравнить все Р65 и рассчитать партию →
+              </Link>
+            )}
             {isR65Offer(product.slug) && (
               <nav aria-label="Состояние рельса Р65" className="mb-6 rounded-lg border border-border p-4">
                 <p className="mb-3 text-sm font-semibold">Выберите состояние</p>

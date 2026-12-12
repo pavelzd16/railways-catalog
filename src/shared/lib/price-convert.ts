@@ -196,7 +196,7 @@ export function convertTonPrice(
 }
 
 /** Только длины продаваемых рельсов. Проектные диапазоны из ГОСТа сюда не входят. */
-function railLengths(product: PricedProduct): number[] {
+export function railLengths(product: PricedProduct): number[] {
   const { specs, title } = product
   const measured = measuredLengths(specs)
   const lengthSpec = findSpec(specs, (label) => /^длина(?:\s*,\s*м)?$/.test(label))
