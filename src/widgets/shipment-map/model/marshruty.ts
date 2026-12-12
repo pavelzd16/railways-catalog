@@ -33,7 +33,8 @@ export interface Marshrut extends Tochka {
 }
 
 const IZGIB = 0.16 // прогиб дуги по умолчанию, доля хорды
-const SKOROST = 65 // единиц viewBox в секунду (26.09.2026 замедлено вдвое по просьбе)
+// После расширения карты до Владивостока сохраняем темп старых рейсов (65 × 0.75 / 1.36).
+const SKOROST = 36 // единиц viewBox в секунду
 export const MIN_PERIOD = 4.8 // короткий рейс не быстрее этого, с
 export const DOLYA_V_PUTI = 0.8 // остаток периода вагончик «стоит» в пункте назначения
 
@@ -96,12 +97,12 @@ function marshrut(sklad: TochkaSklada, gorod: Gorod, nomer: number): Marshrut {
 
 // Сначала все дуги первого склада, потом второго — в этом порядке они и прорисовываются.
 export const MARSHRUTY: Marshrut[] = TOCHKI_SKLADOV.flatMap((sklad) =>
-  VSE_GORODA.filter((gorod) => !gorod.ryadomSoSkladom && gorod.sklady.includes(sklad.sklad.id)).map(
+  VSE_GORODA.filter((gorod) => gorod.ryadomSoSkladom !== sklad.sklad.id && gorod.id !== sklad.sklad.id).map(
     (gorod) => [sklad, gorod] as const,
   ),
 ).map(([sklad, gorod], nomer) => marshrut(sklad, gorod, nomer))
 
-const ID_SKLADOV = new Set(SKLADY.map((sklad) => sklad.id))
+const ID_SKLADOV = new Set<string>(SKLADY.map((sklad) => sklad.id))
 
 /** Города со своей точкой на карте: без тех, что вплотную к складу, и без самих складов. */
 export const GORODA_NA_KARTE: TochkaGoroda[] = VSE_GORODA.filter(
