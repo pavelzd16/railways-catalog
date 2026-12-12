@@ -72,7 +72,14 @@ function Entry({ d, saved }: { d: Drawing; saved: boolean }) {
 
 export function DrawingsPage() {
   const ready = useSyncExternalStore(subscribe, () => true, () => false)
-  const [params, setParams] = useSearchParams()
+  const [url, setUrl] = useSearchParams()
+  // Ввод и результаты должны обновиться сразу, даже пока Router меняет адрес.
+  const [pending, setPending] = useState<{ from: URLSearchParams; next: URLSearchParams }>()
+  const params = pending?.from === url ? pending.next : url
+  function apply(next: URLSearchParams) {
+    setPending({ from: url, next })
+    setUrl(next, { replace: true, preventScrollReset: true })
+  }
   const saved = useBookmarks()
   const bookmarks = params.has('saved')
   const compact = params.get('view') === 'list'
@@ -87,7 +94,7 @@ export function DrawingsPage() {
       if (v) next.set(k,v)
       else next.delete(k)
     }
-    setParams(next, { replace: true, preventScrollReset: true })
+    apply(next)
   }
   function select(group: string) {
     if (group !== 'Профили') setOpen(false)
@@ -95,7 +102,7 @@ export function DrawingsPage() {
   }
   function clear() {
     setOpen(false)
-    setParams(compact ? {view:'list'} : {}, { replace: true, preventScrollReset: true })
+    apply(new URLSearchParams(compact ? 'view=list' : ''))
   }
   const pool = searchDrawings(query, '').filter(d => !bookmarks || saved.has(d.slug))
   const matches = pool.filter(d => (!section || d.group === section) && matchesSize(d, params) &&

@@ -51,6 +51,7 @@ test('серия CR, прокладки и возврат из карточки 
   await page.getByRole('button', { name: 'CR · США' }).click()
   await expect(page.locator('.drawing-card')).toHaveCount(5)
   await page.getByLabel('Поиск по чертежам').fill('MRS 51')
+  await expect(page.locator('.drawing-card')).toHaveCount(1)
   await page.locator('.drawing-card').click()
   await expect(page.locator('h1')).toContainText('CR104')
   await page.getByText('Подобрать крепление', { exact: true }).click()
