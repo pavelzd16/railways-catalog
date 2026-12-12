@@ -12,7 +12,7 @@ import { Statement } from './Statement'
 
 const spikes = ['k-16-165', 'k-16-205', 'k-16-230', 'k-16-280']
 const initial = {
-  length: '1000', rail: 'R65' as PutRels, size: 12.5, wood: false, used: false,
+  length: '100', rail: 'R65' as PutRels, size: 12.5, wood: false, used: false,
   density: '1840', manual: false, sleepers: '', joint: 'nakl-r65-1', bolt: 'bs-m27-160',
   concretePlate: 'p-2kb65', woodPlate: 'p-d65', spike: spikes[0], spikes: '5', ends: 1 as 0 | 1 | 2,
 }
