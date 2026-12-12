@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   FiArrowLeft,
   FiArrowRight,
+  FiChevronsRight,
   FiChevronsUp,
+  FiCoffee,
   FiFlag,
   FiHeart,
   FiPause,
@@ -17,12 +19,16 @@ import {
   SUTKI,
   NEDELYA,
   HZ,
+  RAZGON,
+  SCHIT_KOFE,
   KOMANDY,
   imyaIgroka,
   mnozhitel,
   novayaIgra,
   rezultat,
+  schitKofe,
   shag,
+  temp,
   upravlyat,
   type Igra,
   type Komanda,
@@ -47,7 +53,7 @@ const klavishi: Record<string, Komanda> = {
   KeyS: 'tormoz',
 }
 const znaki: Partial<Record<Signal, string>> = {
-  kofe: '☕ Кофе! Разгон и монеты ×2',
+  kofe: `Кофе! Непробиваемый щит на ${SCHIT_KOFE} с`,
   udar: 'Удар! −1 жизнь',
   maslo: 'Масло! Занос',
   obgon: 'Перелёт +120',
@@ -73,7 +79,9 @@ function pokazateli(g: Igra) {
     zhizni: g.zhizni,
     monety: g.monety,
     den: g.den,
+    temp: (Math.floor(temp(g) * 100) / 100).toLocaleString('ru-RU'),
     kofe: Math.ceil(g.kofe / HZ),
+    schitKofe: Math.ceil(schitKofe(g) / HZ),
     seriya: mnozhitel(g),
     prolety: g.prolety,
     vremya: Math.floor(g.kadr / HZ),
@@ -290,11 +298,12 @@ export function DorogaIgra() {
       } else {
         while (delta >= 1 / HZ && !g.konec) {
           delta -= 1 / HZ
+          const byloKofe = g.kofe
           shag(g, signal)
           if (!g.konec && (g.kadr % (30 * HZ) === 0 || reys.current.inputs.length >= 400)) {
             zapomnit(reys.current, g.kadr)
           }
-          if (g.kadr % 5 === 0) setSchet(pokazateli(g))
+          if (g.kadr % 5 === 0 || (byloKofe !== g.kofe && g.kofe % HZ === 0)) setSchet(pokazateli(g))
           if (g.kadr === doKadrov) setPodskazka('')
         }
         pokazat()
@@ -354,8 +363,7 @@ export function DorogaIgra() {
     setGromko(!gromko)
   }
   const signalBonus = [
-    schet.kofe ? '☕ ×2 · ' + schet.kofe + ' с' : '',
-    schet.schit ? 'Щит' : '',
+    schet.schit && !schet.schitKofe ? 'Щит' : '',
     schet.krylya ? 'Полёт ' + schet.krylya + ' с' : '',
     schet.magnit ? 'Магнит ' + schet.magnit + ' с' : '',
     schet.nitro ? 'Турбо ' + schet.nitro + ' с' : schet.gaz ? 'Разгон' : schet.tormoz ? 'Торможение' : '',
@@ -402,8 +410,8 @@ export function DorogaIgra() {
                 РЕЙС <i>1500</i>
               </h3>
               <p>
-                Проезжайте по 1 500 км в сутки, пока есть жизни. Объезжайте препятствия и ловите кофе по
-                понедельникам!
+                Езжайте по 1 500 км в сутки, пока есть жизни. За {RAZGON} секунд скорость удвоится. Ловите кофе по
+                понедельникам, чтобы разогнаться до ×4!
               </p>
               <label htmlFor="reys-nick">Имя игрока</label>
               <div className="reys-forma">
@@ -478,9 +486,28 @@ export function DorogaIgra() {
                 ))}
               </div>
               {edem && (
-                <div className="reys-signal" role="status">
-                  {podskazka || signalBonus}
-                </div>
+                <>
+                  <div className="reys-temp">
+                    <b aria-label={'Скорость ×' + schet.temp}>
+                      <FiChevronsRight aria-hidden />×{schet.temp}
+                    </b>
+                    {!!schet.kofe && (
+                      <span aria-label={'Кофе, осталось ' + schet.kofe + ' с'}>
+                        <FiCoffee aria-hidden />
+                        {schet.kofe} с
+                      </span>
+                    )}
+                    {!!schet.schitKofe && (
+                      <span aria-label={'Непробиваемый щит, осталось ' + schet.schitKofe + ' с'}>
+                        <FiShield aria-hidden />
+                        {schet.schitKofe} с
+                      </span>
+                    )}
+                  </div>
+                  <div className="reys-signal" role="status">
+                    {podskazka || signalBonus}
+                  </div>
+                </>
               )}
             </>
           )}
