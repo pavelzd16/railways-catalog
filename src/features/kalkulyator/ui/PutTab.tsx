@@ -1,3 +1,4 @@
+import { CalculatorDrawing } from '@/entities/drawings/Related'
 import { useState } from 'react'
 import { FiChevronDown, FiRotateCcw, FiSliders } from 'react-icons/fi'
 import { Input } from '@/shared/ui/Input'
@@ -118,6 +119,7 @@ export function PutTab() {
           {[['Рельсы, шт.', rows[0].sht], ['Шпалы, шт.', rows[1].sht], ['Стыки, шт.', data.joints]].map(([label, n]) =>
             <div key={label}><dt>{label}</dt><dd>{fmt(Number(n))}</dd></div>)}
         </dl>
+        <CalculatorDrawing id={form.rail} />
         <div className="track-cost">
           <div aria-live="polite">
             <p className="text-sm text-muted-foreground">Предварительная стоимость</p>

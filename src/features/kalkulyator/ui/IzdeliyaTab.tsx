@@ -1,3 +1,4 @@
+import { CalculatorDrawing } from '@/entities/drawings/Related'
 import { useState } from 'react'
 import { Input } from '@/shared/ui/Input'
 import { GRUPPY, IZDELIYA, izdelie } from '../model/dannye.ts'
@@ -80,6 +81,7 @@ export function IzdeliyaTab() {
               Масса теоретическая, по номинальным размерам изделия. При пересчёте веса в штуки
               число округляется вниз до целого.
             </p>
+            <CalculatorDrawing id={id} />
           </>
         ) : (
           <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">

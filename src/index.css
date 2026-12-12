@@ -197,6 +197,9 @@ button:disabled {
   min-height: 0;
   overflow: hidden;
 }
+.site-header:not(.is-scrolled) .header-meta > div:has(details[open]) {
+  overflow: visible;
+}
 .site-header.is-scrolled {
   background: hsl(var(--foreground));
   color: white;

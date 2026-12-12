@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { references } from '../header/model/references'
 import { Link } from 'react-router'
 import { MessengerLinks } from '@/shared/ui/MessengerLinks'
 import { CopyButton, CopyValue } from '@/shared/ui/CopyButton'
@@ -14,9 +15,7 @@ import { PARTNER_CARD_FILENAME, PARTNER_CARD_URL } from '@/widgets/requisites/Re
 const companyLinks = [
   ['Услуги', '/services'],
   ['Доставка', '/delivery'],
-  ['Калькулятор', '/calculator'],
-  ['Статьи', '/stati'],
-  ['ГОСТы и нормативы', '/normativ'],
+  ...references,
   ['Частые вопросы', '/faq'],
   ['О компании', '/about'],
   ['Контакты', '/contacts'],

@@ -1,3 +1,4 @@
+import { ReferenceMenu } from './ReferenceMenu'
 import { useEffect, useRef, useState } from 'react'
 import { FiMenu, FiShoppingCart } from 'react-icons/fi'
 import { Link, NavLink } from 'react-router'
@@ -14,8 +15,6 @@ import { HeaderContacts } from './HeaderContacts'
 const links = [
   ['Услуги', '/services'],
   ['Доставка', '/delivery'],
-  ['Калькулятор', '/calculator'],
-  ['Статьи', '/stati'],
   ['О компании', '/about'],
   ['Контакты', '/contacts'],
 ]
@@ -79,7 +78,7 @@ export function Header() {
               aria-label="Основная навигация"
               className="hidden items-center divide-x divide-foreground/25 lg:flex"
             >
-              {links.filter(([, to]) => to !== '/calculator').map(([label, to]) => (
+              {links.map(([label, to]) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -90,6 +89,7 @@ export function Header() {
                   {label}
                 </NavLink>
               ))}
+              {!scrolled && <ReferenceMenu />}
             </nav>
             <div className="hidden shrink-0 items-center gap-5 md:flex">
               <span className="whitespace-nowrap">Пн–Пт, 8:00–17:00</span>

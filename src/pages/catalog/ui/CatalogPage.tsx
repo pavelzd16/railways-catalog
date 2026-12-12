@@ -1,3 +1,5 @@
+import { categoryComparison } from '@/entities/drawings/library'
+import { FiColumns } from 'react-icons/fi'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useCatalog } from '../model/use-catalog'
 import { catalogPath } from '@/shared/seo/route-data'
@@ -87,6 +89,7 @@ export function CatalogPage() {
     ? categoryTexts[catalogPath(category, subcategorySlug)]
     : undefined
   const pageText = pagination.page <= 1 ? text : undefined
+  const comparison = categoryComparison(category, subcategorySlug)
   const foundCount = showingOtherSections
     ? `Найдено в других разделах: ${pagination.total}`
     : siteSearch
@@ -104,6 +107,8 @@ export function CatalogPage() {
               (siteSearch ? `Результаты поиска «${siteSearch}»` : 'Каталог материалов')}
           </h1>
           {pageText && <CategoryIntro text={pageText} />}
+          {comparison && <Link className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 font-bold text-primary hover:border-primary"
+            to={comparison}><FiColumns aria-hidden />Сравнить размеры профилей</Link>}
           {category === craneFastenerCategorySlug && !subcategorySlug && pagination.page <= 1 && !filterValue.search && (
             <Link to={craneFastenerNativePath} className="mt-4 inline-block rounded-md border border-border px-4 py-3 font-semibold text-primary hover:border-primary">
               {craneFastenerTitle} →

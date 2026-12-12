@@ -1,3 +1,4 @@
+import { CalculatorDrawing } from '@/entities/drawings/Related'
 import { useState } from 'react'
 import { Input } from '@/shared/ui/Input'
 import { DLINY_RELSA, RELSY, rels } from '../model/dannye.ts'
@@ -84,6 +85,7 @@ export function RelsyTab() {
               Масса теоретическая, по номинальным размерам профиля. Фактический вес партии указывается
               в документах завода-изготовителя.
             </p>
+            <CalculatorDrawing id={relsId} />
           </>
         ) : (
           <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">

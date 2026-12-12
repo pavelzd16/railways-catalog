@@ -1,3 +1,5 @@
+import { RelatedDrawings } from '@/entities/drawings/Related'
+import { normDrawings } from '@/entities/drawings/bindings'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { FiBookOpen } from 'react-icons/fi'
@@ -135,6 +137,8 @@ export function NormativView({ document }: { document: NormDocumentFull }) {
               {faqAfter < blocks.length && (
                 <div className="stati-body-rest">{blocks.slice(faqAfter).map((block, index) => renderBlock(block, faqAfter + index))}</div>
               )}
+
+              <RelatedDrawings title="Чертежи по этому ГОСТу" items={normDrawings(document.slug, document.status)} />
 
               {document.relatedProducts.length > 0 && (
                 <section aria-labelledby="normativ-products-title" className="mt-12">

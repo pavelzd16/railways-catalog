@@ -1,3 +1,6 @@
+import { Link } from 'react-router'
+import { drawingPath } from '@/entities/drawings/library'
+import { railDrawing } from '../model/rail-drawings'
 import { fitDocuments, type FastenerItem } from '../model/crane-fastener-markings'
 import { compareFastenerLabels, fitConditionLabel, itemRailProfiles } from '../model/crane-fastener-profile-fit'
 import { RailProfileMatches } from './RailProfileMatches'
@@ -12,6 +15,12 @@ export function FastenerSelectionTables() {
       <RailProfileMatches />
     </section>
   )
+}
+
+function ProfileName({ label }: { label: string }) {
+  const d = railDrawing(label)
+  return d ? <Link className="text-primary underline underline-offset-2" to={drawingPath(d)}
+    title={'Чертёж ' + d.code}>{label}</Link> : label
 }
 
 export function FastenerProductTables({ item }: { item: FastenerItem }) {
@@ -33,7 +42,7 @@ export function FastenerProductTables({ item }: { item: FastenerItem }) {
               <tbody>
                 {profiles.map(({ key, label, sources }) => (
                   <tr key={key} className="border-t border-border align-top">
-                    <th scope="row" className="p-3 font-semibold">{label}</th>
+                    <th scope="row" className="p-3 font-semibold"><ProfileName label={label} /></th>
                     <td className="p-3">
                       {[...sources].map(([doc, conditions]) => (
                         <p key={doc} className="mb-2 last:mb-0">

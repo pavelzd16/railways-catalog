@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { drawingPath } from '@/entities/drawings/library'
+import type { Drawing } from '@/entities/drawings/types'
+import { drawingFittings, fittingsFor, railDrawing } from '../model/rail-drawings'
 import { productPath } from '@/shared/seo/route-data'
 import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
 import { Button } from '@/shared/ui/Button'
@@ -22,7 +25,9 @@ function matchesMount(condition: string, mount: string) {
   return !mount || installation === mount || (mount === 'with' && (installation === 'with6' || installation === 'with7'))
 }
 
-export function RailProfileMatches() {
+export function RailProfileMatches({ drawing }: { drawing?: Drawing } = {}) {
+  const [type, setType] = useState('')
+  const [marking, setMarking] = useState('')
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState('')
   const [brand, setBrand] = useState('')
@@ -31,14 +36,18 @@ export function RailProfileMatches() {
   const key = searchKey(query)
   const profiles = railFitProfiles.filter(profile => profile.key.includes(key))
   const profile = profiles.find(option => option.key === (selection || key))
-  const items = profile ? [...profile.items] : []
-  const brands = [...new Set(items.map(([item]) => item.brand))].sort(compareFastenerLabels)
+  const linked = profile && railDrawing(profile.key)
+  const items = drawing ? drawingFittings(drawing) : fittingsFor(profile ? [profile] : [])
+  const brands = [...new Set(items.map(({ item }) => item.brand))].sort(compareFastenerLabels)
+  const pads = items.filter(({ item }) => item.type === 'pad').length
+  const filter = searchKey(marking)
   const rows = items
-    .filter(([item]) => !brand || item.brand === brand)
-    .map(([item, sources]) => ({
+    .filter(({ item }) => (!brand || item.brand === brand) && (!type || item.type === type)
+      && searchKey(item.brand + item.code).includes(filter))
+    .map(({ item, sources }) => ({
       item,
-      sources: [...sources]
-        .map(([doc, conditions]) => ({ doc, conditions: [...conditions].filter(condition => matchesMount(condition, mount)) }))
+      sources: sources
+        .map(source => ({ ...source, conditions: source.conditions.filter(condition => matchesMount(condition, mount)) }))
         .filter(({ conditions }) => conditions.length),
     }))
     .filter(({ sources }) => sources.length)
@@ -46,44 +55,66 @@ export function RailProfileMatches() {
 
   return (
     <div className="mt-4">
-      <div className="grid gap-3 text-sm sm:grid-cols-2 2xl:grid-cols-4">
-        <label className="grid gap-1">
-          Найти профиль
-          <input type="search" value={query} placeholder="Например, A100 или QU120" className={control} onChange={event => {
-            setQuery(event.target.value)
-            setSelection('')
-            setBrand('')
-          }} />
-        </label>
-        <label className="grid gap-1">
-          Профиль рельса
-          <select className={control} value={profile?.key ?? ''} onChange={event => {
-            setSelection(event.target.value)
-            setBrand('')
-          }}>
-            <option value="">{profiles.length ? 'Выберите профиль' : 'Профиль не найден'}</option>
-            {profiles.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
-          </select>
-        </label>
+      {drawing && <p className="mb-4 text-sm leading-6">
+        Прижимов — {items.length - pads}. {pads ? 'Подрельсовых прокладок — ' + pads + '.' : 'В таблицах нет отдельных марок прокладок для этого профиля.'}
+        {' '}Для каждой позиции приведены условия из её техлиста. Перед заказом сверьте исполнение рельса и узла крепления с проектом.
+      </p>}
+      <div className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
+        {drawing ? <>
+          <label className="grid gap-1">
+            Поиск по маркировке
+            <input type="search" value={marking} placeholder="Марка или код" className={control} onChange={event => setMarking(event.target.value)} />
+          </label>
+          <label className="grid gap-1">
+            Вид крепления
+            <select className={control} value={type} onChange={event => { setType(event.target.value); setMount('') }}>
+              <option value="">Все виды</option>
+              {Object.entries(fastenerTypes).filter(([id]) => items.some(({ item }) => item.type === id))
+                .map(([id, value]) => <option key={id} value={id}>{value.label}</option>)}
+            </select>
+          </label>
+        </> : <>
+          <label className="grid gap-1">
+            Найти профиль
+            <input type="search" value={query} placeholder="Например, A100 или QU120" className={control} onChange={event => {
+              setQuery(event.target.value)
+              setSelection('')
+              setBrand('')
+            }} />
+          </label>
+          <label className="grid gap-1">
+            Профиль рельса
+            <select className={control} value={profile?.key ?? ''} onChange={event => {
+              setSelection(event.target.value)
+              setBrand('')
+            }}>
+              <option value="">{profiles.length ? 'Выберите профиль' : 'Профиль не найден'}</option>
+              {profiles.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
+            </select>
+          </label>
+        </>}
         <label className="grid gap-1">
           Марка
-          <select className={control} value={brand} disabled={!profile} onChange={event => setBrand(event.target.value)}>
+          <select className={control} value={brand} disabled={!drawing && !profile} onChange={event => setBrand(event.target.value)}>
             <option value="">Все марки</option>
             {brands.map(name => <option key={name}>{name}</option>)}
           </select>
         </label>
         <label className="grid gap-1">
           Условия монтажа
-          <select className={control} value={mount} disabled={!profile} onChange={event => setMount(event.target.value)}>
-            {mountOptions.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+          <select className={control} value={mount} disabled={(!drawing && !profile) || type === 'pad'} onChange={event => setMount(event.target.value)}>
+            {mountOptions.filter(([value]) => !drawing || value !== 'rail').map(([value, name]) => <option key={value} value={value}>{name}</option>)}
           </select>
         </label>
       </div>
-      {profile && (
+      {(drawing || profile) && (
         <div className="mt-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm" role="status">{profile.label} · найдено позиций: {rows.length}</p>
-            <Button type="button" onClick={() => setRequestProfile(profile.label)}>Запросить подбор</Button>
+            <p className="text-sm" role="status">{drawing?.code ?? profile?.label} · найдено позиций: {rows.length}</p>
+            {!drawing && linked && <Link className="font-semibold text-primary hover:underline" to={drawingPath(linked)}>Чертёж {linked.code} →</Link>}
+            {drawing && (type || brand || marking || mount) && <button type="button" className="font-bold text-primary hover:underline"
+              onClick={() => { setType(''); setMarking(''); setMount(''); setBrand('') }}>Сбросить фильтры</button>}
+            {!drawing && profile && <Button type="button" onClick={() => setRequestProfile(profile.label)}>Запросить подбор</Button>}
           </div>
           {rows.length ? (
             <ul aria-label="Результаты подбора" className="max-h-[34rem] divide-y divide-border overflow-auto rounded-lg border border-border">
@@ -98,10 +129,10 @@ export function RailProfileMatches() {
                       <p className="mt-1 text-xs text-muted-foreground">{type.label}</p>
                     </div>
                     <ul className="min-w-0 space-y-2">
-                      {sources.map(({ doc, conditions }) => (
-                        <li key={doc}>
+                      {sources.map(({ label, doc, conditions }) => (
+                        <li key={label + '|' + doc}>
                           <p>{conditions.sort(compareFastenerLabels).map(fitConditionLabel).join('; ')}</p>
-                          <p className="mt-0.5 text-xs text-muted-foreground">{fitDocuments[doc].title}</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">{drawing && <b>{label} · </b>}{fitDocuments[doc].title}</p>
                         </li>
                       ))}
                     </ul>
