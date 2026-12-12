@@ -298,7 +298,9 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
               className="inline-flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-current/40 px-3 text-sm font-bold text-primary hover:bg-muted peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-50"
             >
               <FiPaperclip className="shrink-0" aria-hidden="true" />
-              <span className={file ? 'truncate' : 'py-1.5'}>{file?.name ?? (quote ? 'Прикрепить ТЗ, смету или спецификацию' : 'Прикрепить файл')}</span>
+              <span className={file ? 'truncate' : 'py-1.5'}>
+                {file?.name ?? (quote ? 'Прикрепить ТЗ, смету или спецификацию (необязательно)' : 'Прикрепить файл')}
+              </span>
             </label>
             {(file || fileError) && (
               <button type="button" onClick={clearFile} aria-label="Убрать файл" className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted" disabled={isSubmitting}>
@@ -307,7 +309,7 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
             )}
           </div>
           <p id={`${uid}-file-hint`} className="mt-1.5 text-xs text-muted-foreground">
-            {quote && 'Необязательно · '}{FILE_EXTENSIONS.join(', ').toUpperCase()} · до {MAX_FILE_MB} МБ
+            {FILE_EXTENSIONS.join(', ').toUpperCase()} · до {MAX_FILE_MB} МБ
           </p>
           {fileError && <p id={`${uid}-file-error`} className="mt-1 text-xs text-destructive" role="alert">{fileError}</p>}
         </div>
@@ -316,7 +318,7 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
       {quote ? (
         <details ref={extraContacts} className="group">
           <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-2 rounded text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
-            Имя и почта (необязательно)
+            Имя и почта
             <FiChevronDown className="transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="grid gap-3 pb-2 pt-1 sm:grid-cols-2 sm:gap-4">
