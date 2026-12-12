@@ -29,13 +29,14 @@ export interface Gorod {
   nazvanie: string
   dolgota: number
   shirota: number
-  podpis: StoronaPodpisi
+  /** Без постоянной подписи город и его маршрут раскрываются при выборе. */
+  podpis?: StoronaPodpisi
   sklady: string[]
   izgib?: Record<string, number>
   /** Город вплотную к складу: отдельной точки и дуги на карте нет. */
   ryadomSoSkladom?: string
-  /** Срок доставки из Казани (со склада в Зеленодольске) — со слов менеджера, 26.09.2026. */
-  srok?: string
+  /** Примерное расстояние по дорогам от Зеленодольска. */
+  km: number
 }
 
 export interface Region {
@@ -73,60 +74,105 @@ export const SKLADY: Sklad[] = [
 const Z = 'zelenodolsk'
 const E = 'ekaterinburg'
 
+// Срок в пути после отгрузки. Каждая начатая часть дня считается за целый день.
+export const PROBEG = { min: 700, max: 800 }
+
+export function srokDostavki(km: number): string {
+  const ot = Math.ceil(km / PROBEG.max)
+  const doDney = Math.ceil(km / PROBEG.min)
+  const chislo = ot === doDney ? String(ot) : `${ot}–${doDney}`
+  const ostatok = doDney % 100
+  const edinicy = doDney % 10
+  if (ostatok >= 11 && ostatok <= 14) return `${chislo} дней`
+  if (edinicy === 1) return `${chislo} день`
+  return `${chislo} ${edinicy >= 2 && edinicy <= 4 ? 'дня' : 'дней'}`
+}
+
+// Расстояния между центрами городов от Зеленодольска по дорогам, округлены до км.
+// OSRM Table (driving), данные © OpenStreetMap contributors, 13.12.2026.
 export const REGIONY: Region[] = [
   {
     nazvanie: 'Центральная Россия',
     goroda: [
-      { id: 'moskva', nazvanie: 'Москва', dolgota: 37.617, shirota: 55.756, podpis: 'sverhu', sklady: [Z], izgib: { [Z]: 0.32 }, srok: '2 дня' },
-      { id: 'voronezh', nazvanie: 'Воронеж', dolgota: 39.2, shirota: 51.672, podpis: 'sleva', sklady: [Z], izgib: { [Z]: -0.1 }, srok: '2–3 дня' },
-      { id: 'smolensk', nazvanie: 'Смоленск', dolgota: 32.045, shirota: 54.782, podpis: 'sleva', sklady: [Z], izgib: { [Z]: -0.12 }, srok: '2–3 дня' },
-      { id: 'bryansk', nazvanie: 'Брянск', dolgota: 34.364, shirota: 53.243, podpis: 'sleva', sklady: [Z], izgib: { [Z]: -0.16 }, srok: '2–3 дня' },
+      { id: 'balashiha', nazvanie: 'Балашиха', km: 765, dolgota: 37.938, shirota: 55.797, sklady: [Z] },
+      { id: 'bryansk', nazvanie: 'Брянск', km: 1185, dolgota: 34.364, shirota: 53.243, sklady: [Z], izgib: { [Z]: -0.16 } },
+      { id: 'voronezh', nazvanie: 'Воронеж', km: 991, dolgota: 39.2, shirota: 51.672, sklady: [Z], podpis: 'sleva', izgib: { [Z]: -0.1 } },
+      { id: 'moskva', nazvanie: 'Москва', km: 798, dolgota: 37.617, shirota: 55.756, sklady: [Z], podpis: 'sverhu', izgib: { [Z]: 0.32 } },
+      { id: 'ryazan', nazvanie: 'Рязань', km: 747, dolgota: 39.736, shirota: 54.63, sklady: [Z] },
+      { id: 'smolensk', nazvanie: 'Смоленск', km: 1196, dolgota: 32.045, shirota: 54.782, sklady: [Z], izgib: { [Z]: -0.12 } },
+      { id: 'yaroslavl', nazvanie: 'Ярославль', km: 717, dolgota: 39.894, shirota: 57.626, sklady: [Z] },
     ],
   },
   {
     nazvanie: 'Северо-Запад',
     goroda: [
-      { id: 'peterburg', nazvanie: 'Санкт-Петербург', dolgota: 30.316, shirota: 59.939, podpis: 'sprava', sklady: [Z], srok: '2–3 дня' },
-    ],
-  },
-  {
-    nazvanie: 'Поволжье и Приуралье',
-    goroda: [
-      { id: 'kazan', nazvanie: 'Казань', dolgota: 49.106, shirota: 55.796, podpis: 'sprava', sklady: [Z], ryadomSoSkladom: Z },
-      { id: 'nizhniy', nazvanie: 'Нижний Новгород', dolgota: 44.002, shirota: 56.327, podpis: 'snizu', sklady: [Z], srok: '1–2 дня' },
-      { id: 'samara', nazvanie: 'Самара', dolgota: 50.1, shirota: 53.195, podpis: 'sprava', sklady: [Z], srok: '1–2 дня' },
-      { id: 'ufa', nazvanie: 'Уфа', dolgota: 55.958, shirota: 54.735, podpis: 'sleva', sklady: [Z, E], srok: '1–2 дня' },
-      { id: 'perm', nazvanie: 'Пермь', dolgota: 56.229, shirota: 58.01, podpis: 'sverhu', sklady: [Z, E], srok: '2 дня' },
-    ],
-  },
-  {
-    nazvanie: 'Юг России',
-    goroda: [
-      { id: 'rostov', nazvanie: 'Ростов-на-Дону', dolgota: 39.718, shirota: 47.222, podpis: 'sprava', sklady: [Z], izgib: { [Z]: -0.14 }, srok: '3 дня' },
-      { id: 'krasnodar', nazvanie: 'Краснодар', dolgota: 38.975, shirota: 45.035, podpis: 'sleva', sklady: [Z], izgib: { [Z]: 0.3 }, srok: '3–4 дня' },
-      { id: 'volgograd', nazvanie: 'Волгоград', dolgota: 44.516, shirota: 48.708, podpis: 'sleva', sklady: [Z], srok: '2–3 дня' },
-      { id: 'astrahan', nazvanie: 'Астрахань', dolgota: 48.033, shirota: 46.348, podpis: 'sprava', sklady: [Z], izgib: { [Z]: -0.16 }, srok: '3 дня' },
+      { id: 'peterburg', nazvanie: 'Санкт-Петербург', km: 1484, dolgota: 30.316, shirota: 59.939, sklady: [Z], podpis: 'sprava' },
     ],
   },
   {
     nazvanie: 'Урал',
     goroda: [
-      { id: 'ekaterinburg', nazvanie: 'Екатеринбург', dolgota: 60.605, shirota: 56.838, podpis: 'sverhu', sklady: [Z], srok: '2 дня' },
-      { id: 'chelyabinsk', nazvanie: 'Челябинск', dolgota: 61.403, shirota: 55.16, podpis: 'snizu', sklady: [Z, E], srok: '2 дня' },
+      { id: 'ekaterinburg', nazvanie: 'Екатеринбург', km: 913, dolgota: 60.605, shirota: 56.838, sklady: [Z] },
+      { id: 'tyumen', nazvanie: 'Тюмень', km: 1240, dolgota: 65.535, shirota: 57.153, sklady: [Z] },
+      { id: 'chelyabinsk', nazvanie: 'Челябинск', km: 990, dolgota: 61.403, shirota: 55.16, sklady: [Z, E] },
+    ],
+  },
+  {
+    nazvanie: 'Поволжье и Приуралье',
+    goroda: [
+      { id: 'izhevsk', nazvanie: 'Ижевск', km: 412, dolgota: 53.205, shirota: 56.852, sklady: [Z] },
+      { id: 'kazan', nazvanie: 'Казань', km: 42, dolgota: 49.106, shirota: 55.796, sklady: [Z], ryadomSoSkladom: Z },
+      { id: 'chelny', nazvanie: 'Набережные Челны', km: 290, dolgota: 52.396, shirota: 55.744, sklady: [Z] },
+      { id: 'nizhniy', nazvanie: 'Нижний Новгород', km: 352, dolgota: 44.002, shirota: 56.327, sklady: [Z] },
+      { id: 'orenburg', nazvanie: 'Оренбург', km: 769, dolgota: 55.101, shirota: 51.768, sklady: [Z] },
+      { id: 'perm', nazvanie: 'Пермь', km: 627, dolgota: 56.229, shirota: 58.01, sklady: [Z, E] },
+      { id: 'samara', nazvanie: 'Самара', km: 419, dolgota: 50.1, shirota: 53.195, sklady: [Z] },
+      { id: 'saratov', nazvanie: 'Саратов', km: 674, dolgota: 46.035, shirota: 51.533, sklady: [Z] },
+      { id: 'tolyatti', nazvanie: 'Тольятти', km: 394, dolgota: 49.419, shirota: 53.509, sklady: [Z] },
+      { id: 'ulyanovsk', nazvanie: 'Ульяновск', km: 228, dolgota: 48.402, shirota: 54.315, sklady: [Z] },
+      { id: 'ufa', nazvanie: 'Уфа', km: 579, dolgota: 55.958, shirota: 54.735, sklady: [Z, E] },
     ],
   },
   {
     nazvanie: 'Сибирь',
     goroda: [
-      { id: 'novosibirsk', nazvanie: 'Новосибирск', dolgota: 82.92, shirota: 55.03, podpis: 'sverhu', sklady: [Z, E], izgib: { [E]: -0.08 }, srok: '4–5 дней' },
-      { id: 'omsk', nazvanie: 'Омск', dolgota: 73.368, shirota: 54.989, podpis: 'snizu', sklady: [Z, E], izgib: { [Z]: 0.26, [E]: 0.1 }, srok: '3–4 дня' },
-      { id: 'krasnoyarsk', nazvanie: 'Красноярск', dolgota: 92.867, shirota: 56.009, podpis: 'sverhu', sklady: [Z, E], izgib: { [Z]: 0.12 }, srok: '5–6 дней' },
+      { id: 'barnaul', nazvanie: 'Барнаул', km: 2760, dolgota: 83.777, shirota: 53.348, sklady: [Z] },
+      { id: 'irkutsk', nazvanie: 'Иркутск', km: 4299, dolgota: 104.28, shirota: 52.287, sklady: [Z], podpis: 'snizu', izgib: { [Z]: -0.09 } },
+      { id: 'kemerovo', nazvanie: 'Кемерово', km: 2735, dolgota: 86.088, shirota: 55.355, sklady: [Z] },
+      { id: 'krasnoyarsk', nazvanie: 'Красноярск', km: 3246, dolgota: 92.867, shirota: 56.009, sklady: [Z, E], podpis: 'sprava', izgib: { [Z]: 0.27, [E]: 0.3 } },
+      { id: 'novokuznetsk', nazvanie: 'Новокузнецк', km: 2840, dolgota: 87.136, shirota: 53.757, sklady: [Z] },
+      { id: 'novosibirsk', nazvanie: 'Новосибирск', km: 2477, dolgota: 82.92, shirota: 55.03, sklady: [Z, E], podpis: 'snizu', izgib: { [Z]: 0.16, [E]: -0.08 } },
+      { id: 'omsk', nazvanie: 'Омск', km: 1826, dolgota: 73.368, shirota: 54.989, sklady: [Z, E], podpis: 'snizu', izgib: { [Z]: 0.26, [E]: 0.1 } },
+      { id: 'tomsk', nazvanie: 'Томск', km: 2727, dolgota: 84.974, shirota: 56.485, sklady: [Z] },
+    ],
+  },
+  {
+    nazvanie: 'Дальний Восток',
+    goroda: [
+      { id: 'vladivostok', nazvanie: 'Владивосток', km: 7978, dolgota: 131.885, shirota: 43.116, sklady: [Z], podpis: 'snizu', izgib: { [Z]: -0.38 } },
+      { id: 'habarovsk', nazvanie: 'Хабаровск', km: 7489, dolgota: 135.071, shirota: 48.48, sklady: [Z], podpis: 'sverhu', izgib: { [Z]: 0.29 } },
+    ],
+  },
+  {
+    nazvanie: 'Юг России',
+    goroda: [
+      { id: 'astrahan', nazvanie: 'Астрахань', km: 1475, dolgota: 48.033, shirota: 46.348, sklady: [Z], izgib: { [Z]: -0.16 } },
+      { id: 'volgograd', nazvanie: 'Волгоград', km: 1045, dolgota: 44.516, shirota: 48.708, sklady: [Z] },
+      { id: 'krasnodar', nazvanie: 'Краснодар', km: 1725, dolgota: 38.975, shirota: 45.035, sklady: [Z], podpis: 'sleva', izgib: { [Z]: 0.3 } },
+      { id: 'mahachkala', nazvanie: 'Махачкала', km: 1874, dolgota: 47.505, shirota: 42.984, sklady: [Z], podpis: 'snizu', izgib: { [Z]: -0.35 } },
+      { id: 'rostov', nazvanie: 'Ростов-на-Дону', km: 1456, dolgota: 39.718, shirota: 47.222, sklady: [Z], izgib: { [Z]: -0.14 } },
+      { id: 'sevastopol', nazvanie: 'Севастополь', km: 2162, dolgota: 33.525, shirota: 44.616, sklady: [Z] },
+      { id: 'stavropol', nazvanie: 'Ставрополь', km: 1605, dolgota: 41.969, shirota: 45.044, sklady: [Z] },
     ],
   },
   {
     nazvanie: 'Казахстан',
     goroda: [
-      { id: 'astana', nazvanie: 'Астана', dolgota: 71.449, shirota: 51.169, podpis: 'snizu', sklady: [Z, E], izgib: { [Z]: -0.14, [E]: -0.16 }, srok: '3–4 дня' },
+      { id: 'aktobe', nazvanie: 'Актобе', km: 1040, dolgota: 57.167, shirota: 50.283, sklady: [Z] },
+      { id: 'almaty', nazvanie: 'Алматы', km: 3177, dolgota: 76.945, shirota: 43.239, sklady: [Z], podpis: 'sprava', izgib: { [Z]: 0.12 } },
+      { id: 'astana', nazvanie: 'Астана', km: 1943, dolgota: 71.449, shirota: 51.169, sklady: [Z, E], podpis: 'sleva', izgib: { [Z]: -0.14, [E]: -0.16 } },
+      { id: 'karaganda', nazvanie: 'Караганда', km: 2169, dolgota: 73.102, shirota: 49.806, sklady: [Z] },
+      { id: 'shymkent', nazvanie: 'Шымкент', km: 2566, dolgota: 69.59, shirota: 42.317, sklady: [Z], podpis: 'sleva', izgib: { [Z]: -0.28 } },
     ],
   },
 ]

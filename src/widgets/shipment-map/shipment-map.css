@@ -260,22 +260,47 @@
   font-weight: 800;
 }
 
-/* Срок доставки у выбранного города */
-.karta-podpis--gorod small {
+/* Выбранный город всегда читается, даже когда несколько точек почти совпадают. */
+.karta-vybor {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  pointer-events: none;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
+  background: hsl(var(--background) / 0.96);
+  padding: 0.5rem 0.875rem;
+  line-height: 1.4;
+  box-shadow: 0 2px 6px hsl(var(--foreground) / 0.1);
+}
+
+.karta-vybor span {
   display: block;
-  font-size: 11px;
-  font-weight: 700;
-  color: hsl(var(--primary));
+  font-size: 0.8125rem;
 }
 
 .karta-podpis--sverhu {
-  transform: translate(-50%, calc(-100% - 9px));
+  transform: translate(-50%, calc(-100% - 19px));
   text-align: center;
 }
 
 .karta-podpis--snizu {
   transform: translate(-50%, 9px);
   text-align: center;
+}
+
+/* Между подписью и Новосибирском оставляем место для точки Барнаула. */
+.karta-podpis--novosibirsk {
+  transform: translate(-50%, min(3.2vw, 48px));
+}
+
+.karta-podpis--novosibirsk::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  height: calc(min(3.2vw, 48px) - 9px);
+  border-left: 1px solid hsl(var(--foreground) / 0.45);
 }
 
 .karta-podpis--sleva {
@@ -292,19 +317,19 @@
   border-radius: 6px;
   background: rgb(255 255 255 / 0.92);
   box-shadow: 0 1px 4px hsl(var(--foreground) / 0.15);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--ton);
   text-shadow: none;
 }
 
-/* Плашка над складом сдвинута вправо: слева от Зеленодольска точка Нижнего Новгорода */
+/* Подписи складов не должны закрывать точки Нижнего Новгорода и Тюмени. */
 .karta-podpis--sklad.karta-podpis--sverhu {
-  transform: translate(-35%, calc(-100% - 18px));
+  transform: translate(-13%, calc(-100% - 31px));
 }
 
 .karta-podpis--sklad.karta-podpis--sprava {
-  transform: translate(16px, -50%);
+  transform: translate(14px, calc(-100% - 10px));
 }
 
 .karta-podpis--sklad small {
@@ -314,14 +339,30 @@
   color: hsl(var(--muted-foreground));
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1023px) {
   .karta-podpis {
     font-size: 10px;
   }
 
-  /* Городов много, подписи сливаются — на карте только подпись выбранного, список ниже */
-  .karta-podpis--gorod:not(.is-aktivnyy) {
+  .karta-podpis--gorod {
     display: none;
+  }
+
+  .karta-vybor {
+    inset: auto 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.5rem;
+    padding: 2px;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .karta-vybor span {
+    font-size: 0.75rem;
   }
 
   /* Плашки складов наезжают на соседей — одно название под точкой */
@@ -341,7 +382,7 @@
   }
 
   .karta-podpis--sklad.karta-podpis--tel-sleva {
-    transform: translate(calc(-100% + 6px), 7px);
+    transform: translate(calc(-100% + 20px), 7px);
   }
 
   .karta-podpis--sklad.karta-podpis--tel-sprava {
@@ -419,10 +460,11 @@
 /* Список городов под картой */
 
 .karta-knopka {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.125rem 0;
+  padding: 0.5rem 0;
   font-size: 0.9375rem;
   text-align: left;
   color: hsl(var(--foreground));
@@ -439,14 +481,15 @@
 
 /* Срок из Казани — цветом склада в Зеленодольске */
 .karta-knopka .karta-knopka-srok {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 700;
   color: hsl(var(--primary));
 }
 
 .karta-knopka:hover,
 .karta-knopka.is-aktivnyy {
-  font-weight: 600;
+  color: hsl(var(--primary));
 }
 
 .karta-knopka.is-skryt {
@@ -463,6 +506,7 @@
 .karta-knopka-sklady {
   display: inline-flex;
   flex: none;
+  width: 18px;
   gap: 2px;
   align-self: flex-start;
   margin-top: 0.45em;
@@ -646,7 +690,16 @@
 .karta--vidno .karta-gorod,
 .karta--vidno .karta-podpis--gorod {
   animation: karta-proyavit 0.45s ease backwards;
-  animation-delay: calc(var(--nomer) * 0.08s + 1.2s);
+  animation-delay: calc(var(--nomer) * 0.04s + 1.2s);
+}
+
+/* Выбранный маршрут показываем сразу, в том числе при прокрутке к карте. */
+.karta .karta-marshrut.is-aktivnyy .karta-liniya,
+.karta .karta-marshrut.is-aktivnyy .karta-shpaly,
+.karta .karta-gorod.is-aktivnyy {
+  animation: none;
+  stroke-dashoffset: 0;
+  opacity: 1;
 }
 
 .karta--vidno .karta-vagon {
