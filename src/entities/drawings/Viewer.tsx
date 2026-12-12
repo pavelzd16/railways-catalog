@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { FiDownload, FiMaximize2, FiMinus, FiPlus, FiX, FiArrowUpRight } from 'react-icons/fi'
+import { FiBox, FiDownload, FiMaximize2, FiMinus, FiPlus, FiX, FiArrowUpRight } from 'react-icons/fi'
 import { Link } from 'react-router'
-import { drawingPath, filePath } from './library'
+import { drawingPath, filePath, hasModel, modelPath } from './library'
 import type { Drawing, Sheet } from './types'
 import type { ProductSheet } from './bindings'
 import './drawings.css'
@@ -57,6 +57,7 @@ export function Viewer({ drawing, sheet, children, compact = false }: {
       {compact
         ? <Link to={drawingPath(drawing) + (sheet.id.endsWith('-podoshva') ? '?vid=podoshva' : '')}>Все размеры <FiArrowUpRight aria-hidden /></Link>
         : <a href={filePath(sheet.id)} download={sheet.id + '.svg'}><FiDownload aria-hidden />SVG</a>}
+      {compact && hasModel(drawing) && <Link to={modelPath(drawing, sheet.id)}><FiBox aria-hidden />3D</Link>}
       {pdf}
     </div>
     <dialog ref={box} aria-label={title} className="sheet-reader">

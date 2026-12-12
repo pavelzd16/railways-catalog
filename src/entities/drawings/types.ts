@@ -11,13 +11,17 @@ export interface Sheet {
 
 export interface Drawing {
   slug: string
-  group: 'Профили' | 'Отверстия' | 'Накладки' | 'Болты' | 'Гайки'
+  group: 'Профили' | 'Отверстия' | 'Накладки' | 'Болты' | 'Гайки' | 'Подкладки' | 'Узлы'
+  parts?: Dimension[]
+  kitUrl?: string
+  sku?: string
   code: string
   kind: string
   subtitle: string
   heading: string
-  family?: 'Магистральные' | 'Крановые' | 'Рудничные' | 'Узкоколейные'
-  series?: 'A' | 'CR' | 'QU'
+  family?: 'Магистральные' | 'Крановые' | 'Рудничные' | 'Узкоколейные' | 'Трамвайные' | 'Остряковые' | 'Контррельсовые' | 'Промышленные' | 'Лёгкие'
+  series?: 'A' | 'CR' | 'QU' | 'Special' | 'ASCE'
+  estimatedMass?: boolean
   aliases?: string[]
   mass?: number
   norm: string

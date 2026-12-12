@@ -8,7 +8,7 @@ import type { Drawing } from '@/entities/drawings/types'
 
 function mass(d: Drawing) {
   const value = d.mass ?? RELSY.find(r => r.id === d.calculator)?.kgNaM
-  return value?.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 3 }) ?? '—'
+  return value === undefined ? '—' : (d.estimatedMass ? '≈' : '') + value.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
 }
 
 function web(d: Drawing) {
@@ -72,6 +72,7 @@ export function ComparisonPage() {
         </table>
         {pair.some(d => d.code === 'КР70') && <p className="mt-3 text-sm">Для КР70 указаны две толщины шейки, S₁ и S₂.</p>}
         {pair.some(d => d.family === 'Крановые' && !d.series) && <p className="mt-2 text-sm">Для серии КР ширина головки дана по размеру b.</p>}
+        {pair.some(d => d.estimatedMass) && <p className="mt-2 text-sm">У контррельсов приведена расчётная масса и ширина головки с выносом.</p>}
         {pair.some(d => d.series) && <p className="mt-2 text-sm">Сходство размеров не подтверждает взаимозаменяемость профилей. Для подбора креплений проверьте форму полки и условия монтажа.</p>}
       </div>
     </Layout>
