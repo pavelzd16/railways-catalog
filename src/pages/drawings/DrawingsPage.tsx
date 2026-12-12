@@ -1,11 +1,17 @@
 import { Link, useSearchParams, useParams } from 'react-router'
-import { FiArrowRight, FiArrowUpRight, FiBookOpen, FiBox, FiFileText, FiColumns } from 'react-icons/fi'
+import { FiArrowRight, FiArrowUpRight, FiBookOpen, FiBox, FiFileText, FiColumns, FiLayers } from 'react-icons/fi'
 import { Layout } from '@/widgets/Layout'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { useBookmarks } from '@/entities/drawings/saved'
 import { Bookmark, ShareLink } from '@/entities/drawings/Bookmarks'
 import { displayMass, thumbnail, modelSizes, mainSizes } from '@/entities/drawings/explore'
 import { atlasPath, fastenings } from '@/features/fastenings/registry'
+import { clipSlug, craneShortcuts } from '@/entities/drawings/crane-mounts'
+import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
+import { productPath } from '@/shared/seo/route-data'
+import { fastenerTypes } from '../catalog/model/crane-fastener-series'
+import { connectionsFor } from '@/features/connections/options'
+import { ConnectionView } from '@/features/connections/ConnectionView'
 import './library.css'
 import { RailProfileMatches } from '../catalog/ui/RailProfileMatches'
 import { drawings } from '@/entities/drawings/data'
@@ -29,10 +35,13 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
   const bookmarks = useBookmarks()
   const atlas = (d.parts || d.group === 'Подкладки') && fastenings.find(f => f.name === d.code)
   const three = hasModel(d) && params.get('vid') === '3d'
-  const variant = params.get(three ? 'list' : 'vid')
+  const connecting = params.get('vid') === 'kreplenie'
+  const variant = params.get(three || connecting ? 'list' : 'vid')
   const index = Math.max(0, d.sheets.findIndex(s => s.id === d.slug + '-' + variant))
   const welded = weldedSheet(d)
   const selected = variant === 'svarka' && welded ? welded : d.sheets[index]
+  const options = connectionsFor(d.slug, selected === welded)
+  const example = connecting ? options.find(c => c.id === params.get('uzel')) ?? options[0] : undefined
   const sheet = three && d.family ? d.sheets[0] : selected
   const plain = drawingPath(d) + (selected.id !== d.slug ? '?vid=' + selected.id.slice(d.slug.length + 1) : '')
   const note = d.parts ? 'Нажмите на деталь или её название, чтобы выделить цветом. Ползунок раздвигает детали. Форма и расстояния условные.'
@@ -64,9 +73,16 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(340px,1fr)]">
           <div className="min-w-0">
             {hasModel(d) && <nav className="drawing-mode" aria-label="Режим просмотра">
-              <Link preventScrollReset replace to={plain} aria-current={three ? undefined : 'page'}><FiFileText aria-hidden />Чертёж</Link>
+              <Link preventScrollReset replace to={plain} aria-current={three || example ? undefined : 'page'}><FiFileText aria-hidden />Чертёж</Link>
               <Link preventScrollReset replace to={modelPath(d, selected.id)} aria-current={three ? 'page' : undefined}><FiBox aria-hidden />3D-модель</Link>
+              {options.length > 0 && <Link preventScrollReset replace to={modelPath(d, selected.id, 'kreplenie')}
+                aria-current={example ? 'page' : undefined}><FiLayers aria-hidden />Как крепится</Link>}
             </nav>}
+            {example ? <ConnectionView slug={d.slug} focus={params.get('detal')} current={example} options={options} select={id => {
+              const next = new URLSearchParams(params)
+              next.set('uzel', id)
+              setParams(next, {replace:true, preventScrollReset:true})
+            }} /> : <>
             {d.sheets.length > 1 && (!three || d.group === 'Подкладки') && <SheetTabs labels={d.sheets.map(s => s.label)} index={index} select={next => {
               const nextParams = new URLSearchParams(params)
               const key = three ? 'list' : 'vid'
@@ -84,8 +100,32 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
               code={d.code} note={note} parts={d.parts} poster={thumbnail(sheet.id)}
               sizes={mainSizes(d, sheet)} rulers={modelSizes(d, sheet)} /> : <Viewer key={sheet.id} drawing={d} sheet={sheet} />}
             <p className="mt-3 text-xs leading-5 text-muted-foreground">{d.parts ? 'Схема для знакомства с узлом. Шпала и скрытые части крепежа опущены. Для монтажа используйте документацию изделия.' : 'Справочная схема без допусков. Для изготовления и приёмки используйте техническую документацию.'}</p>
+            </>}
           </div>
           <aside className="sheet-info">
+            {example ? <>
+              <h2 className="text-xl font-bold">{{ joint: 'Стык рельсов', support: 'Крепление к шпале', plates: 'Крепление планками', clip: 'Эластичный прижим' }[example.kind]}</h2>
+              <p className="my-3 text-sm leading-6">{example.kind === 'clip' && example.clip.brand + ' '}{example.title}</p>
+              <Dimensions rows={example.parts.map(p => [p.name, p.count + ' шт.'])} />
+              <p className="mt-4 text-sm leading-6">Показано количество деталей на модели. Нажмите «Разобрать» и остановите движение в нужный момент.</p>
+              {example.kind === 'support' ? <Link className="atlas-guide" to={atlasPath(example.fastening)}>Весь узел в атласе <FiArrowRight /></Link>
+                : example.kind === 'plates' || example.kind === 'clip' ? <>
+                  {example.kind === 'plates' ?
+                    <Link className="atlas-guide" to="/normativ/gost-24741-2016">ГОСТ 24741-2016 <FiArrowRight /></Link> :
+                    <Link className="atlas-guide" to={productPath({
+                      categorySlug: craneFastenerNativeSlug,
+                      subcategorySlug: fastenerTypes[example.clip.mount].slug,
+                      slug: clipSlug(example.clip),
+                    })}>Прижим в каталоге <FiArrowRight /></Link>}
+                  <nav className="crane-links" aria-label="Другие крепления">
+                    {craneShortcuts.filter(s => s.slug !== d.slug).map(s =>
+                      <Link key={s.slug} to={'/chertezhi/' + s.slug + '?vid=kreplenie' + (s.scene ? '&uzel=' + s.scene : '')}>{s.label}</Link>)}
+                  </nav>
+                </> : <div className="mt-4 grid gap-2">{[example.end, example.plate, example.bolt, example.nut].map(id => {
+                  const part = drawings.find(item => item.slug === id)!
+                  return <Link key={id} className="flex items-center gap-2 font-semibold text-primary" to={modelPath(part)}>{part.kind} {part.code} <FiArrowRight /></Link>
+                })}</div>}
+            </> : <>
             <h2 className="flex items-center justify-between text-xl font-bold">
               {d.parts ? 'Состав узла' : sheet.label === 'Шаблоны' ? 'Размеры для шаблонов' : 'Размеры'}
               <span className="text-sm font-normal text-muted-foreground">{d.parts ? '№ на схеме' : 'мм'}</span>
@@ -102,6 +142,7 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
             {d.series ? <a href="#rail-fittings" className="sheet-compare mt-5 w-full">Подобрать крепление <FiArrowRight aria-hidden /></a>
               : <Link to={catalogLink(d)} className="sheet-compare mt-5 w-full">{d.parts ? 'Комплект в каталоге' : 'Перейти в каталог'} <FiArrowRight aria-hidden /></Link>}
             {atlas && <Link className="atlas-guide" to={atlasPath(atlas)}>Узел {atlas.name} в атласе скреплений <FiArrowRight /></Link>}
+            </>}
           </aside>
         </div>
         {d.series && <section id="rail-fittings" className="mt-9 min-w-0 scroll-mt-24 rounded-xl border border-border p-4 sm:p-6">

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { drawingPath } from '@/entities/drawings/library'
+import { clipFor } from '@/features/connections/crane-options'
+import { drawingPath, modelPath } from '@/entities/drawings/library'
 import type { Drawing } from '@/entities/drawings/types'
 import { drawingFittings, fittingsFor, railDrawing } from '../model/rail-drawings'
 import { productPath } from '@/shared/seo/route-data'
@@ -121,12 +122,16 @@ export function RailProfileMatches({ drawing }: { drawing?: Drawing } = {}) {
               {rows.map(({ item, sources }) => {
                 const type = fastenerTypes[item.type]
                 const marking = item.code.toLowerCase().startsWith(item.brand.toLowerCase() + ' ') ? item.code : `${item.brand} ${item.code}`
+                const rail = drawing ?? linked
+                const scene = rail && clipFor(rail.slug, item.slug, mount)
                 const href = productPath({ categorySlug: craneFastenerNativeSlug, subcategorySlug: type.slug, slug: item.slug })
                 return (
                   <li key={`${item.brand}|${item.code}`} className="grid gap-2 px-4 py-3 text-sm sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                     <div className="min-w-0">
                       <Link className="font-semibold text-primary underline-offset-2 hover:underline" to={href}>{marking}</Link>
                       <p className="mt-1 text-xs text-muted-foreground">{type.label}</p>
+                      {rail && scene && <Link className="mt-2 inline-flex font-semibold text-primary hover:underline"
+                        to={modelPath(rail, rail.slug, 'kreplenie') + '&uzel=' + scene.id}>Крепление в 3D →</Link>}
                     </div>
                     <ul className="min-w-0 space-y-2">
                       {sources.map(({ label, doc, conditions }) => (
