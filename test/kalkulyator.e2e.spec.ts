@@ -24,6 +24,18 @@ test.beforeEach(async ({ page, baseURL }) => {
   await page.goto('/calculator')
 })
 
+test('при открытии и после сброса конструктор рассчитывает участок 100 м', async ({ page }) => {
+  const length = page.getByLabel('Длина участка, м')
+  const counts = page.locator('.track-counts dd')
+  await expect(length).toHaveValue('100')
+  await expect(counts).toHaveText(['16', '184', '16'])
+  await length.fill('250')
+  await expect(counts).toHaveText(['40', '460', '40'])
+  await page.getByRole('button', { name: 'Сбросить', exact: true }).click()
+  await expect(length).toHaveValue('100')
+  await expect(counts).toHaveText(['16', '184', '16'])
+})
+
 test('ведомость, выгрузки и заявка используют один расчёт', async ({ page }) => {
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await page.getByLabel('Длина участка, м').fill('13')
