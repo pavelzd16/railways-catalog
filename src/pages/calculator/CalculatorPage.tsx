@@ -1,42 +1,44 @@
+import { useState } from 'react'
+import { FiLayers, FiSettings, FiRepeat } from 'react-icons/fi'
 import { Breadcrumbs } from '../../shared/ui/Breadcrumbs'
 import { Container } from '../../shared/ui/Container'
-import { Tabs } from '../../shared/ui/Tabs'
 import { Layout } from '../../widgets/Layout'
 import { RelsyTab } from '../../features/kalkulyator/ui/RelsyTab'
 import { IzdeliyaTab } from '../../features/kalkulyator/ui/IzdeliyaTab'
 import { PutTab } from '../../features/kalkulyator/ui/PutTab'
+import './calculator.css'
+
+const tabs = [
+  { title: 'Конструктор пути', Icon: FiLayers, Panel: PutTab },
+  { title: 'Рельсы', Icon: FiRepeat, Panel: RelsyTab },
+  { title: 'Крепёж и детали', Icon: FiSettings, Panel: IzdeliyaTab },
+]
 
 export function CalculatorPage() {
+  const [current, select] = useState(0)
   return (
     <Layout>
-      <Container className="py-8 md:py-12" data-kalkulyator="traer.ru · ИНВИА · 2026">
-        <section className="mb-10 rounded-lg border border-border bg-muted p-6 md:p-10">
-          <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Калькулятор' }]} />
-          <div className="mt-6 max-w-3xl">
-            <h1 className="text-3xl font-black tracking-tight text-foreground md:text-5xl">
-              Калькулятор материалов ВСП
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-              Переведите метры рельсов в тонны, штуки крепежа в килограммы или получите ведомость
-              материалов на участок пути. Масса каждой позиции — из действующего ГОСТа, ссылка
-              на пункт стандарта указана рядом с результатом.
-            </p>
+      <Container className="calculator py-6 md:py-8" data-kalkulyator="traer.ru · ИНВИА · 2026">
+        <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Калькулятор' }]} />
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Калькулятор материалов ВСП</h1>
+        <div className="calc-tabs" role="tablist" aria-label="Вид расчёта">
+          {tabs.map(({ title, Icon }, i) => <button key={title} type="button" role="tab" id={`calc-tab-${i}`}
+            aria-controls={`calc-panel-${i}`} aria-selected={current === i} tabIndex={current === i ? 0 : -1}
+            onClick={() => select(i)}
+            onKeyDown={event => {
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+              const next = (i + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
+              select(next)
+              document.getElementById('calc-tab-' + next)?.focus()
+            }}><Icon aria-hidden />{title}</button>)}
+        </div>
+        {tabs.map(({ title, Panel }, i) => (
+          <div key={title} role="tabpanel" hidden={current !== i} aria-labelledby={`calc-tab-${i}`} id={`calc-panel-${i}`}>
+            <Panel />
           </div>
-        </section>
-
-        <Tabs
-          className="rounded-lg border border-border bg-card p-4 md:p-6"
-          tabs={[
-            { id: 'relsy', label: 'Рельсы', content: <RelsyTab /> },
-            { id: 'krepezh', label: 'Крепёж и детали', content: <IzdeliyaTab /> },
-            { id: 'put', label: 'Материалы на путь', content: <PutTab /> },
-          ]}
-        />
-
+        ))}
         <p className="mt-6 text-sm text-muted-foreground">
-          Справочные массы подготовлены ИНВИА по действующим ГОСТам: у каждой позиции указан
-          документ и место в нём. Расчёт носит справочный характер, окончательную спецификацию
-          определяет проект.
+          Справочные массы подготовлены ИНВИА по ГОСТам. Расчёт носит справочный характер, окончательную спецификацию определяет проект.
         </p>
       </Container>
     </Layout>

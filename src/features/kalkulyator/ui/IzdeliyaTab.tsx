@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { Input } from '@/shared/ui/Input'
-import { Select } from '@/shared/ui/Select'
 import { GRUPPY, IZDELIYA, izdelie } from '../model/dannye.ts'
 import { perevestiIzdelie } from '../model/raschet.ts'
 import { tekstIzdeliya } from '../model/tekst.ts'
 import { DeystviyaRascheta } from './DeystviyaRascheta'
-import { Itog, Pole, Ssylka } from './common'
+import { Itog, Pole, Select, Ssylka } from './common'
 import { PoiskIzdeliya } from './PoiskIzdeliya'
-import { chislo, fmt } from '../model/format.ts'
+import { chislo, fmt, validQuantity } from '../model/format.ts'
 
 const EDINICY = [
   { value: 'sht', label: 'штук' },
@@ -24,7 +23,7 @@ export function IzdeliyaTab() {
 
   const item = izdelie(id)
   const n = chislo(kolvo)
-  const result = n > 0 ? perevestiIzdelie(id, n, ed) : null
+  const result = validQuantity(n, ed) ? perevestiIzdelie(id, n, ed) : null
 
   const vybratGruppu = (next: string) => {
     setGruppa(next)
@@ -56,7 +55,7 @@ export function IzdeliyaTab() {
         </Pole>
         <div className="grid grid-cols-[1fr_1.2fr] gap-3">
           <Pole label="Количество">
-            <Input inputMode="decimal" value={kolvo} onChange={(e) => setKolvo(e.target.value)} error={!(n > 0)} />
+            <Input inputMode={ed === 'sht' ? 'numeric' : 'decimal'} value={kolvo} onChange={(e) => setKolvo(e.target.value)} error={!result} />
           </Pole>
           <Pole label="Единица">
             <Select value={ed} onChange={(e) => setEd(e.target.value as typeof ed)} options={EDINICY} />
@@ -71,7 +70,7 @@ export function IzdeliyaTab() {
               <Itog label={ed === 'sht' ? 'Штук' : 'Целых штук'} value={fmt(result.sht, 0)} />
               <Itog
                 label={result.kg >= 1000 ? 'Масса, т' : 'Масса, кг'}
-                value={result.kg >= 1000 ? fmt(result.kg / 1000, 3) : fmt(result.kg, 2)}
+                value={result.kg >= 1000 ? fmt(result.kg / 1000, 6) : fmt(result.kg)}
               />
             </div>
             <p className="text-sm text-muted-foreground">
@@ -84,13 +83,14 @@ export function IzdeliyaTab() {
           </>
         ) : (
           <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-            Введите положительное количество.
+            Введите положительное число до 1 000 000 000. Штуки указывайте целым числом.
           </p>
         )}
       </div>
       </div>
 
-      <DeystviyaRascheta tekst={result ? tekstIzdeliya(id, result) : null} />
+      {result?.sht === 0 && <p role="status">Указанной массы недостаточно для одного изделия.</p>}
+      <DeystviyaRascheta tekst={result?.sht ? tekstIzdeliya(id, result) : null} />
     </div>
   )
 }

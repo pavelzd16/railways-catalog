@@ -1,214 +1,133 @@
 import { useState } from 'react'
+import { FiChevronDown, FiRotateCcw, FiSliders } from 'react-icons/fi'
 import { Input } from '@/shared/ui/Input'
-import { Select } from '@/shared/ui/Select'
 import { DLINY_RELSA, izdelie } from '../model/dannye.ts'
-import {
-  DLYA_RELSA, OTVERSTIY_POD_KOSTYLI, itogoTonn, proveritPut, rasschitatPut,
-  type PutRels, type Shpaly, type VvodPuti,
-} from '../model/raschet.ts'
-import { tekstVedomosti } from '../model/tekst.ts'
-import { DeystviyaRascheta } from './DeystviyaRascheta'
-import { Itog, Pole, Ssylka } from './common'
+import { DLYA_RELSA, maxSpikes, proveritPut, rasschitatPut, type PutRels, type VvodPuti } from '../model/raschet.ts'
+import { estimate, jointLabels, money } from '../model/smeta.ts'
 import { chislo, fmt } from '../model/format.ts'
+import { Pole } from './common'
+import { usePrices } from './usePrices'
+import { TrackView } from './TrackView'
+import { Statement } from './Statement'
 
-const RELSY_PUTI: { value: PutRels; label: string }[] = [
-  { value: 'R65', label: 'Р65' },
-  { value: 'R50', label: 'Р50' },
-  { value: 'R75', label: 'Р75 (на деревянных шпалах)' },
-]
-const KOSTYLI = ['k-16-165', 'k-16-205', 'k-16-230', 'k-16-280']
+const spikes = ['k-16-165', 'k-16-205', 'k-16-230', 'k-16-280']
+const initial = {
+  length: '1000', rail: 'R65' as PutRels, size: 12.5, wood: false, used: false,
+  density: '1840', manual: false, sleepers: '', joint: 'nakl-r65-1', bolt: 'bs-m27-160',
+  concretePlate: 'p-2kb65', woodPlate: 'p-d65', spike: spikes[0], spikes: '5', ends: 1 as 0 | 1 | 2,
+}
 
-const varianty = (ids: string[]) => ids.map((id) => ({ value: id, label: izdelie(id).name }))
+function Options({ label, labels, selected, onSelect }: {
+  label: string; labels: string[]; selected: number; onSelect: (i: number) => void
+}) {
+  return <fieldset className="min-w-0">
+    <legend className="mb-1.5 text-sm font-semibold">{label}</legend>
+    <div className="track-choice">
+      {labels.map((value, i) => <button key={value} type="button" aria-pressed={i === selected} onClick={() => onSelect(i)}>{value}</button>)}
+    </div>
+  </fieldset>
+}
+
+function Part({ label, ids, value, onChange }: { label: string; ids: string[]; value: string; onChange: (id: string) => void }) {
+  return <Pole label={label}>
+    <select value={value} onChange={event => onChange(event.target.value)}>
+      {ids.map(id => <option key={id} value={id}>{izdelie(id).name}</option>)}
+    </select>
+  </Pole>
+}
 
 export function PutTab() {
-  const [dlinaM, setDlinaM] = useState('1000')
-  const [relsId, setRelsId] = useState<PutRels>('R65')
-  const [dlinaRelsa, setDlinaRelsa] = useState('12.5')
-  const [shpaly, setShpaly] = useState<Shpaly>('zhb')
-  const [epura, setEpura] = useState('1840')
-  const [nakladkaId, setNakladkaId] = useState(DLYA_RELSA.R65.nakladki[0])
-  const [boltId, setBoltId] = useState(DLYA_RELSA.R65.bolty[0])
-  const [podkladkaZhbId, setPodkladkaZhbId] = useState(DLYA_RELSA.R65.podkladkiZhb[0])
-  const [podkladkaDerId, setPodkladkaDerId] = useState(DLYA_RELSA.R65.podkladkiDer[0])
-  const [kostylId, setKostylId] = useState(KOSTYLI[0])
-  const [kostyley, setKostyley] = useState(String(OTVERSTIY_POD_KOSTYLI))
-  const [schitatShpaly, setSchitatShpaly] = useState<'epura' | 'svoi'>('epura')
-  const [shpalSvoi, setShpalSvoi] = useState('')
-
-  const nabor = DLYA_RELSA[relsId]
-  const vybratRels = (next: PutRels) => {
-    const n = DLYA_RELSA[next]
-    setRelsId(next)
-    setNakladkaId(n.nakladki[0])
-    setBoltId(n.bolty[0])
-    if (n.podkladkiZhb.length) setPodkladkaZhbId(n.podkladkiZhb[0])
-    else setShpaly('der')
-    setPodkladkaDerId(n.podkladkiDer[0])
+  const [form, set] = useState(initial)
+  const update = (patch: Partial<typeof form>) => set(prev => ({ ...prev, ...patch }))
+  const options = DLYA_RELSA[form.rail]
+  const profiles: PutRels[] = ['R50', 'R65', 'R75']
+  function changeRail(rail: PutRels) {
+    if (form.rail === rail) return
+    const next = DLYA_RELSA[rail]
+    update({
+      rail, joint: next.nakladki[0], bolt: rail === 'R50' ? 'bs-m24-150' : 'bs-m27-160',
+      concretePlate: next.podkladkiZhb.at(-1) ?? '', woodPlate: next.podkladkiDer[0],
+      wood: form.wood || rail === 'R75',
+    })
   }
-
-  const vvod: VvodPuti = {
-    dlinaM: chislo(dlinaM), relsId, dlinaRelsa: chislo(dlinaRelsa), shpaly, epura: chislo(epura),
-    shpalSvoi: schitatShpaly === 'svoi' ? chislo(shpalSvoi) : undefined,
-    nakladkaId, boltId, podkladkaZhbId, podkladkaDerId, kostylId, kostyleyNaPodkladku: chislo(kostyley),
+  const v: VvodPuti = {
+    dlinaM: chislo(form.length), relsId: form.rail, dlinaRelsa: form.size, shpaly: form.wood ? 'der' : 'zhb',
+    epura: chislo(form.density), shpalSvoi: form.manual ? chislo(form.sleepers) : undefined,
+    nakladkaId: form.joint, boltId: form.bolt, podkladkaZhbId: form.concretePlate,
+    podkladkaDerId: form.woodPlate, kostylId: form.spike, kostyleyNaPodkladku: chislo(form.spikes),
+    condition: form.used ? 'used' : 'new', ends: form.ends,
   }
-  const oshibki = proveritPut(vvod)
-  const rows = oshibki.length ? [] : rasschitatPut(vvod)
-
-  return (
-    <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Pole label="Длина участка, м" hint="1 000 м = 1 км">
-          <Input inputMode="decimal" value={dlinaM} onChange={(e) => setDlinaM(e.target.value)} error={!(vvod.dlinaM > 0)} />
-        </Pole>
-        <Pole label="Тип рельса">
-          <Select value={relsId} onChange={(e) => vybratRels(e.target.value as PutRels)} options={RELSY_PUTI} />
-        </Pole>
-        <Pole label="Длина рельса, м" hint={`Ходовые: ${DLINY_RELSA.map((d) => fmt(d)).join(' и ')} м`}>
-          <Select
-            value={dlinaRelsa}
-            onChange={(e) => setDlinaRelsa(e.target.value)}
-            options={DLINY_RELSA.map((d) => ({ value: String(d), label: `${fmt(d)} м` }))}
-          />
-        </Pole>
-        <Pole label="Шпалы">
-          <Select
-            value={shpaly}
-            onChange={(e) => setShpaly(e.target.value as Shpaly)}
-            options={[
-              ...(nabor.podkladkiZhb.length ? [{ value: 'zhb', label: 'Железобетонные, скрепление КБ' }] : []),
-              { value: 'der', label: 'Деревянные, костыльное скрепление' },
-            ]}
-          />
-        </Pole>
-        <Pole label="Число шпал">
-          <Select
-            value={schitatShpaly}
-            onChange={(e) => {
-              const next = e.target.value as 'epura' | 'svoi'
-              setSchitatShpaly(next)
-              // переходя на своё число, подставляем посчитанное — его удобно поправить
-              if (next === 'svoi' && !shpalSvoi && rows.length) setShpalSvoi(String(rows[1].sht))
-            }}
-            options={[
-              { value: 'epura', label: 'Считать по эпюре' },
-              { value: 'svoi', label: 'Указать своё число' },
-            ]}
-          />
-        </Pole>
-        {schitatShpaly === 'epura' ? (
-          <Pole label="Эпюра, шпал на 1 км" hint="Укажите по проекту">
-            <div className="flex gap-2">
-              <Input className="min-w-0" inputMode="numeric" value={epura} onChange={(e) => setEpura(e.target.value)} error={!(vvod.epura >= 1000 && vvod.epura <= 3000)} />
-              {['1840', '2000'].map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setEpura(value)}
-                  className="shrink-0 rounded-lg border border-border px-3 text-sm font-semibold hover:border-primary hover:text-primary"
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
+  const errors = proveritPut(v)
+  const rows = errors.length ? [] : rasschitatPut(v)
+  const prices = usePrices(v, rows)
+  const data = rows.length ? estimate(v, prices.items) : null
+  return <>
+    <div className="track-builder">
+      <section className="track-form">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-xl font-bold"><FiSliders className="text-primary" />Параметры пути</h2>
+          <button type="button" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary" onClick={() => set(initial)}><FiRotateCcw />Сбросить</button>
+        </div>
+        <div className="track-pair">
+          <Pole label="Длина участка, м">
+            <Input inputMode="decimal" value={form.length} onChange={e => update({length:e.target.value})} error={!(v.dlinaM >= 1 && v.dlinaM <= 500000)} />
           </Pole>
-        ) : (
-          <Pole label="Шпал на участок, шт." hint="Своё число: подкладки и скрепления считаются от него">
-            <Input
-              inputMode="numeric"
-              value={shpalSvoi}
-              onChange={(e) => setShpalSvoi(e.target.value)}
-              error={!(chislo(shpalSvoi) >= 1)}
-            />
+          <Options label="Длина рельса" labels={DLINY_RELSA.map(n => fmt(n)+' м')} selected={DLINY_RELSA.indexOf(form.size)} onSelect={i => update({ size: DLINY_RELSA[i] })} />
+        </div>
+        <Options label="Тип рельса" labels={profiles.map(id => id.replace('R','Р'))} selected={profiles.indexOf(form.rail)} onSelect={i => changeRail(profiles[i])} />
+        <Options label="Шпалы и скрепление" labels={form.rail === 'R75' ? ['Деревянные · костыльное'] : ['Ж/б · КБ', 'Деревянные · костыльное']} selected={form.rail === 'R75' ? 0 : Number(form.wood)} onSelect={i => update({wood:form.rail === 'R75' || i === 1})} />
+        {form.rail === 'R75' && <p className="text-xs text-muted-foreground">Для Р75 в конструкторе доступны только деревянные шпалы.</p>}
+        <div className="track-pair">
+          <Pole label="Расчёт шпал">
+            <select value={form.manual ? 'manual' : 'density'} onChange={e => update({ manual:e.target.value === 'manual', sleepers:form.sleepers || String(rows[1]?.sht ?? '') })}>
+              <option value="density">По эпюре</option><option value="manual">Вручную</option>
+            </select>
           </Pole>
-        )}
-        <Pole label="Накладка">
-          <Select value={nakladkaId} onChange={(e) => setNakladkaId(e.target.value)} options={varianty(nabor.nakladki)} />
-        </Pole>
-        <Pole label="Стыковой болт" hint="Длину болта выберите по проекту">
-          <Select value={boltId} onChange={(e) => setBoltId(e.target.value)} options={varianty(nabor.bolty)} />
-        </Pole>
-        {shpaly === 'zhb' ? (
-          <Pole label="Подкладка">
-            <Select value={podkladkaZhbId} onChange={(e) => setPodkladkaZhbId(e.target.value)} options={varianty(nabor.podkladkiZhb)} />
-          </Pole>
-        ) : (
-          <>
-            <Pole label="Подкладка">
-              <Select value={podkladkaDerId} onChange={(e) => setPodkladkaDerId(e.target.value)} options={varianty(nabor.podkladkiDer)} />
+          {form.manual ? <Pole label="Всего шпал, шт.">
+            <Input inputMode="numeric" value={form.sleepers} onChange={e => update({sleepers:e.target.value})} error={errors.some(s => s.startsWith('Число шпал'))} />
+          </Pole> : <Pole label="Эпюра, шт./км">
+            <Input inputMode="numeric" value={form.density} onChange={e => update({density:e.target.value})} error={errors.some(s => s.startsWith('Эпюра'))} />
+          </Pole>}
+        </div>
+        <Options label="Состояние материалов" labels={['Новые', 'Старогодные']} selected={Number(form.used)} onSelect={i => update({ used:!!i })} />
+        <details className="track-settings">
+          <summary>Стыки и крепёж <FiChevronDown /></summary>
+          <div className="grid gap-3 pt-3">
+            <Pole label="Какие стыки учесть">
+              <select value={form.ends} onChange={e => update({ ends:Number(e.target.value) as 0 | 1 | 2 })}>
+                {jointLabels.map((s, i) => <option key={s} value={i}>{s}</option>)}
+              </select>
             </Pole>
-            <Pole label="Костыль">
-              <Select value={kostylId} onChange={(e) => setKostylId(e.target.value)} options={varianty(KOSTYLI)} />
-            </Pole>
-            <Pole
-              label="Костылей на одну подкладку"
-              hint={`По умолчанию ${OTVERSTIY_POD_KOSTYLI} — по числу отверстий подкладки. Уменьшите, если по проекту меньше.`}
-            >
-              <Input inputMode="numeric" value={kostyley} onChange={(e) => setKostyley(e.target.value)} />
-            </Pole>
-          </>
-        )}
-      </div>
-
-      {oshibki.length > 0 ? (
-        <ul className="rounded-lg border border-primary/40 bg-primary/5 p-4 text-sm text-foreground">
-          {oshibki.map((text) => <li key={text}>{text}</li>)}
-        </ul>
-      ) : (
-        <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Itog label="Итого по позициям с массой" value={`${fmt(itogoTonn(rows), 3)} т`} />
-            <Itog label="Рельсов" value={`${fmt(rows[0].sht, 0)} шт.`} />
-            <Itog label="Шпал" value={`${fmt(rows[1].sht, 0)} шт.`} />
+            <Part label="Накладка" ids={options.nakladki} value={form.joint} onChange={joint => update({joint})} />
+            <Part label="Стыковой болт по проекту" ids={options.bolty} value={form.bolt} onChange={bolt => update({bolt})} />
+            {form.wood ? <>
+              <Part label="Подкладка" ids={options.podkladkiDer} value={form.woodPlate} onChange={woodPlate => update({woodPlate})} />
+              <Part label="Костыль" ids={spikes} value={form.spike} onChange={spike => update({spike})} />
+              <Pole label="Костылей на подкладку" hint={`Укажите по проекту, до ${maxSpikes(form.woodPlate)} шт.`}>
+                <Input inputMode="numeric" value={form.spikes} onChange={e => update({spikes:e.target.value})} />
+              </Pole>
+            </> : <Part label="Подкладка" ids={options.podkladkiZhb} value={form.concretePlate} onChange={concretePlate => update({concretePlate})} />}
           </div>
-
-          <ul className="divide-y divide-border rounded-lg border border-border sm:hidden">
-            {rows.map((row) => (
-              <li key={row.name} className="p-4">
-                <div className="font-medium text-foreground">{row.name}</div>
-                <div className="mt-1 text-sm tabular-nums text-foreground">
-                  {fmt(row.sht, 0)} шт.{row.tonny === null ? '' : ` · ${fmt(row.tonny, 3)} т`}
-                </div>
-                {row.primechanie && <div className="mt-1 text-xs text-muted-foreground">{row.primechanie}</div>}
-                {row.istochnik && <Ssylka istochnik={row.istochnik} />}
-              </li>
-            ))}
-          </ul>
-
-          <div className="hidden overflow-x-auto rounded-lg border border-border sm:block">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-muted text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Позиция</th>
-                  <th className="px-4 py-3 text-right font-semibold">Кол-во, шт.</th>
-                  <th className="px-4 py-3 text-right font-semibold">Масса, т</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.name} className="border-t border-border align-top">
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-foreground">{row.name}</div>
-                      {row.primechanie && <div className="text-xs text-muted-foreground">{row.primechanie}</div>}
-                      {row.istochnik && <Ssylka istochnik={row.istochnik} />}
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums">{fmt(row.sht, 0)}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{row.tonny === null ? '—' : fmt(row.tonny, 3)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        </details>
+        {errors.length > 0 && <div role="alert" className="text-sm text-primary">{errors.map(msg => <p key={msg}>{msg}</p>)}</div>}
+      </section>
+      {!data && <div className="track-preview" aria-hidden><div className="track-figure grid aspect-[2] place-items-center text-sm text-muted-foreground">Проверьте параметры пути</div></div>}
+      {data && <div className="track-preview">
+        <TrackView v={v} sleepers={rows[1].sht} joints={data.joints}/>
+        <dl className="track-counts">
+          {[['Рельсы, шт.', rows[0].sht], ['Шпалы, шт.', rows[1].sht], ['Стыки, шт.', data.joints]].map(([label, n]) =>
+            <div key={label}><dt>{label}</dt><dd>{fmt(Number(n))}</dd></div>)}
+        </dl>
+        <div className="track-cost">
+          <div aria-live="polite">
+            <p className="text-sm text-muted-foreground">Предварительная стоимость</p>
+            <strong>{prices.loading ? 'Считаем…' : data.total === null ? 'По запросу' : money(data.total)}</strong>
+            <p className="text-xs">{prices.loading ? 'Сверяем цены с каталогом' : `В сумме учтено ${data.pricedCount} из ${data.rows.length} позиций · без доставки`}</p>
           </div>
-
-          <p className="text-xs text-muted-foreground">
-            Расчёт для звеньевого пути по две рельсовые нити, по одному стыку на рельс. Не учтены:
-            прокладки и изолирующие детали, противоугоны, балласт, запас на отход. Путевые шурупы и шпалы
-            идут без массы — их стандарты массу не устанавливают. Массы теоретические. Окончательную
-            спецификацию определяет проект.
-          </p>
-
-          <DeystviyaRascheta tekst={tekstVedomosti(vvod, rows)} chtoKopiruem="Ведомость" />
-        </>
-      )}
+          <a href="#vedomost">К ведомости <FiChevronDown /></a>
+        </div>
+      </div>}
     </div>
-  )
+    {data && <Statement data={data} loading={prices.loading} error={prices.error} refresh={prices.refresh} />}
+  </>
 }

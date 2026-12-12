@@ -1,0 +1,137 @@
+.calculator {
+  max-width: 81rem;
+  font-variant-numeric: tabular-nums;
+  --line: hsl(var(--border));
+  --orange: hsl(var(--primary));
+}
+.calculator button, .calculator summary, .calculator select { cursor: pointer; }
+.calculator :is(button, summary, select, a):focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.calc-tabs, .calc-tabs button, .track-choice, .track-settings summary, .track-cost,
+.track-cost a, .track-figure figcaption { display: flex; align-items: center; }
+.calc-tabs { margin: 18px 0 24px; gap: 30px; border-bottom: 1px solid var(--line); }
+.calc-tabs button {
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #53606a;
+  gap: 9px;
+  padding: 14px 3px;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.calc-tabs svg { font-size: 19px; }
+.calc-tabs button[aria-selected="true"] { color: var(--orange); border-color: hsl(var(--accent)); }
+.track-builder { display: grid; grid-template-columns: minmax(375px, .87fr) minmax(0, 1.5fr); gap: 24px; align-items: start; }
+.track-form, .track-preview, .track-statement { border: 1px solid var(--line); border-radius: 15px; }
+.track-preview { min-width: 0; }
+.track-form input[aria-invalid="true"], .track-form input.ring-1 { border-color: var(--orange); }
+.track-form { display: grid; gap: 15px; padding: 22px 24px 16px; }
+.track-form > * { min-width: 0; }
+.track-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.track-form :is(select, input) {
+  height: 44px;
+  width: 100%;
+  min-width: 0;
+  background-color: #fff;
+  border: 1px solid #d5dadf;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.track-choice { gap: 6px; }
+.track-choice button {
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 6px 9px;
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid #d5dadf;
+  transition: background-color .15s, border-color .15s;
+}
+.track-choice button:hover { border-color: #e48e61; }
+.track-choice button[aria-pressed="true"] { color: #a63c0b; border-color: #ee722e; background: #fff5ed; }
+.track-settings { border-top: 1px solid var(--line); padding-top: 12px; }
+.track-settings summary { justify-content: space-between; font-weight: 600; font-size: 14px; min-height: 28px; }
+.track-settings summary::-webkit-details-marker { display:none; }
+.track-settings[open] svg { transform: rotate(180deg); }
+.track-preview { position: sticky; top: 98px; overflow: hidden; }
+.track-figure {
+  position: relative;
+  background-color: #f3f5f6;
+  background-image: linear-gradient(90deg, #6674810b 1px, transparent 1px), linear-gradient(#6674810b 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.track-figure figcaption { flex-direction: column; align-items: start; position: absolute; top: 19px; left: 24px; }
+.track-figure figcaption b { font-size: 19px; }
+.track-figure figcaption span, .track-caption { font-size: 13px; color: #526170; }
+.track-caption { position: absolute; bottom: 14px; right: 24px; }
+.track-figure svg { width: 100%; max-height: 358px; display: block; }
+.track-counts { color: white; background: #222b33; padding: 18px 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.track-counts div { padding-left: 14%; }
+.track-counts div + div { border-left: 1px solid #ffffff36; }
+.track-counts dt { font-size: 13px; color: #d3dae0; }
+.track-counts dd { font-size: 24px; font-weight: bold; line-height: 1.4; }
+.track-cost { justify-content: space-between; gap: 10px; padding: 18px 24px; flex-wrap: wrap; }
+.track-cost strong { font-size: 27px; letter-spacing: -.025em; }
+.track-cost a { background: hsl(var(--accent)); font-size: 15px; font-weight: bold; gap: 10px; padding: 12px 20px; border-radius: 8px; }
+.track-cost a:hover { background: #ed6b26; }
+.track-statement { padding: 26px; margin-top: 24px; scroll-margin-top: 45px; }
+.track-table { width: 100%; font-size: 14px; text-align: right; margin-top: 22px; }
+.track-table th { background: #f2f4f6; color: #505962; }
+.track-table :is(td, th) { padding: 12px; vertical-align: top; }
+.track-table :is(td, th):not(:first-child) { white-space: nowrap; }
+.track-table :is(td, th):first-child { text-align: left; }
+.track-table td { border-top: 1px solid var(--line); }
+.track-table small { display: block; color: #59646e; }
+.track-total { font-weight: bold; background: #fff5ed; padding: 16px; text-align: right; }
+@media (max-width: 1060px) {
+  .track-form { padding: 18px 16px; gap: 12px; }
+  .track-builder { gap: 16px; }
+  .track-figure svg { padding: 38px 0 16px; }
+  .track-cost { padding: 14px 18px; }
+  .track-cost strong { font-size: 23px; }
+  .track-counts dd { font-size: 20px; }
+  .track-counts div { padding-left: 10%; }
+}
+@media (max-width: 850px) {
+  .track-builder { grid-template-columns: minmax(0,1fr); }
+  .track-preview { display: contents; }
+  .track-figure { grid-row: 1; border-radius: 12px; overflow: hidden; }
+  .track-counts { border-radius: 12px 12px 0 0; }
+  .track-cost { margin-top: -16px; border-radius: 0 0 12px 12px; border: 1px solid var(--line); }
+  .track-figure svg { padding: 10px 0; }
+  .track-statement { padding: 16px; }
+  .track-table, .track-table tbody, .track-table td { display: block; }
+  .track-table thead { display: none; }
+  .track-table tr { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 9px; text-align: left; padding: 14px 0; border-top: 1px solid var(--line); }
+  .track-table tr td { padding: 0; border: 0; }
+  .track-table tr td:first-child { grid-column: span 2; }
+  .track-table tr td[data-field] { white-space: normal; }
+  .track-table td[data-field]::before { content: attr(data-field); display: block; color: #59646e; font-size: 12px; }
+  .track-table small { display: inline; }
+}
+@media (max-width: 620px) {
+  .calculator h1 { font-size: 24px; line-height: 1.2; }
+  .calc-tabs { gap: 4px; margin: 10px 0 16px; }
+  .calc-tabs button { font-size: 13px; line-height: 1.25; min-height: 58px; flex: 1; padding: 8px 0; align-self: stretch; }
+  .calc-tabs svg { display: none; }
+  .track-form { padding: 14px; gap: 12px; }
+  .track-form h2 { font-size: 17px; }
+  .track-pair { gap: 9px; }
+  .track-form label > span, .track-form legend { font-size: 13px; }
+  .track-choice button { padding: 5px 6px; font-size: 13px; }
+  .track-choice button:first-child { white-space: nowrap; }
+  .track-form :is(select,input) { padding: 0 6px; font-size: 16px; }
+  .track-figure figcaption { left: 14px; top: 12px; }
+  .track-figure figcaption b { font-size: 16px; }
+  .track-figure figcaption span, .track-caption { font-size: 11px; }
+  .track-caption { right: 14px; bottom: 8px; }
+  .track-figure svg { padding: 36px 0 19px; }
+  .track-cost a { width: 100%; justify-content: center; }
+  .track-counts dt { font-size: 11px; }
+  .track-counts dd { font-size: clamp(14px, 4.5vw, 20px); }
+  .track-statement button { font-size: 14px; flex: 1 1 125px; padding: 8px; }
+  .track-statement button:first-child, .track-statement button:last-child { flex-basis: 100%; }
+}
