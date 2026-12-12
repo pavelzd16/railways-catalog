@@ -1,0 +1,85 @@
+.quote-card {
+  display: grid;
+  max-width: 76rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.quote-intro,
+.quote-dialog [data-slot="dialog-header"] {
+  background: #151d25 url('/price-mark.svg') right bottom / auto 128% no-repeat;
+  color: white;
+  padding: 1.25rem 8rem 1.25rem 1.5rem;
+}
+
+.quote-intro p,
+.quote-dialog [data-slot="dialog-header"] p {
+  margin-top: .5rem;
+  color: #e2e8ed;
+  line-height: 1.5;
+}
+
+.quote-dialog [data-slot="dialog-header"] h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.quote-dialog [data-slot="dialog-close"]:not(:hover) {
+  color: white;
+}
+
+.quote-dialog [data-slot="dialog-header"] {
+  background-size: 4.5rem auto;
+}
+
+.quote-card form label[for$="-phone"],
+.quote-dialog label[for$="-phone"] {
+  display: block;
+  line-height: 1.25rem;
+}
+
+.quote-methods {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1.25fr .85fr;
+  gap: .375rem;
+}
+
+.quote-methods label {
+  flex-direction: column;
+  gap: .125rem;
+  font-size: .6875rem;
+  line-height: 1.1;
+}
+
+.quote-methods svg { font-size: 1rem; }
+
+@media (min-width: 64rem) {
+  .quote-card { grid-template-columns: 37% minmax(0, 1fr); }
+  .quote-intro {
+    background-size: auto 58%;
+    padding: 2.5rem;
+  }
+  .quote-intro p { margin-top: 1rem; }
+}
+
+@media (max-width: 39.99rem) {
+  .quote-intro,
+  .quote-dialog [data-slot="dialog-header"] {
+    background-size: 4.5rem auto;
+    padding: 1rem 4.5rem 1rem 1rem;
+  }
+  .quote-intro .section-title,
+  .quote-dialog [data-slot="dialog-header"] h2 { font-size: 1.25rem; }
+  .quote-intro p,
+  .quote-dialog [data-slot="dialog-header"] p { font-size: .8125rem; }
+  .quote-methods { gap: .25rem; }
+}
+
+@media (max-height: 30rem) {
+  .quote-dialog [data-slot="dialog-header"] { padding-block: 1.2rem; background-position: right 4rem bottom; background-size: auto 128%; }
+  .quote-dialog [data-slot="dialog-header"] p { display: none; }
+}

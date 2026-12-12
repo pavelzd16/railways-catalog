@@ -1,3 +1,33 @@
+.hero-catalog > h2,
+.hero-catalog > button {
+  background: #151d25 url('/price-mark.svg') right bottom / auto 128% no-repeat;
+}
+
+.hero-catalog > button {
+  background-position: right 2.5rem bottom;
+  background-size: auto 110%;
+}
+
+.hero-copy .hero-title {
+  font-family: Inter, 'Montserrat', sans-serif;
+  font-size: clamp(1.5rem, 8.5cqi, 2rem);
+  letter-spacing: -.015em;
+  line-height: 1.13;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 45%);
+}
+
+@media (min-width: 40rem) {
+  .hero-copy .hero-title {
+    font-size: clamp(1.875rem, 5.15cqi, 3rem);
+  }
+}
+
+@media (max-width: 22rem) {
+  .hero-catalog > button {
+    font-size: .875rem;
+  }
+}
+
 .hero-catalog-list {
   max-height: min(60dvh, 480px);
   overflow-y: auto;
@@ -20,15 +50,5 @@
 @media (min-width: 64rem) {
   .hero-catalog-list {
     max-height: min(60dvh, 528px);
-  }
-
-  .hero-copy .hero-title {
-    font-size: 2.75rem;
-  }
-}
-
-@media (min-width: 80rem) {
-  .hero-copy .hero-title {
-    font-size: 3rem;
   }
 }

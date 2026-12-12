@@ -10,7 +10,7 @@ import { HomeContacts } from '@/widgets/home-contacts/HomeContacts'
 import { TurnoutPhoto } from '@/widgets/turnout-photo/TurnoutPhoto'
 import { HowWeWork } from '@/widgets/how-we-work'
 import { ClientLogos } from '@/widgets/client-logos/ui/ClientLogos'
-import { LeadForm, LeadFormFields } from '@/widgets/lead-form/LeadForm'
+import { LeadForm, LeadFormFields, QUOTE_TITLE, QUOTE_DESCRIPTION } from '@/widgets/lead-form/LeadForm'
 import { Dialog } from '@/shared/ui/Dialog'
 
 export function HomePage() {
@@ -29,15 +29,15 @@ export function HomePage() {
       <FastenersSection />
       <HomeContacts />
       <TurnoutPhoto />
-      <LeadForm source="Главная" card />
+      <LeadForm source="Главная" quote />
       <Dialog
         open={feedbackOpen}
         onOpenChange={setFeedbackOpen}
-        title="Заявка на поставку"
-        description="Укажите телефон, по которому мы сможем с вами связаться."
-        className="max-w-[44.125rem]!"
+        title={QUOTE_TITLE}
+        description={QUOTE_DESCRIPTION}
+        className="quote-dialog max-w-[42rem]!"
       >
-        <LeadFormFields source="Главная, окно заявки" />
+        <LeadFormFields source="Главная, окно заявки" quote />
       </Dialog>
     </Layout>
   )

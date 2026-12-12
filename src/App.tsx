@@ -9,7 +9,6 @@ import { PriceListPage } from './pages/price-list/PriceListPage'
 import { ContactsPage } from './pages/contacts/ContactsPage'
 import { DeliveryPage } from './pages/delivery/DeliveryPage'
 import { ServicesPage } from './pages/services/ServicesPage'
-import { ServicePage } from './pages/service/ServicePage'
 import { CartPage } from './pages/cart/CartPage'
 import { AdminLoginPage } from './entities/auth'
 import { ProtectedRoute } from './shared/ui/ProtectedRoute'
@@ -72,7 +71,7 @@ export function App() {
         />
         <Route path="/catalog/:categorySlug/product/:productSlug" element={<ProductPage />} />
         <Route path="/services" element={<ServicesPage />} />
-        <Route path="/services/:slug" element={<ServicePage />} />
+        <Route path="/services/:slug" element={<ServicesPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contacts" element={<ContactsPage />} />
         <Route path="/delivery" element={<DeliveryPage />} />

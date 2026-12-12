@@ -84,128 +84,52 @@
   letter-spacing: 0;
 }
 
-/* Мини-игра на дороге: холст, надпись о резком торможении поверх, подсказка и счётчик под ним */
-
-.tranzit-igra {
-  margin-top: 1.25rem;
-}
-
-/* Дорога и справа от неё две кнопки: полоса выше / ниже */
-.tranzit-igra-ryad {
+.goroda-vhod {
   display: flex;
-  gap: 6px;
-}
-
-.tranzit-igra-doroga {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-}
-
-.tranzit-igra-knopki {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.tranzit-igra-knopki button {
-  display: flex;
-  flex: 1;
+  gap: 16px;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  border-radius: 8px;
-  background: hsl(var(--accent));
-  color: #fff;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background 0.15s ease, transform 0.1s ease;
-}
-
-.tranzit-igra-knopki button:hover {
-  background: hsl(var(--primary));
-}
-
-.tranzit-igra-knopki button:active {
-  transform: scale(0.94);
-}
-
-.tranzit-igra-knopki button:focus-visible {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 2px;
-}
-
-.tranzit-igra-knopki svg {
-  width: 22px;
-  height: 22px;
-}
-
-.tranzit-igra canvas {
-  display: block;
-  width: 100%;
-  height: 84px;
-  border-radius: 8px;
-  background: hsl(var(--foreground) / 0.9);
-  cursor: ns-resize;
-  touch-action: manipulation;
-}
-
-.tranzit-igra canvas:focus-visible {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 2px;
-}
-
-.tranzit-tormoz {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 0.75rem;
-  pointer-events: none;
-}
-
-.tranzit-tormoz p {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 100%;
-  padding: 0.4rem 0.75rem;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
-  font-size: 0.8125rem;
-  line-height: 1.25;
-  color: hsl(var(--foreground));
-  animation: tranzit-poyavlenie 0.25s ease-out;
-}
-
-.tranzit-tormoz svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  color: #16a34a;
-}
-
-.tranzit-igra-podpis {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.25rem 1rem;
-  margin-top: 0.5rem;
-  font-size: 0.8125rem;
-  color: hsl(var(--muted-foreground));
+  padding: 16px 21px;
+  background: linear-gradient(110deg, #121e29, #213b50 62%, #141f2a);
+  border-radius: 12px;
+  color: #fff;
+  list-style: none;
+  cursor: pointer;
 }
-
-.tranzit-igra-km {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: hsl(var(--foreground));
+.goroda-vhod::-webkit-details-marker { display: none; }
+.goroda-vhod > svg:first-child {
+  width: 42px;
+  height: 42px;
+  padding: 9px;
+  color: #ff934f;
+  border: 1px solid #f7762f60;
+  background: #fa731623;
+  border-radius: 50%;
 }
-
-@keyframes tranzit-poyavlenie {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
+.goroda-strany { font-size: 19px; font-weight: 700; line-height: 1.3; }
+.goroda-strany small { display: block; font-size: 14px; color: #bdccdc; font-weight: 400; margin-top: 3px; }
+.goroda-put { flex: 1; min-width: 0; height: 52px; }
+.goroda-otkryt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #ff822e;
+  color: #161d22;
+  padding: 13px 20px;
+  border-radius: 9px;
+  font-weight: 700;
+  transition: background .16s;
+}
+.goroda-vhod:hover .goroda-otkryt { background: #ffab5d; }
+.goroda-vhod:focus-visible { outline: 3px solid #ff8e42; outline-offset: 3px; }
+@media (max-width: 830px) {
+  .goroda-strany { margin-right: auto; }
+  .goroda-put { display: none; }
+}
+@media (max-width: 670px) {
+  .goroda-vhod { padding: 14px; gap: 11px; flex-wrap: wrap; }
+  .goroda-strany { font-size: 17px; }
+  .goroda-strany small { font-size: 12px; }
+  .goroda-otkryt { width: 100%; padding: 12px 6px; gap: 6px; font-size: 15px; }
 }

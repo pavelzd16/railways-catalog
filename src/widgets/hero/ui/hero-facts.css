@@ -1,0 +1,72 @@
+/* Inter, Fontsource Variable 5.3.2. Лицензия в /fonts/inter/OFL.txt. */
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter/inter-latin-standard-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter/inter-cyrillic-standard-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+.hero-facts {
+  container-type: inline-size;
+  font-family: Inter, 'Montserrat', sans-serif;
+  font-optical-sizing: auto;
+}
+
+.hero-facts dd {
+  font-size: clamp(2rem, 6.8cqi, 3.25rem);
+  font-weight: 725;
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+
+.hero-facts dd span {
+  font-size: .63em;
+  font-weight: 605;
+  letter-spacing: -.02em;
+}
+
+.hero-facts sup {
+  top: -.18em;
+  margin-left: .055em;
+  font-size: .76em;
+  font-weight: 625;
+}
+
+.hero-facts dt {
+  color: #fff;
+  font-size: clamp(.8125rem, 1.96cqi, .9375rem);
+  font-weight: 485;
+  letter-spacing: -.01em;
+  line-height: 1.4;
+  text-shadow: 0 1px 5px #0008;
+}
+
+.hero-facts > :last-child dt { text-wrap: balance; }
+
+/* На невысоких экранах оставляем место под строкой для кнопки чата. */
+@media (min-width: 64rem) and (max-height: 47rem) {
+  .hero-facts { margin-top: 1.125rem; padding-top: 1rem; }
+  .hero-facts dd { font-size: clamp(2rem, 6.25cqi, 3rem); }
+}
+
+@media (min-width: 40rem) and (max-width: 43rem) {
+  .hero-facts { grid-template-columns: 1fr .85fr 1fr 1.15fr; }
+}
+
+@media (max-width: 39.99rem) {
+  .hero-facts dd { font-size: clamp(2rem, 9.8cqi, 2.5rem); }
+  .hero-facts dt { font-size: clamp(.8125rem, 3.8cqi, .875rem); }
+}
+
+@media (max-width: 21rem) {
+  .hero-facts { grid-template-columns: .92fr 1.08fr; }
+}
