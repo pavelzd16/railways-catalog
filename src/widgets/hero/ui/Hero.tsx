@@ -52,17 +52,16 @@ export function Hero({ onOpenFeedback }: { onOpenFeedback: () => void }) {
       />
       <div className="hero-content container relative mx-auto grid content-center gap-4 px-4 pt-4 sm:gap-6 sm:px-6 sm:pt-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:items-center lg:gap-10 lg:pt-8 xl:gap-12 xl:px-8">
         <HomeCategoriesSidebar />
-        <div className="hero-copy min-w-0 lg:self-center">
+        <div className="hero-copy @container min-w-0 lg:self-center">
           <p className="hero-enter mb-5 hidden text-sm font-bold tracking-[.035em] text-white/85 sm:block">
             ПроРельс — торговая площадка ООО «ИНВИА»
           </p>
           <h1 className="hero-title hero-enter hero-delay-1">
-            Материалы верхнего строения железнодорожного пути
+            <span className="block">Производство, комплексные поставки.</span>{' '}
+            <span className="block">Рельсы, шпалы, накладки и скрепления.</span>
           </h1>
-          <p className="hero-enter hero-delay-2 mt-3 max-w-2xl text-base leading-normal text-white/95 sm:mt-6 sm:leading-relaxed md:text-lg">
-            Комплексные поставки рельсов, шпал и скреплений.
-            <br className="hidden sm:block" />{' '}
-            Доставка с наших складов по России и СНГ.
+          <p className="hero-enter hero-delay-2 mt-3 max-w-2xl text-base leading-normal text-balance text-white/95 sm:mt-6 sm:leading-relaxed md:text-lg">
+            Материалы верхнего строения железнодорожного пути.
           </p>
           <div className="hero-enter hero-delay-2 mt-4 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-3">
             <button
