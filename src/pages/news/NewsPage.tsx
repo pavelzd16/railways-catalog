@@ -134,7 +134,7 @@ export function NewsPage() {
           <Brief item={item} />
           <figure>
             <Cover item={item} large first />
-            <figcaption>Иллюстрация #ПроРельс, создана с помощью ИИ</figcaption>
+            <figcaption>Иллюстрация #ПроРельс</figcaption>
           </figure>
           {item.body.map(p => <p key={p}>{p}</p>)}
           {item.related && <Link className="prn-more" to={item.related[1]}>{item.related[0]} <FiArrowRight aria-hidden /></Link>}
