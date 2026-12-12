@@ -1,4 +1,5 @@
 import { libraryPath, comparePath, findDrawing, filePath, dimensions } from '../../entities/drawings/library.ts'
+import { newsPath, newsImage, newsUrl, findNews, archive } from '../../entities/news/archive.ts'
 import { plainText } from '../lib/plain-text.ts'
 import { primaryRailPrice } from '../lib/price-convert.ts'
 import { PHONE_CITY, PHONE_FREE, PHONE_MOBILE } from '../lib/phones.ts'
@@ -13,6 +14,7 @@ export type Metadata = { title: string; description: string; socialDescription: 
 // Title и description страниц, услуг, каталога и товаров — из таблицы мета-тегов (meta-traer.ts, meta-tovary.ts).
 // Ниже — запасные шаблоны в том же стиле: для корзины и для того, что появится на сайте позже таблицы.
 const pages: Record<string, MetaPair> = {
+  [newsPath]: ['Новости #ПроРельсы | ПроРельс', 'Новости железнодорожной отрасли, трамвайных и крановых путей. Строительство, ремонт, производство рельсов и изменения нормативов с датами и источниками.'],
   [libraryPath]: ['Чертежи и размеры рельсов, накладок и крепежа | ПроРельс', 'Профили рельсов, расположение болтовых отверстий, стыковые накладки, болты и гайки. Сравнение размеров, чертежи по ГОСТ и зарубежным стандартам для скачивания в PDF и SVG.'],
   [comparePath]: ['Сравнение профилей рельсов по размерам | ПроРельс', 'Сравните поперечные сечения двух рельсов в одном масштабе по высоте, ширине головки и подошвы, толщине шейки.'],
   '/stati': ['Статьи о материалах ВСП: рельсы, шпалы, стрелочные переводы | ПроРельс', 'Полезные материалы о верхнем строении пути: как выбрать рельсы, шпалы, скрепления и стрелочные переводы, что проверить и что указать в заявке.'],
@@ -40,6 +42,25 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
   let image = `${data.siteUrl}/logo.png`
   if (path.startsWith('/admin')) [title, description] = ['Управление сайтом | ПроРельс', 'Вход в панель управления ПроРельс.']
   const drawing = findDrawing(path)
+  const story = findNews(path)
+  if (story && data.status < 400) {
+    title = story.title + ' | ПроРельс'
+    description = story.lead
+    image = data.siteUrl + newsImage(story)
+    jsonLd.push({
+      '@context': 'https://schema.org', '@type': 'NewsArticle', headline: story.title, description, image,
+      url: data.siteUrl + path, articleSection: story.topic, inLanguage: 'ru', publisher: company, author: company,
+      isBasedOn: { '@type': 'CreativeWork', url: story.source, datePublished: story.date, publisher: { '@type': 'Organization', name: story.media } },
+    })
+  } else if (path === newsPath && data.status < 400) {
+    if (archive.length) image = data.siteUrl + newsImage(archive[0])
+    jsonLd.push({
+      '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: data.siteUrl + path,
+      mainEntity: { '@type': 'ItemList', itemListElement: archive.map((item, index) => ({
+        '@type': 'ListItem', position: index + 1, name: item.title, url: data.siteUrl + newsUrl(item),
+      })) },
+    })
+  }
   if (drawing && data.status < 400) {
     title = drawing.heading + (drawing.series ? ' · ' : ' с размерами по ') + drawing.standard + ' | ПроРельс'
     description = drawing.kind + ' ' + drawing.code + '. ' + drawing.subtitle + ', ' + dimensions(drawing) + '. Размеры в мм. Скачать чертёж в PDF или SVG.'

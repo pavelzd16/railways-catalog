@@ -20,6 +20,7 @@ import { ComparisonPage } from './pages/drawings/ComparisonPage'
 import { CalculatorPage } from './pages/calculator/CalculatorPage'
 import { FaqPage } from './pages/faq/FaqPage'
 import { ArticlesPage } from './pages/stati/ArticlesPage'
+import { NewsArchive, NewsPage } from './pages/news/NewsPage'
 import { ArticlePage } from './pages/stati/ArticlePage'
 import { NormativListPage } from './pages/normativ/NormativListPage'
 import { NormativPage } from './pages/normativ/NormativPage'
@@ -75,6 +76,8 @@ export function App() {
         <Route path="/calculator" element={<CalculatorPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/stati" element={<ArticlesPage />} />
+        <Route path="/novosti" element={<NewsArchive />} />
+        <Route path="/novosti/:slug" element={<NewsPage />} />
         <Route path="/stati/:slug" element={<ArticlePage />} />
         <Route path="/normativ" element={<NormativListPage />} />
         <Route path="/normativ/:slug" element={<NormativPage />} />
