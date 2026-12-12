@@ -32,13 +32,21 @@ test('у раздела, сравнения и каждого чертежа е�
   assert.equal(isKnownPath('/chertezhi/rels-r65/test'), false)
 })
 
-test('на каждый вид есть самостоятельные SVG и PDF, в SVG нет ссылок и скриптов', () => {
+function checkWatermark(body) {
+  assert.doesNotMatch(body, /<script|href=|onload=|<image\b/)
+  assert.equal(body.match(/data-layer="watermark"/g)?.length, 1)
+  const logo = body.match(/<g data-layer="watermark" aria-label="#ПроРельс"[^>]*>(.*?)<\/g>/)?.[1]
+  assert.equal(logo?.match(/<path /g)?.length, 12)
+  assert.doesNotMatch(body.replace('aria-label="#ПроРельс"', ''), /ПроРельс/)
+}
+
+test('на каждый вид есть самостоятельные SVG и PDF, знак встроен без внешних ссылок и скриптов', () => {
   for (const d of drawings) {
     assert.equal(d.sheets[0].id, d.slug)
     assert.match(raw(preview(d)).toString(), /<svg/)
     for (const s of d.sheets) {
       const body = raw(filePath(s.id)).toString()
-      assert.doesNotMatch(body, /<script|href=|onload=|ПроРельс/)
+      checkWatermark(body)
       assert.ok(body.includes(d.standard))
       assert.equal(raw(filePath(s.id, 'pdf')).subarray(0, 5).toString(), '%PDF-')
     }
@@ -74,7 +82,9 @@ test('показываем только проверенные исполнен�
     const list = productSheets({ ...offer, sku })
     assert.equal(list.length, 2)
     assert.match(list[0].sheet.id, /-svarka$/)
-    assert.doesNotMatch(raw(filePath(list[0].sheet.id)).toString(), /отверст|data-layer/i)
+    const welded = raw(filePath(list[0].sheet.id)).toString()
+    assert.doesNotMatch(welded, /отверст|data-layer="holes"/i)
+    checkWatermark(welded)
     assert.equal(raw(filePath(list[0].sheet.id,'pdf')).subarray(0, 5).toString(), '%PDF-')
   }
   const drill = { ...offer, sku: 'TM-0751', title: 'Рельс Р50 с болтовыми отверстиями',
