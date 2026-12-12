@@ -1,4 +1,4 @@
-import { KM_NA_EDINICU, vysota, type Igra, type Predmet } from './model/igra.ts'
+import { KM_NA_EDINICU, skorost, vysota, type Igra, type Predmet } from './model/igra.ts'
 import { gruzovik, krug, pereliv, poligon, predmet, ten } from './risunok'
 
 type C = CanvasRenderingContext2D
@@ -273,7 +273,7 @@ export function risovat(c: C, g: Igra, w: number, h: number, vhod = false, spoko
   }
   const X = cx + ((g.polosa - 1) * half * 2) / 3,
     Y = y0 - a * h * 0.345
-  if (!spokoyno && (g.gaz || g.nitro || g.krylya)) {
+  if (!spokoyno && (g.gaz || g.nitro || g.krylya || (g.kofe && !g.tormoz && !g.udar))) {
     for (let j = 1; j <= 26; j++) {
       const v = fr(ts / 33 + shum(j))
       const q = shum(j + 88) * 6.28
@@ -295,5 +295,5 @@ export function risovat(c: C, g: Igra, w: number, h: number, vhod = false, spoko
   c.restore()
 }
 function sinBache(g: Igra) {
-  return g.skorost > 10 ? Math.sin((g.km / KM_NA_EDINICU) * 1.9) * 0.75 : 0
+  return skorost(g) > 10 ? Math.sin((g.km / KM_NA_EDINICU) * 1.9) * 0.75 : 0
 }

@@ -84,12 +84,23 @@
 .reys-progress span { flex: 1; background: #ffffff55; }
 .reys-progress .tekuschiy { background: #ffd28e87; }
 .reys-progress i { display: block; height: 100%; background: #ff892e; }
+.reys-temp {
+  position: absolute; top: 88px; left: 18px; display: flex; align-items: center;
+  background: #091a2deb; border: 1px solid #ffffff47; border-radius: 20px; overflow: hidden;
+  font: 700 15px/1 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.reys-temp > * { display: flex; gap: 5px; align-items: center; justify-content: center; padding: 8px 10px; white-space: nowrap; }
+.reys-temp b { min-width: 88px; color: #172534; background: linear-gradient(110deg,#ff8228,#ffd473); font-weight: 900; }
+.reys-temp svg { font-size: 1.15em; stroke-width: 2.5; }
+.reys-temp span { min-width: 66px; color: #ffe2ac; }
+.reys-temp span + span { color: #8dfaff; border-left: 1px solid #ffffff40; }
 .reys-signal:not(:empty), .reys-otschet {
   position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
   color: #fff; background: #0a192be6; font-weight: 700; font-size: 16px;
   padding: 7px 16px; border-radius: 24px; text-align:center; pointer-events:none; width: max-content; max-width: 90%;
 }
 .reys-otschet { top: 35%; min-width: 80px; font: italic 900 60px/1 'Arial Black',sans-serif; color: #ffb64f; }
+.reys-signal:not(:empty) { top: max(88px,20%); max-width: 42%; }
 .reys-pult { display: flex; gap: 10px; padding: 12px; justify-content: center; background: #101e2c; }
 .reys-pult button {
   display: flex; align-items: center; justify-content: center; gap: 9px;
@@ -142,11 +153,16 @@
   .reys-forma input { min-width: 142px; padding-inline: 9px; }
   .reys-forma .reys-glavnaya { padding-inline: 12px; }
   .reys-pult kbd { display: none; }
-  .reys-signal:not(:empty) { top: 25%; font-size: 13px; padding: 5px 12px; }
+  .reys-temp { left: 8px; top: 84px; font-size: 12px; }
+  .reys-temp > * { padding: 6px; gap: 3px; }
+  .reys-temp b { min-width: 67px; }
+  .reys-temp span { min-width: 50px; }
+  .reys-signal:not(:empty) { top: max(84px,25%); font-size: 13px; padding: 5px 12px; }
 }
 @media(max-width:649px) {
   .reys { scroll-margin-top: 77px; }
-  .reys-signal:not(:empty) { top: 92px; font-size: 12px; }
+  .reys-temp { top: 65px; left: 6px; }
+  .reys-signal:not(:empty) { top: 97px; font-size: 12px; max-width: 90%; }
   .reys-igra { scroll-margin: 66px 0 72px; }
   .reys-igra { border-radius: 12px; }
   .reys-start { padding: 18px 16px 20px; width: 100%; }
