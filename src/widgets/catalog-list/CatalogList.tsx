@@ -5,6 +5,7 @@ import type { Product } from '@/entities/product/model/types'
 import { AddToCartButton } from '@/features/cart/ui/AddToCartButton'
 import { formatPrice, getConditionLabel } from '@/shared/lib/catalog-helpers'
 import { formatSpec, plainText } from '@/shared/lib/plain-text'
+import { catalogMass } from '@/shared/lib/catalog-mass'
 import { primaryRailPrice } from '@/shared/lib/price-convert'
 import { getImageUrl } from '@/shared/lib/product-helpers'
 import { productPath } from '@/shared/seo/route-data'
@@ -91,15 +92,7 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
                 iconClassName="h-6 w-6"
               />
             )
-            const weightSpec = product.specs?.find((spec) =>
-              /масса|вес|weight/i.test(spec.label),
-            )
-            const weight = weightSpec
-              ? formatSpec(weightSpec.value, weightSpec.unit).replace(
-                  /[;.]$/,
-                  '',
-                )
-              : '—'
+            const weight = catalogMass(product)
             const unitSpec = product.specs?.find((spec) =>
               spec.label.toLowerCase().includes('единица'),
             )

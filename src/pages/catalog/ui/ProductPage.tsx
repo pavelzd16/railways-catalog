@@ -16,7 +16,8 @@ import { productPriceConversion } from '@/shared/lib/price-convert'
 import { kitForSku } from '@/shared/lib/kit-composition'
 import { buildProductFaq } from '@/shared/lib/product-faq'
 import { splitSpecs } from '@/shared/lib/product-specs'
-import { isR65Offer, R65_OFFERS } from '@/shared/lib/r65-offers'
+import { missingRailMass } from '@/shared/lib/catalog-mass'
+import { isR65Offer, isR65Rail, R65_OFFERS } from '@/shared/lib/r65-offers'
 import { productPath } from '@/shared/seo/route-data'
 import { FastenerProductTables } from './FastenerSelectionTables'
 import { findFastener } from '../model/crane-fastener-markings'
@@ -130,8 +131,10 @@ export function ProductPage() {
     product.subcategory?.name,
   )
 
+  const mass = missingRailMass(product)
+  const visibleSpecs = mass ? [...displaySpecs, mass] : displaySpecs
   const { main: mainSpecs, rest: restSpecs } = splitSpecs(
-    displaySpecs.map((spec) => ({
+    visibleSpecs.map((spec) => ({
       key: spec.id,
       label: specLabels[spec.id] ?? plainText(spec.label),
       value: formatSpec(spec.value, spec.unit),
@@ -369,7 +372,7 @@ export function ProductPage() {
                 {product.stock > 100
                   ? '✓ В наличии, отгрузка 1-3 дня'
                   : product.stock > 0
-                    ? `✓ Остаток: ${product.stock} шт`
+                    ? `✓ ${isR65Rail(product) ? 'В наличии' : 'Остаток'}: ${product.stock} шт`
                     : 'Под заказ, срок 7-14 дней'}
               </div>
             </div>
