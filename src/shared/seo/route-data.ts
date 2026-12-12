@@ -1,3 +1,4 @@
+import { libraryPath, comparePath, findDrawing } from '../../entities/drawings/library.ts'
 import type { Category } from '@/entities/category/model/types'
 import type { ProductDetailed } from '@/entities/product/api/product.api'
 import type { Service } from '@/entities/service/model/types'
@@ -116,5 +117,6 @@ export function articlesPage(searchParams: URLSearchParams): number {
 }
 
 export function isKnownPath(pathname: string): boolean {
+  if (pathname === libraryPath || pathname === comparePath || findDrawing(pathname)) return true
   return !!detailRoute(pathname) || !!catalogSelection(pathname) || ['/', '/catalog', '/services', '/about', '/contacts', '/delivery', '/calculator', '/faq', '/stati', '/normativ', '/privacy', '/cart', '/admin'].includes(pathname) || pathname.startsWith('/admin/')
 }

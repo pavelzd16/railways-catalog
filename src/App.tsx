@@ -15,6 +15,8 @@ import { ToastContainer } from 'react-toastify'
 import { AdminPage } from './pages/admin'
 import { HomePage } from './pages/home/HomePage'
 import { PrivacyPage } from './pages/privacy/PrivacyPage'
+import { DrawingsPage, DrawingPage } from './pages/drawings/DrawingsPage'
+import { ComparisonPage } from './pages/drawings/ComparisonPage'
 import { CalculatorPage } from './pages/calculator/CalculatorPage'
 import { FaqPage } from './pages/faq/FaqPage'
 import { ArticlesPage } from './pages/stati/ArticlesPage'
@@ -67,6 +69,9 @@ export function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contacts" element={<ContactsPage />} />
         <Route path="/delivery" element={<DeliveryPage />} />
+        <Route path="/chertezhi" element={<DrawingsPage />} />
+        <Route path="/chertezhi/sravnenie" element={<ComparisonPage />} />
+        <Route path="/chertezhi/:slug" element={<DrawingPage />} />
         <Route path="/calculator" element={<CalculatorPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/stati" element={<ArticlesPage />} />

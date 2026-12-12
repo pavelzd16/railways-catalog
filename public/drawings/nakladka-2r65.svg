@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="840" viewBox="0 0 1120 840" font-family="Arial, sans-serif" stroke-linejoin="round" stroke-linecap="round"><title>Накладка 2Р65  /  Исполнение 2 · ГОСТ 33184-2014</title><rect width="1120" height="840" fill="white"/>
+<defs><pattern id="sectionFill" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#eff5f8"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#adbfcc" stroke-width="1.15"/></pattern></defs>
+<text x="32" y="45" text-anchor="start" font-size="29" fill="#122e45" font-weight="600"  >Накладка 2Р65  /  Исполнение 2</text>
+<text x="1088" y="43" text-anchor="end" font-size="21" fill="#2d526c" font-weight="400"  >ГОСТ 33184-2014   /   мм</text>
+<rect x="104" y="181.026" width="926" height="150.475" rx="0" fill="#e9f1f6" stroke="#122e45" stroke-width="3.8"/>
+<path d="M104,300.828 L1030,300.828" fill="none" stroke="#2d526c" stroke-width="1.9" />
+<path d="M104,215.173 L1030,215.173" fill="none" stroke="#2d526c" stroke-width="1.9" />
+<path d="M104,198.389 L1030,198.389" fill="none" stroke="#2d526c" stroke-width="1.9" />
+<rect x="172.292" y="240.637" width="46.3" height="34.725" rx="17.363" fill="white" stroke="#122e45" stroke-width="2.6"/>
+<path d="M195.442,228 L195.442,288" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<rect x="432.73" y="240.637" width="34.725" height="34.725" rx="17.363" fill="white" stroke="#122e45" stroke-width="2.6"/>
+<path d="M450.092,228 L450.092,288" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<rect x="660.758" y="240.637" width="46.3" height="34.725" rx="17.363" fill="white" stroke="#122e45" stroke-width="2.6"/>
+<path d="M683.908,228 L683.908,288" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<rect x="921.195" y="240.637" width="34.725" height="34.725" rx="17.363" fill="white" stroke="#122e45" stroke-width="2.6"/>
+<path d="M938.558,228 L938.558,288" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M90,258 L1044,258" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M104,176.026 L104,104" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M1030,176.026 L1030,104" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M104,114 L1030,114" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M104,114 117,110.945 117,117.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M1030,114 1017,117.055 1017,110.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="567" y="104" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">800</text>
+<path d="M99,181.026 L49,181.026" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M99,331.501 L49,331.501" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M59,181.026 L59,331.501" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M59,181.026 62.055,194.026 55.945,194.026Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M59,331.501 55.945,318.501 62.055,318.501Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="48" y="256.264" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600" transform="rotate(-90 48 256.264)" paint-order="stroke" stroke="white" stroke-width="8">130</text>
+<path d="M104,336.501 L104,427" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M195.442,336.501 L195.442,427" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M450.092,336.501 L450.092,427" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M683.908,336.501 L683.908,427" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M938.558,336.501 L938.558,427" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M1030,336.501 L1030,427" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M104,416 L195.442,416" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M104,416 117,412.945 117,419.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M195.442,416 182.442,419.055 182.442,412.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="149.721" y="406" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">79</text>
+<path d="M195.442,416 L450.092,416" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M195.442,416 208.442,412.945 208.442,419.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M450.092,416 437.092,419.055 437.092,412.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="322.767" y="406" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">220</text>
+<path d="M450.092,416 L683.908,416" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M450.092,416 463.092,412.945 463.092,419.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M683.908,416 670.908,419.055 670.908,412.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="567" y="406" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">202</text>
+<path d="M683.908,416 L938.558,416" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M683.908,416 696.908,412.945 696.908,419.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M938.558,416 925.558,419.055 925.558,412.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="811.233" y="406" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">220</text>
+<path d="M938.558,416 L1030,416" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M938.558,416 951.558,412.945 951.558,419.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M1030,416 1017,419.055 1017,412.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="984.279" y="406" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">79</text>
+<rect x="231.4" y="575.8" width="155.2" height="116.4" rx="58.2" fill="white" stroke="#122e45" stroke-width="3.3"/>
+<path d="M206.4,634 L411.6,634" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M309,552.8 L309,715.2" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M231.4,629 L231.4,523.8" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M386.6,629 L386.6,523.8" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M231.4,533.8 L386.6,533.8" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M231.4,533.8 244.4,530.745 244.4,536.855Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M386.6,533.8 373.6,536.855 373.6,530.745Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="309" y="523.8" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">40</text>
+<path d="M391.6,575.8 L465.6,575.8" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M391.6,692.2 L465.6,692.2" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M455.6,575.8 L455.6,692.2" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M455.6,575.8 458.655,588.8 452.545,588.8Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M455.6,692.2 452.545,679.2 458.655,679.2Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="444.6" y="634" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600" transform="rotate(-90 444.6 634)" paint-order="stroke" stroke="white" stroke-width="8">30</text>
+<text x="309" y="768" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  >Овальные отверстия  ·  2 шт.</text>
+<rect x="748.8" y="575.8" width="116.4" height="116.4" rx="58.2" fill="white" stroke="#122e45" stroke-width="3.3"/>
+<path d="M723.8,634 L890.2,634" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M807,552.8 L807,715.2" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M848.322,592.678 854.933,581.075 859.409,585.235Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M848.322,592.678 914,522 991,522" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<text x="952.5" y="513" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">Ø30</text>
+<text x="807" y="768" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  >Круглые отверстия  ·  2 шт.</text>
+</svg>

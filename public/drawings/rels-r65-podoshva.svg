@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="840" viewBox="0 0 1440 1080" font-family="Arial, sans-serif" stroke-linejoin="round" stroke-linecap="round"><title>Рельс Р65 · ГОСТ Р 51685-2022</title><rect width="1440" height="1080" fill="white"/>
+<defs><pattern id="sectionFill" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#eff5f8"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#adbfcc" stroke-width="1.15"/></pattern></defs>
+<text x="32" y="45" text-anchor="start" font-size="34" fill="#122e45" font-weight="600"  >Рельс Р65</text>
+<text x="32" y="81" text-anchor="start" font-size="22" fill="#2d526c" font-weight="400"  >Подошва и переход к шейке</text>
+<text x="1408" y="43" text-anchor="end" font-size="24" fill="#2d526c" font-weight="500"  >ГОСТ Р 51685-2022   /   мм</text>
+<path d="M146,216.493 256.5,216.493 256.61,218.128 257.982,237.309 259.437,256.483 260.975,275.651 262.596,294.812 264.3,313.966 266.087,333.113 267.996,348.524 270.762,363.805 274.379,378.908 278.835,393.785 284.115,408.389 290.204,422.675 297.082,436.599 304.727,450.116 313.116,463.184 322.223,475.764 332.019,487.814 342.473,499.298 353.552,510.179 365.223,520.424 377.448,530.001 390.19,538.879 403.408,547.031 417.061,554.431 431.106,561.056 445.5,566.886 460.197,571.902 475.152,576.088 945.348,693.637 947.925,694.364 950.452,695.245 952.923,696.277 955.326,697.456 957.654,698.777 959.899,700.236 962.051,701.827 964.104,703.546 966.049,705.385 967.88,707.337 969.591,709.397 971.174,711.555 972.624,713.805 973.936,716.139 975.105,718.547 976.127,721.021 976.998,723.552 977.715,726.131 978.276,728.749 978.678,731.396 978.919,734.062 979,736.737 979,804.787 978.943,806.371 978.774,807.948 978.492,809.508 978.1,811.045 977.599,812.549 976.993,814.014 976.283,815.432 975.474,816.796 974.569,818.099 973.574,819.333 972.494,820.494 971.333,821.574 970.099,822.569 968.796,823.474 967.432,824.283 966.014,824.993 964.549,825.599 963.045,826.1 961.508,826.492 959.948,826.774 958.371,826.943 956.787,827 146,827Z" fill="url(#sectionFill)" stroke="#122e45" stroke-width="0" />
+<path d="M256.5,216.493 256.61,218.128 257.982,237.309 259.437,256.483 260.975,275.651 262.596,294.812 264.3,313.966 266.087,333.113 267.996,348.524 270.762,363.805 274.379,378.908 278.835,393.785 284.115,408.389 290.204,422.675 297.082,436.599 304.727,450.116 313.116,463.184 322.223,475.764 332.019,487.814 342.473,499.298 353.552,510.179 365.223,520.424 377.448,530.001 390.19,538.879 403.408,547.031 417.061,554.431 431.106,561.056 445.5,566.886 460.197,571.902 475.152,576.088 945.348,693.637 947.925,694.364 950.452,695.245 952.923,696.277 955.326,697.456 957.654,698.777 959.899,700.236 962.051,701.827 964.104,703.546 966.049,705.385 967.88,707.337 969.591,709.397 971.174,711.555 972.624,713.805 973.936,716.139 975.105,718.547 976.127,721.021 976.998,723.552 977.715,726.131 978.276,728.749 978.678,731.396 978.919,734.062 979,736.737 979,804.787 978.943,806.371 978.774,807.948 978.492,809.508 978.1,811.045 977.599,812.549 976.993,814.014 976.283,815.432 975.474,816.796 974.569,818.099 973.574,819.333 972.494,820.494 971.333,821.574 970.099,822.569 968.796,823.474 967.432,824.283 966.014,824.993 964.549,825.599 963.045,826.1 961.508,826.492 959.948,826.774 958.371,826.943 956.787,827 146,827" fill="none" stroke="#122e45" stroke-width="4.2" />
+<path d="M146,216.493 185.25,216.493 197.25,204.493 205.25,228.493 217.25,216.493 256.5,216.493" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M146,163.493 L146,859" fill="none" stroke="#e3560c" stroke-width="1.85" stroke-dasharray="20 5 3 5"/>
+<text x="170" y="176.493" text-anchor="start" font-size="22" fill="#2d526c" font-weight="600"  >Ось рельса</text>
+<path d="M146,493.8 L475.152,576.088" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M923.467,688.167 L979,702.05" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M59,827 L1358,827" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M60,493.8 L146,493.8" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M71,493.8 L71,827" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M71,493.8 74.055,506.8 67.945,506.8Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M71,827 67.945,814 74.055,814Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="60" y="660.4" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600" transform="rotate(-90 60 660.4)" paint-order="stroke" stroke="white" stroke-width="8">30</text>
+<path d="M979,702.05 L1087,702.05" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M1076,702.05 L1076,827" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M1076,702.05 1079.055,715.05 1072.945,715.05Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M1076,827 1072.945,814 1079.055,814Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="1065" y="764.525" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600" transform="rotate(-90 1065 764.525)" paint-order="stroke" stroke="white" stroke-width="8">11,25</text>
+<path d="M475.152,576.088 L1203,576.088" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M1192,576.088 L1192,827" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M1192,576.088 1195.055,589.088 1188.945,589.088Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M1192,827 1188.945,814 1195.055,814Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="1181" y="701.544" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600" transform="rotate(-90 1181 701.544)" paint-order="stroke" stroke="white" stroke-width="8">22,59</text>
+<path d="M266.087,333.113 L1359,333.113" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M1348,333.113 L1348,827" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M1348,333.113 1351.055,346.113 1344.945,346.113Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M1348,827 1344.945,814 1351.055,814Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="1337" y="580.056" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600" transform="rotate(-90 1337 580.056)" paint-order="stroke" stroke="white" stroke-width="8">≈44,47</text>
+<path d="M146,832 L146,937" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M475.152,581.088 L475.152,937" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M146,927 L475.152,927" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M146,927 159,923.945 159,930.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M475.152,927 462.152,930.055 462.152,923.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="310.576" y="917" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">≈29,64</text>
+<path d="M146,832 L146,1043" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M979,832 L979,1043" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M146,1033 L979,1033" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M146,1033 159,1029.945 159,1036.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M979,1033 966,1036.055 966,1029.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="562.5" y="1023" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">75</text>
+<circle cx="266.087" cy="333.113" r="6.2" fill="#122e45" stroke="#122e45" stroke-width="0.5"/>
+<circle cx="475.152" cy="576.088" r="6.2" fill="#122e45" stroke="#122e45" stroke-width="0.5"/>
+<path d="M260.684,272.026 272.663,266.122 274.038,272.076Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M260.684,272.026 494,218.113 595,218.113" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<text x="544.5" y="209.113" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">R400</text>
+<path d="M307.606,454.6 319.617,448.763 320.959,454.724Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M307.606,454.6 514,408.113 598,408.113" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<text x="556" y="399.113" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">R25</text>
+<path d="M670.79,624.997 680.349,615.672 683.502,620.905Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M670.79,624.997 825,532.088 898,532.088" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<text x="861.5" y="523.088" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">1:4</text>
+<path d="M969.905,709.825 965.051,697.384 971.101,696.524Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M969.905,709.825 933,450.088 859,450.088" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<text x="896" y="441.088" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">R4</text>
+<path d="M971.216,821.669 965.786,833.869 960.92,830.173Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M971.216,821.669 914,897 839,897" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<text x="876.5" y="888" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">R2</text>
+<text x="1388" y="166" text-anchor="end" font-size="24" fill="#2d526c" font-weight="500"  >Правая половина профиля</text>
+<text x="1388" y="205" text-anchor="end" font-size="22" fill="#2d526c" font-weight="400"  >≈  Расчёт по геометрии профиля</text>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="840" viewBox="0 0 1120 840" font-family="Arial, sans-serif" stroke-linejoin="round" stroke-linecap="round"><title>Р50  /  Болтовые отверстия · ГОСТ Р 51685-2022</title><rect width="1120" height="840" fill="white"/>
+<defs><pattern id="sectionFill" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#eff5f8"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#adbfcc" stroke-width="1.15"/></pattern></defs>
+<text x="32" y="45" text-anchor="start" font-size="29" fill="#122e45" font-weight="600"  >Р50  /  Болтовые отверстия</text>
+<text x="1088" y="43" text-anchor="end" font-size="21" fill="#2d526c" font-weight="400"  >ГОСТ Р 51685-2022   /   мм</text>
+<path d="M156,187.12 H1029 q-15,37 0,74 T1029,335.12 T1029,409.12 L1029,496.363 H156Z" fill="#e9f1f6" stroke="#122e45" stroke-width="3.8" />
+<path d="M156,254.362 L1023,254.362" fill="none" stroke="#122e45" stroke-width="2.4" />
+<path d="M156,475 L1029,475" fill="none" stroke="#122e45" stroke-width="2.4" />
+<circle cx="290.276" cy="357" r="38.655" fill="#d8e6ef" stroke="#2d526c" stroke-width="2"/>
+<circle cx="290.276" cy="357" r="34.586" fill="white" stroke="#122e45" stroke-width="3"/>
+<path d="M290.276,305.414 L290.276,408.586" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<circle cx="595.45" cy="357" r="38.655" fill="#d8e6ef" stroke="#2d526c" stroke-width="2"/>
+<circle cx="595.45" cy="357" r="34.586" fill="white" stroke="#122e45" stroke-width="3"/>
+<path d="M595.45,305.414 L595.45,408.586" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<circle cx="880.279" cy="357" r="38.655" fill="#d8e6ef" stroke="#2d526c" stroke-width="2"/>
+<circle cx="880.279" cy="357" r="34.586" fill="white" stroke="#122e45" stroke-width="3"/>
+<path d="M880.279,305.414 L880.279,408.586" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M141,357 L1048,357" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M151,357 L78,357" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M151,496.363 L78,496.363" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M88,357 L88,496.363" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M88,357 91.055,370 84.945,370Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M88,496.363 84.945,483.363 91.055,483.363Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="77" y="426.681" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600" transform="rotate(-90 77 426.681)" paint-order="stroke" stroke="white" stroke-width="8">68,5</text>
+<path d="M156,501.363 L156,766" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M290.276,413.586 L290.276,597" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M156,587 L290.276,587" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M156,587 169,583.945 169,590.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M290.276,587 277.276,590.055 277.276,583.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="223.138" y="577" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">66</text>
+<path d="M595.45,413.586 L595.45,679" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M156,669 L595.45,669" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M156,669 169,665.945 169,672.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M595.45,669 582.45,672.055 582.45,665.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="375.725" y="659" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">216</text>
+<path d="M880.279,413.586 L880.279,761" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M156,751 L880.279,751" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M156,751 169,747.945 169,754.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M880.279,751 867.279,754.055 867.279,747.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="518.139" y="741" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">356</text>
+<path d="M619.903,332.547 622.212,319.395 627.829,321.8Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M619.903,332.547 704.45,135.12 861.45,135.12" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<text x="782.95" y="126.12" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">3 отв. Ø34</text>
+<text x="156" y="159.12" text-anchor="start" font-size="23" fill="#2d526c" font-weight="400"  >Торец</text>
+</svg>

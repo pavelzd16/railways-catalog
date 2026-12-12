@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="840" viewBox="0 0 1440 1080" font-family="Arial, sans-serif" stroke-linejoin="round" stroke-linecap="round"><title>Рельс Р75 · ГОСТ Р 51685-2022</title><rect width="1440" height="1080" fill="white"/>
+<defs><pattern id="sectionFill" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#eff5f8"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#adbfcc" stroke-width="1.15"/></pattern></defs>
+<text x="32" y="45" text-anchor="start" font-size="34" fill="#122e45" font-weight="600"  >Рельс Р75</text>
+<text x="32" y="81" text-anchor="start" font-size="22" fill="#2d526c" font-weight="400"  >Построение шаблонов</text>
+<text x="1408" y="43" text-anchor="end" font-size="24" fill="#2d526c" font-weight="500"  >ГОСТ Р 51685-2022   /   мм</text>
+<path d="M555,176 556.804,176.001 558.608,176.003 560.411,176.007 562.215,176.013 564.019,176.021 565.823,176.03 567.627,176.04 569.43,176.053 571.234,176.067 573.038,176.082 574.842,176.1 576.645,176.119 578.449,176.139 580.253,176.162 582.056,176.185 583.86,176.211 585.664,176.238 587.467,176.267 589.271,176.298 591.074,176.33 592.878,176.363 594.681,176.399 597.182,176.459 599.683,176.539 602.183,176.639 604.682,176.759 607.18,176.898 609.677,177.057 612.173,177.236 614.667,177.435 617.16,177.653 619.65,177.892 622.139,178.15 624.625,178.427 627.11,178.725 629.592,179.042 632.071,179.378 634.547,179.735 637.021,180.111 639.492,180.506 641.959,180.921 644.423,181.356 646.883,181.81 649.34,182.283 652.821,183.078 656.247,184.081 659.606,185.289 662.887,186.697 666.076,188.3 669.164,190.093 672.138,192.068 674.987,194.219 677.701,196.537 680.271,199.015 682.687,201.643 684.94,204.412 687.023,207.312 688.926,210.332 690.645,213.461 692.171,216.688 693.501,220.002 694.628,223.389 695.549,226.838 696.261,230.336 696.76,233.871 697.046,237.43 702.23,341.108 702.253,342.342 702.199,343.575 702.068,344.802 701.86,346.019 701.577,347.22 701.22,348.402 700.789,349.558 700.287,350.686 699.715,351.78 699.076,352.836 698.372,353.85 697.607,354.818 696.782,355.736 695.902,356.601 694.969,357.409 693.987,358.157 692.961,358.843 691.894,359.463 690.79,360.015 689.654,360.497 688.49,360.908 687.303,361.244 637.223,373.764 634.905,374.412 632.627,375.188 630.396,376.088 628.218,377.111 626.1,378.252 624.048,379.509 622.069,380.878 620.169,382.355 618.354,383.934 616.629,385.612 614.999,387.382 613.47,389.24 612.047,391.18 610.732,393.196 609.532,395.282 608.449,397.43 607.487,399.636 606.648,401.891 605.935,404.189 605.351,406.524 604.897,408.887 604.575,411.271 603.679,419.838 602.824,428.408 602.011,436.983 601.24,445.562 600.51,454.144 599.822,462.729 599.175,471.318 598.57,479.91 598.007,488.505 597.485,497.102 597.005,505.702 596.567,514.304 596.17,522.908 595.815,531.513 595.502,540.121 595.231,548.73 595.001,557.34 594.813,565.951 594.667,574.563 594.563,583.175 594.5,591.788 594.479,600.401 594.492,607.164 594.531,613.927 594.595,620.69 594.685,627.453 594.801,634.215 594.943,640.977 595.11,647.738 595.303,654.498 595.522,661.258 595.766,668.017 596.037,674.775 596.333,681.531 596.654,688.287 597.002,695.041 597.375,701.794 597.774,708.546 598.198,715.295 598.649,722.044 599.124,728.79 599.626,735.535 600.153,742.277 600.706,749.018 601.329,754.554 602.263,760.047 603.505,765.478 605.052,770.831 606.899,776.087 609.039,781.231 611.466,786.246 614.172,791.117 617.149,795.826 620.387,800.36 623.875,804.705 627.603,808.845 631.559,812.769 635.729,816.463 640.102,819.916 644.662,823.117 649.396,826.055 654.288,828.721 659.323,831.107 664.484,833.205 669.756,835.009 675.12,836.512 839.132,877.515 840.048,877.774 840.946,878.087 841.824,878.454 842.679,878.873 843.506,879.342 844.304,879.861 845.069,880.427 845.799,881.037 846.49,881.691 847.141,882.385 847.749,883.117 848.312,883.884 848.827,884.684 849.294,885.514 849.709,886.37 850.073,887.249 850.382,888.149 850.637,889.066 850.836,889.996 850.979,890.937 851.065,891.884 851.094,892.835 851.094,926.104 851.074,926.667 851.013,927.228 850.913,927.783 850.774,928.329 850.596,928.863 850.38,929.384 850.128,929.888 849.84,930.373 849.519,930.836 849.165,931.275 848.781,931.687 848.369,932.071 847.93,932.425 847.467,932.747 846.982,933.034 846.478,933.286 845.957,933.502 845.422,933.68 844.876,933.82 844.322,933.92 843.761,933.98 843.198,934 555,934 266.802,934 266.239,933.98 265.678,933.92 265.124,933.82 264.578,933.68 264.043,933.502 263.522,933.286 263.018,933.034 262.533,932.747 262.07,932.425 261.631,932.071 261.219,931.687 260.835,931.275 260.481,930.836 260.16,930.373 259.872,929.888 259.62,929.384 259.404,928.863 259.226,928.329 259.087,927.783 258.987,927.228 258.926,926.667 258.906,926.104 258.906,892.835 258.935,891.884 259.021,890.937 259.164,889.996 259.363,889.066 259.618,888.149 259.927,887.249 260.291,886.37 260.706,885.514 261.173,884.684 261.688,883.884 262.251,883.117 262.859,882.385 263.51,881.691 264.201,881.037 264.931,880.427 265.696,879.861 266.494,879.342 267.321,878.873 268.176,878.454 269.054,878.087 269.952,877.774 270.868,877.515 434.88,836.512 440.244,835.009 445.516,833.205 450.677,831.107 455.712,828.721 460.604,826.055 465.338,823.117 469.898,819.916 474.271,816.463 478.441,812.769 482.397,808.845 486.125,804.705 489.613,800.36 492.851,795.826 495.828,791.117 498.534,786.246 500.961,781.231 503.101,776.087 504.948,770.831 506.495,765.478 507.737,760.047 508.671,754.554 509.294,749.018 509.847,742.277 510.374,735.535 510.876,728.79 511.351,722.044 511.802,715.295 512.226,708.546 512.625,701.794 512.998,695.041 513.346,688.287 513.667,681.531 513.963,674.775 514.234,668.017 514.478,661.258 514.697,654.498 514.89,647.738 515.057,640.977 515.199,634.215 515.315,627.453 515.405,620.69 515.469,613.927 515.508,607.164 515.521,600.401 515.5,591.788 515.437,583.175 515.333,574.563 515.187,565.951 514.999,557.34 514.769,548.73 514.498,540.121 514.185,531.513 513.83,522.908 513.433,514.304 512.995,505.702 512.515,497.102 511.993,488.505 511.43,479.91 510.825,471.318 510.178,462.729 509.49,454.144 508.76,445.562 507.989,436.983 507.176,428.408 506.321,419.838 505.425,411.271 505.103,408.887 504.649,406.524 504.065,404.189 503.352,401.891 502.513,399.636 501.551,397.43 500.468,395.282 499.268,393.196 497.953,391.18 496.53,389.24 495.001,387.382 493.371,385.612 491.646,383.934 489.831,382.355 487.931,380.878 485.952,379.509 483.9,378.252 481.782,377.111 479.604,376.088 477.373,375.188 475.095,374.412 472.777,373.764 422.697,361.244 421.51,360.908 420.346,360.497 419.21,360.015 418.106,359.463 417.039,358.843 416.013,358.157 415.031,357.409 414.098,356.601 413.218,355.736 412.393,354.818 411.628,353.85 410.924,352.836 410.285,351.78 409.713,350.686 409.211,349.558 408.78,348.402 408.423,347.22 408.14,346.019 407.932,344.802 407.801,343.575 407.747,342.342 407.77,341.108 412.954,237.43 413.24,233.871 413.739,230.336 414.451,226.838 415.372,223.389 416.499,220.002 417.829,216.688 419.355,213.461 421.074,210.332 422.977,207.312 425.06,204.412 427.313,201.643 429.729,199.015 432.299,196.537 435.013,194.219 437.862,192.068 440.836,190.093 443.924,188.3 447.113,186.697 450.394,185.289 453.753,184.081 457.179,183.078 460.66,182.283 463.117,181.81 465.577,181.356 468.041,180.921 470.508,180.506 472.979,180.111 475.453,179.735 477.929,179.378 480.408,179.042 482.89,178.725 485.375,178.427 487.861,178.15 490.35,177.892 492.84,177.653 495.333,177.435 497.827,177.236 500.323,177.057 502.82,176.898 505.318,176.759 507.817,176.639 510.317,176.539 512.818,176.459 515.319,176.399 517.122,176.363 518.926,176.33 520.729,176.298 522.533,176.267 524.336,176.238 526.14,176.211 527.944,176.185 529.747,176.162 531.551,176.139 533.355,176.119 535.158,176.1 536.962,176.082 538.766,176.067 540.57,176.053 542.373,176.04 544.177,176.03 545.981,176.021 547.785,176.013 549.589,176.007 551.392,176.003 553.196,176.001Z" fill="#f2f7fa" stroke="#122e45" stroke-width="3.8" />
+<path d="M555,153 L555,964" fill="none" stroke="#6e8799" stroke-width="1.85" stroke-dasharray="20 5 3 5"/>
+<path d="M515.521,200 L515.521,1034" fill="none" stroke="#6e8799" stroke-width="1.85" stroke-dasharray="20 5 3 5"/>
+<path d="M412.954,237.43 L412.954,52" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M697.046,237.43 L697.046,52" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M412.954,61 L697.046,61" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M412.954,61 422.954,58.65 422.954,63.35Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M697.046,61 687.046,63.35 687.046,58.65Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="555" y="52" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">II</text>
+<path d="M460.665,182.277 L460.665,112" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M649.335,182.277 L649.335,112" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M460.665,121 L649.335,121" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M460.665,121 470.665,118.65 470.665,123.35Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M649.335,121 639.335,123.35 639.335,118.65Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="555" y="112" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">I</text>
+<path d="M649.335,182.277 L881,182.277" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M697.046,237.43 L881,237.43" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M871,182.277 L871,237.43" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M871,182.277 873.585,193.277 868.415,193.277Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M871,237.43 868.415,226.43 873.585,226.43Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="862" y="209.853" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600" transform="rotate(-90 862 209.853)" paint-order="stroke" stroke="white" stroke-width="8">III</text>
+<path d="M697.046,237.43 L1003,237.43" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M851.094,934 L1003,934" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M993,237.43 L993,934" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M993,237.43 995.585,248.43 990.415,248.43Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M993,934 990.415,923 995.585,923Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="984" y="585.715" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600" transform="rotate(-90 984 585.715)" paint-order="stroke" stroke="white" stroke-width="8">IV</text>
+<path d="M407.762,341.102 L702.238,341.102" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M407.762,341.102 417.762,338.752 417.762,343.452Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M702.238,341.102 692.238,343.452 692.238,338.752Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="555" y="332.102" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">V</text>
+<path d="M460.665,182.277 L199,182.277" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M407.762,341.102 L199,341.102" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M209,182.277 L209,341.102" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M209,182.277 211.585,193.277 206.415,193.277Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M209,341.102 206.415,330.102 211.585,330.102Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="200" y="286.69" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600" transform="rotate(-90 200 286.69)" paint-order="stroke" stroke="white" stroke-width="8">VI</text>
+<path d="M505.414,411.274 L310,411.274" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M509.283,749.018 L310,749.018" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M320,411.274 L320,749.018" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M320,411.274 322.585,422.274 317.415,422.274Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M320,749.018 317.415,738.018 322.585,738.018Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="311" y="580.146" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600" transform="rotate(-90 311 580.146)" paint-order="stroke" stroke="white" stroke-width="8">VII</text>
+<path d="M472.765,373.791 L184,373.791" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M434.865,836.526 L184,836.526" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M194,373.791 L194,836.526" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M194,373.791 196.585,384.791 191.415,384.791Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M194,836.526 191.415,825.526 196.585,825.526Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="185" y="605.158" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600" transform="rotate(-90 185 605.158)" paint-order="stroke" stroke="white" stroke-width="8">VIII</text>
+<path d="M422.705,361.236 L73,361.236" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M337.865,860.766 L73,860.766" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M83,361.236 L83,860.766" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M83,361.236 85.585,372.236 80.415,372.236Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M83,860.766 80.415,849.766 85.585,849.766Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="74" y="611.001" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600" transform="rotate(-90 74 611.001)" paint-order="stroke" stroke="white" stroke-width="8">IX</text>
+<path d="M509.283,749.018 L509.283,792.018" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M477.283,783.018 L547.521,783.018" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M509.283,783.018 499.283,785.368 499.283,780.668Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M515.521,783.018 525.521,780.668 525.521,785.368Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="565.402" y="774.018" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">X</text>
+<path d="M434.865,836.526 L434.865,979" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M434.865,970 L515.521,970" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M434.865,970 444.865,967.65 444.865,972.35Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M515.521,970 505.521,972.35 505.521,967.65Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="475.193" y="961" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">XI</text>
+<path d="M337.865,860.766 L337.865,1036" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M337.865,1027 L515.521,1027" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M337.865,1027 347.865,1024.65 347.865,1029.35Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M515.521,1027 505.521,1029.35 505.521,1024.65Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="426.693" y="1018" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">XII</text>
+<path d="M505.414,411.274 L505.414,373.274" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M473.414,382.274 L547.521,382.274" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M505.414,382.274 495.414,384.624 495.414,379.924Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M515.521,382.274 525.521,379.924 525.521,384.624Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="571.467" y="373.274" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">XIII</text>
+<path d="M472.765,373.791 L472.765,255" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M440.765,264 L547.521,264" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M472.765,264 462.765,266.35 462.765,261.65Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M515.521,264 525.521,261.65 525.521,266.35Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="489.143" y="255" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">XIV</text>
+<path d="M422.705,361.236 L422.705,212" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M422.705,221 L515.521,221" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M422.705,221 432.705,218.65 432.705,223.35Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M515.521,221 505.521,223.35 505.521,218.65Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="469.113" y="212" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">XV</text>
+<path d="M675.135,836.526 L675.135,934" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M675.135,836.526 677.72,847.526 672.55,847.526Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M675.135,934 672.55,923 677.72,923Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="666.135" y="885.263" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600" transform="rotate(-90 666.135 885.263)" paint-order="stroke" stroke="white" stroke-width="8">XVI</text>
+<path d="M772.135,860.766 L772.135,934" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M772.135,860.766 774.72,871.766 769.55,871.766Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M772.135,934 769.55,923 774.72,923Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="763.135" y="897.383" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600" transform="rotate(-90 763.135 897.383)" paint-order="stroke" stroke="white" stroke-width="8">XVII</text>
+<path d="M555,176 L280,176" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M460.665,182.277 L280,182.277" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M290,147 L290,211.277" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M290,176 287.415,165 292.585,165Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M290,182.277 292.585,193.277 287.415,193.277Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="281" y="124.139" text-anchor="middle" font-size="23" fill="#122e45" font-weight="600" transform="rotate(-90 281 124.139)" paint-order="stroke" stroke="white" stroke-width="8">XVIII</text>
+<circle cx="555" cy="176" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="460.665" cy="182.277" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="649.335" cy="182.277" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="697.046" cy="237.43" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="412.954" cy="237.43" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="407.762" cy="341.102" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="702.238" cy="341.102" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="687.295" cy="361.236" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="422.705" cy="361.236" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="472.765" cy="373.791" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="637.235" cy="373.791" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="505.414" cy="411.274" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="604.586" cy="411.274" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="594.479" cy="600.401" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="515.521" cy="600.401" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="600.717" cy="749.018" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="509.283" cy="749.018" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="434.865" cy="836.526" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="675.135" cy="836.526" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="337.865" cy="860.766" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<circle cx="772.135" cy="860.766" r="4.8" fill="#122e45" stroke="#122e45" stroke-width="1"/>
+<text x="1100" y="115" text-anchor="start" font-size="23" fill="#122e45" font-weight="600"  >Размеры профиля</text>
+<rect x="1084" y="132" width="323" height="45" rx="3" fill="#ecf3f7" stroke="none" stroke-width="0"/>
+<text x="1107" y="163" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >I</text>
+<text x="1383" y="163" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >47,79</text>
+<text x="1107" y="210" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >II</text>
+<text x="1383" y="210" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >71,96</text>
+<rect x="1084" y="226" width="323" height="45" rx="3" fill="#ecf3f7" stroke="none" stroke-width="0"/>
+<text x="1107" y="257" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >III</text>
+<text x="1383" y="257" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >13,97</text>
+<text x="1107" y="304" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >IV</text>
+<text x="1383" y="304" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >176,44</text>
+<rect x="1084" y="320" width="323" height="45" rx="3" fill="#ecf3f7" stroke="none" stroke-width="0"/>
+<text x="1107" y="351" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >V</text>
+<text x="1383" y="351" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >74,59</text>
+<text x="1107" y="398" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >VI</text>
+<text x="1383" y="398" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >40,23</text>
+<rect x="1084" y="414" width="323" height="45" rx="3" fill="#ecf3f7" stroke="none" stroke-width="0"/>
+<text x="1107" y="445" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >VII</text>
+<text x="1383" y="445" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >85,55</text>
+<text x="1107" y="492" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >VIII</text>
+<text x="1383" y="492" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >117,21</text>
+<rect x="1084" y="508" width="323" height="45" rx="3" fill="#ecf3f7" stroke="none" stroke-width="0"/>
+<text x="1107" y="539" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >IX</text>
+<text x="1383" y="539" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >126,53</text>
+<text x="1107" y="586" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >X</text>
+<text x="1383" y="586" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >1,58</text>
+<rect x="1084" y="602" width="323" height="45" rx="3" fill="#ecf3f7" stroke="none" stroke-width="0"/>
+<text x="1107" y="633" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >XI</text>
+<text x="1383" y="633" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >20,43</text>
+<text x="1107" y="680" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >XII</text>
+<text x="1383" y="680" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >45,00</text>
+<rect x="1084" y="696" width="323" height="45" rx="3" fill="#ecf3f7" stroke="none" stroke-width="0"/>
+<text x="1107" y="727" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >XIII</text>
+<text x="1383" y="727" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >2,56</text>
+<text x="1107" y="774" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >XIV</text>
+<text x="1383" y="774" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >10,83</text>
+<rect x="1084" y="790" width="323" height="45" rx="3" fill="#ecf3f7" stroke="none" stroke-width="0"/>
+<text x="1107" y="821" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >XV</text>
+<text x="1383" y="821" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >23,51</text>
+<text x="1107" y="868" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >XVI</text>
+<text x="1383" y="868" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >24,69</text>
+<rect x="1084" y="884" width="323" height="45" rx="3" fill="#ecf3f7" stroke="none" stroke-width="0"/>
+<text x="1107" y="915" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >XVII</text>
+<text x="1383" y="915" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >18,55</text>
+<text x="1107" y="962" text-anchor="start" font-size="23" fill="#2d526c" font-weight="600"  >XVIII</text>
+<text x="1383" y="962" text-anchor="end" font-size="24" fill="#122e45" font-weight="600"  >1,59</text>
+<text x="1100" y="1022" text-anchor="start" font-size="21" fill="#2d526c" font-weight="400"  >Рис. Ж.2, табл. Ж.1</text>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="840" viewBox="0 0 1120 840" font-family="Arial, sans-serif" stroke-linejoin="round" stroke-linecap="round"><title>Болт М22×135  /  Исполнение 1 · ГОСТ 11530-2014</title><rect width="1120" height="840" fill="white"/>
+<defs><pattern id="sectionFill" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#eff5f8"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#adbfcc" stroke-width="1.15"/></pattern></defs>
+<text x="32" y="45" text-anchor="start" font-size="29" fill="#122e45" font-weight="600"  >Болт М22×135  /  Исполнение 1</text>
+<text x="1088" y="43" text-anchor="end" font-size="21" fill="#2d526c" font-weight="400"  >ГОСТ 11530-2014   /   мм</text>
+<rect x="430.444" y="332.078" width="315.148" height="95.844" rx="0" fill="#e9f1f6" stroke="#122e45" stroke-width="3"/>
+<path d="M374,292.981 A61.148,61.148 0 0 0 312.852,354.13 V405.87 A61.148,61.148 0 0 0 374,467.019 Z" fill="#d8e6ef" stroke="#122e45" stroke-width="3.6" />
+<path d="M374,307.093 430.444,309.444 430.444,450.556 374,452.907Z" fill="#e9f1f6" stroke="#122e45" stroke-width="3" />
+<rect x="374" y="342.229" width="56.444" height="75.541" rx="2" fill="white" stroke="#2d526c" stroke-width="1.8"/>
+<path d="M374,342.229 L430.444,417.771" fill="none" stroke="#2d526c" stroke-width="1.5" />
+<path d="M374,417.771 L430.444,342.229" fill="none" stroke="#2d526c" stroke-width="1.5" />
+<path d="M745.593,328.259 1002,328.259 1009,335.259 1009,424.741 1002,431.741 745.593,431.741Z" fill="#e9f1f6" stroke="#122e45" stroke-width="3.3" />
+<path d="M745.593,335.259 L1009,335.259" fill="none" stroke="#2d526c" stroke-width="1.7" />
+<path d="M745.593,424.741 L1009,424.741" fill="none" stroke="#2d526c" stroke-width="1.7" />
+<path d="M288.852,380 L1029,380" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M374,472.019 L374,664" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M1009,436.741 L1009,664" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M374,654 L1009,654" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M374,654 387,650.945 387,657.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M1009,654 996,657.055 996,650.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="691.5" y="644" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">135</text>
+<path d="M745.593,436.741 L745.593,548" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M1009,436.741 L1009,548" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M745.593,538 L1009,538" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M745.593,538 758.593,534.945 758.593,541.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M1009,538 996,541.055 996,534.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="877.296" y="528" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">56</text>
+<path d="M312.852,349.13 L312.852,171" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M374,287.981 L374,171" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M312.852,181 L374,181" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M312.852,181 325.852,177.945 325.852,184.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M374,181 361,184.055 361,177.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="343.426" y="171" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">13</text>
+<path d="M374,287.981 L374,239" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M430.444,304.444 L430.444,239" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M346,249 L458.444,249" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M374,249 361,252.055 361,245.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M430.444,249 443.444,245.945 443.444,252.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="482.444" y="239" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">12</text>
+<path d="M1014,328.259 L1085,328.259" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M1014,431.741 L1085,431.741" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M1075,328.259 L1075,431.741" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M1075,328.259 1078.055,341.259 1071.945,341.259Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M1075,431.741 1071.945,418.741 1078.055,418.741Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="1064" y="380" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600" transform="rotate(-90 1064 380)" paint-order="stroke" stroke="white" stroke-width="8">М22</text>
+<circle cx="152" cy="380" r="87.019" fill="#e9f1f6" stroke="#122e45" stroke-width="3.5"/>
+<rect x="100.259" y="307.093" width="103.481" height="145.815" rx="36" fill="white" stroke="#122e45" stroke-width="2.6"/>
+<circle cx="152" cy="380" r="47.922" fill="url(#sectionFill)" stroke="#122e45" stroke-width="2.4"/>
+<path d="M47.981,380 L256.019,380" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M152,272.981 L152,487.019" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M64.981,385 L64.981,565" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M239.019,385 L239.019,565" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M64.981,555 L239.019,555" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M64.981,555 77.981,551.945 77.981,558.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M239.019,555 226.019,558.055 226.019,551.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="152" y="545" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">Ø37</text>
+<text x="152" y="655" text-anchor="middle" font-size="21" fill="#2d526c" font-weight="600"  >Сечение по стержню</text>
+<path d="M899,328.259 902.168,315.286 907.614,318.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M899,328.259 952,224 836,224" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<text x="894" y="215" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">P = 2,5</text>
+</svg>

@@ -1,3 +1,5 @@
+import { RelatedDrawings } from '@/entities/drawings/Related'
+import { articleDrawings } from '@/entities/drawings/bindings'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { FiBookOpen, FiClock } from 'react-icons/fi'
@@ -139,6 +141,8 @@ export function ArticleView({ article }: { article: ArticleFull }) {
                   {blocks.slice(faqAfter).map((block, index) => renderBlock(block, faqAfter + index))}
                 </div>
               )}
+
+              <RelatedDrawings title="Чертежи к статье" items={articleDrawings(article.slug)} />
 
               <section className="mt-10 flex flex-col gap-4 rounded-[10px] bg-[#151D25] p-6 text-white sm:flex-row sm:items-center">
                 <div className="flex-1">

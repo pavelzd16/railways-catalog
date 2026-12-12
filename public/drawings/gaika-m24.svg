@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="840" viewBox="0 0 1120 840" font-family="Arial, sans-serif" stroke-linejoin="round" stroke-linecap="round"><title>Гайка М24  /  Исполнение 1 · ГОСТ 11532-2014</title><rect width="1120" height="840" fill="white"/>
+<defs><pattern id="sectionFill" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#eff5f8"/><path d="M-1 1L1 -1M0 13L13 0M12 14L14 12" stroke="#adbfcc" stroke-width="1.15"/></pattern></defs>
+<text x="32" y="45" text-anchor="start" font-size="29" fill="#122e45" font-weight="600"  >Гайка М24  /  Исполнение 1</text>
+<text x="1088" y="43" text-anchor="end" font-size="21" fill="#2d526c" font-weight="400"  >ГОСТ 11532-2014   /   мм</text>
+<path d="M294,217.135 451.5,308.067 451.5,489.933 294,580.865 136.5,489.933 136.5,308.067Z" fill="#e9f1f6" stroke="#122e45" stroke-width="3.8" />
+<circle cx="294" cy="399" r="133.875" fill="white" stroke="#122e45" stroke-width="2.3"/>
+<circle cx="294" cy="399" r="105" fill="white" stroke="#122e45" stroke-width="2.2"/>
+<circle cx="294" cy="399" r="90.825" fill="white" stroke="#122e45" stroke-width="3.5"/>
+<path d="M119.5,399 L468.5,399" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M294,193.135 L294,604.865" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M136.5,494.933 L136.5,670" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M451.5,494.933 L451.5,670" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M136.5,660 L451.5,660" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M136.5,660 149.5,656.945 149.5,663.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M451.5,660 438.5,663.055 438.5,656.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="294" y="650" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">36</text>
+<path d="M289,217.135 L55,217.135" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M289,580.865 L55,580.865" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M65,217.135 L65,580.865" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M65,217.135 68.055,230.135 61.945,230.135Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M65,580.865 61.945,567.865 68.055,567.865Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="54" y="399" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600" transform="rotate(-90 54 399)" paint-order="stroke" stroke="white" stroke-width="8">≥ 38,8</text>
+<path d="M368.55,324.45 374.015,312.266 378.87,315.975Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M368.55,324.45 496.5,157 581.5,157" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<text x="539" y="148" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">М24</text>
+<rect x="707.875" y="217.135" width="236.25" height="181.865" rx="0" fill="#e9f1f6" stroke="#122e45" stroke-width="3.5"/>
+<path d="M707.875,308.067 L932.125,308.067" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M707.875,495.825 717.875,489.825 922.125,489.825 932.125,495.825 932.125,580.865 707.875,580.865Z" fill="url(#sectionFill)" stroke="#122e45" stroke-width="3.5" />
+<path d="M714.875,504 L925.125,504" fill="none" stroke="#2d526c" stroke-width="1.7" />
+<path d="M707.875,399 L707.875,489.825" fill="none" stroke="#122e45" stroke-width="3" />
+<path d="M932.125,399 L932.125,489.825" fill="none" stroke="#122e45" stroke-width="3" />
+<path d="M707.875,253.125 695.875,265.125 695.875,532.875 707.875,544.875" fill="none" stroke="#122e45" stroke-width="2.9" />
+<path d="M675.875,399 L963.125,399" fill="none" stroke="#e3560c" stroke-width="1.9" stroke-dasharray="21 6 3 6"/>
+<path d="M695.875,537.875 L695.875,670" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M932.125,585.865 L932.125,670" fill="none" stroke="#6e8799" stroke-width="1.4" />
+<path d="M695.875,660 L932.125,660" fill="none" stroke="#2d526c" stroke-width="1.8" />
+<path d="M695.875,660 708.875,656.945 708.875,663.055Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<path d="M932.125,660 919.125,663.055 919.125,656.945Z" fill="#2d526c" stroke="#2d526c" stroke-width="1" />
+<text x="814" y="650" text-anchor="middle" font-size="28" fill="#122e45" font-weight="600"  paint-order="stroke" stroke="white" stroke-width="8">27</text>
+<text x="294" y="759" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  >Вид с торца</text>
+<text x="814" y="759" text-anchor="middle" font-size="24" fill="#2d526c" font-weight="600"  >Вид сбоку и полуразрез</text>
+</svg>

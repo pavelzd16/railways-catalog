@@ -1,3 +1,5 @@
+import { ProductGallery } from '@/entities/drawings/Viewer'
+import { productSheets } from '@/entities/drawings/bindings'
 import { formatSpec, paragraphs, plainText } from '@/shared/lib/plain-text'
 import { useCart } from '@/entities/cart'
 import { GostLinks } from '@/entities/normativ/ui/GostLinks'
@@ -230,42 +232,42 @@ export function ProductPage() {
 
         <div className="mb-14 grid grid-cols-1 gap-8 lg:grid-cols-2">
           <div className="min-w-0">
-            <div className="mb-4 aspect-4/3 overflow-hidden rounded-xl border border-border bg-white">
-              <ProductImage
-                src={getImageUrl(selectedProductImage)}
-                alt={product.title}
-                sizes="(min-width: 1024px) 600px, calc(100vw - 34px)"
-                className="h-full w-full object-contain"
-                fallbackClassName="h-full w-full"
-                iconClassName="h-24 w-24"
-              />
-            </div>
-
-            {product.images.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
-                {product.images.map((image, index) => (
-                  <button
-                    key={`${image}-${index}`}
-                    type="button"
-                    onClick={() => setSelectedImage(index)}
-                    className={`h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition-colors ${
-                      selectedImage === index
-                        ? 'border-primary'
-                        : 'border-transparent hover:border-primary'
-                    }`}
-                  >
-                    <ProductImage
-                      src={getImageUrl(image)}
-                      alt={`${product.title}, фото ${index + 1}`}
-                      sizes="80px"
-                      className="h-full w-full object-contain"
-                      fallbackClassName="h-full w-full"
-                      iconClassName="h-8 w-8"
-                    />
-                  </button>
-                ))}
+            <ProductGallery key={product.sku} views={productSheets(product)} thumbnails={product.images.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {product.images.map((image, index) => (
+                    <button
+                      key={`${image}-${index}`}
+                      type="button"
+                      onClick={() => setSelectedImage(index)}
+                      className={`h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition-colors ${
+                        selectedImage === index
+                          ? 'border-primary'
+                          : 'border-transparent hover:border-primary'
+                      }`}
+                    >
+                      <ProductImage
+                        src={getImageUrl(image)}
+                        alt={`${product.title}, фото ${index + 1}`}
+                        sizes="80px"
+                        className="h-full w-full object-contain"
+                        fallbackClassName="h-full w-full"
+                        iconClassName="h-8 w-8"
+                      />
+                    </button>
+                  ))}
+                </div>
+            )}>
+              <div className="mb-4 aspect-4/3 overflow-hidden rounded-xl border border-border bg-white">
+                <ProductImage
+                  src={getImageUrl(selectedProductImage)}
+                  alt={product.title}
+                  sizes="(min-width: 1024px) 600px, calc(100vw - 34px)"
+                  className="h-full w-full object-contain"
+                  fallbackClassName="h-full w-full"
+                  iconClassName="h-24 w-24"
+                />
               </div>
-            )}
+            </ProductGallery>
 
             {/* preload="metadata": ролик не качается, пока его не включат; #t=0.1 — первый кадр вместо чёрного окна в Safari. */}
             {product.video && (

@@ -1,3 +1,4 @@
+import { references } from '../model/references'
 import { useState } from 'react'
 import { MessengerLinks } from '@/shared/ui/MessengerLinks'
 import { Drawer } from '@/shared/ui/Drawer'
@@ -268,13 +269,14 @@ export function MobileMenu({ open, onOpenChange }: MobileMenuProps) {
                 Доставка
               </MobileNavLink>
 
-              <MobileNavLink to="/calculator" onClick={closeMenu}>
-                Калькулятор
-              </MobileNavLink>
-
-              <MobileNavLink to="/stati" onClick={closeMenu}>
-                Статьи
-              </MobileNavLink>
+              <details className="group">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-lg px-3 font-semibold hover:bg-muted">
+                  Справочник <FiChevronRight className="h-5 w-5 group-open:rotate-90" aria-hidden />
+                </summary>
+                <div className="ml-3 border-l border-border pl-1">
+                  {references.map(([label, to]) => <MobileNavLink key={to} to={to} onClick={closeMenu}>{label}</MobileNavLink>)}
+                </div>
+              </details>
 
               <MobileNavLink to="/about" onClick={closeMenu}>
                 О компании
