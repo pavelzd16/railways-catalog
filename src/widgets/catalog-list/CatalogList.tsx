@@ -4,7 +4,7 @@ import { FiArrowRight, FiSearch } from 'react-icons/fi'
 import type { Product } from '@/entities/product/model/types'
 import { AddToCartButton } from '@/features/cart/ui/AddToCartButton'
 import { formatPrice, getConditionLabel } from '@/shared/lib/catalog-helpers'
-import { formatSpec, plainText } from '@/shared/lib/plain-text'
+import { plainText } from '@/shared/lib/plain-text'
 import { catalogMass } from '@/shared/lib/catalog-mass'
 import { primaryRailPrice } from '@/shared/lib/price-convert'
 import { getImageUrl } from '@/shared/lib/product-helpers'
@@ -52,7 +52,6 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
             if (product.categorySlug === craneFastenerNativeSlug) {
               const brand = product.specs?.find((spec) => spec.id === 'brand')?.value
               const type = product.specs?.find((spec) => spec.id === 'type')?.value
-              const weight = product.specs?.find((spec) => spec.id === 'weight')
               return (
                 <tr key={product.id}>
                   <td className="catalog-list-name">
@@ -65,7 +64,7 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
                     {referenceOnly ? <><span className="md:hidden">Марка: </span>{brand}</> : '—'}
                   </td>
                   <td className="catalog-list-weight">
-                    <span className="md:hidden">Вес: </span>{weight ? formatSpec(weight.value, weight.unit) : '—'}
+                    <span className="md:hidden">Вес: </span>{catalogMass(product)}
                   </td>
                   <td className="catalog-list-price">
                     <span className="text-sm text-muted-foreground">{referenceOnly ? type : 'Справочная позиция'}</span>

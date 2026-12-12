@@ -9,6 +9,7 @@ import { catalogQuery, productQueryString } from '@/shared/lib/catalog-query'
 import { loadCatalogResults } from '@/shared/lib/catalog-results'
 import { catalogCategoryOrder } from '@/shared/lib/category-groups'
 import { normalizeR65Offer } from '@/shared/lib/r65-offers'
+import { resolveMassConflict } from '@/shared/lib/catalog-mass'
 import { craneFastenerNativePath } from '@/shared/seo/crane-fastener-draft'
 import { withCraneReferenceCategory } from '@/shared/lib/crane-reference-category'
 import { publicCatalogProducts } from '@/shared/lib/public-catalog-products'
@@ -69,7 +70,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
       else if (!response.ok) result.status = 503
       else {
         const value = await response.json()
-        if (route.kind === 'product') result.product = normalizeR65Offer(value)
+        if (route.kind === 'product') result.product = resolveMassConflict(normalizeR65Offer(value))
         else if (route.kind === 'service') result.service = value
         else if (route.kind === 'normativ') result.normativ = value
         else result.article = value

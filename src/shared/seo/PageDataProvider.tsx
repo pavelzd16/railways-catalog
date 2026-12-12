@@ -12,6 +12,7 @@ import { applyMetadata } from './apply-metadata'
 import type { MetaPair } from './meta-traer'
 import { PageDataContext, CategoriesContext } from './page-context'
 import { normalizeR65Offer } from '@/shared/lib/r65-offers'
+import { resolveMassConflict } from '@/shared/lib/catalog-mass'
 import { craneFastenerNativePath } from './crane-fastener-draft'
 
 export function PageDataProvider({ initial, children }: { initial: PageData; children: ReactNode }) {
@@ -59,7 +60,7 @@ export function PageDataProvider({ initial, children }: { initial: PageData; chi
       : route.kind === 'service' ? serviceApi.getBySlug(route.slug) : route.kind === 'normativ' ? normativApi.getBySlug(route.slug) : articleApi.getBySlug(route.slug)
     request.then((value) => {
       if (cancelled) return
-      const detailValue = route.kind === 'product' ? normalizeR65Offer(value as NonNullable<PageData['product']>) : value
+      const detailValue = route.kind === 'product' ? resolveMassConflict(normalizeR65Offer(value as NonNullable<PageData['product']>)) : value
       const next = { url, siteUrl: initial.siteUrl, ssr: false, status: 200, [route.kind]: detailValue }
       setLoaded(next)
       const canonical = route.kind === 'product' ? productPath(value as NonNullable<PageData['product']>) : `/${route.kind === 'service' ? 'services' : route.kind === 'normativ' ? 'normativ' : 'stati'}/${encodeURIComponent(value.slug)}`
