@@ -39,10 +39,16 @@ export function PoiskIzdeliya({ value, gruppa, onChange }: {
   }
 
   return (
-    <div ref={koren} className="relative">
+    <div ref={koren} className="relative" onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) {
+        setOtkryt(false)
+        setVvod(null)
+      }
+    }}>
       <input
         type="text"
         role="combobox"
+        aria-label="Изделие"
         aria-expanded={otkryt}
         aria-controls={spisokId}
         aria-autocomplete="list"
@@ -89,6 +95,7 @@ export function PoiskIzdeliya({ value, gruppa, onChange }: {
                 type="button"
                 role="option"
                 aria-selected={item.id === value}
+                onMouseDown={event => event.preventDefault()}
                 onMouseEnter={() => setAktivnyy(index)}
                 onClick={() => vybrat(item.id)}
                 className={cn(

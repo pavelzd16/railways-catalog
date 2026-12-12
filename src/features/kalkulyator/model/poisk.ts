@@ -2,7 +2,8 @@ import { IZDELIYA, type Izdelie } from './dannye.ts'
 
 /** Приводим к виду, в котором «ё» = «е», а ×, x, х и * — одно и то же. */
 function uprostit(value: string): string {
-  return value.toLowerCase().replace(/ё/g, 'е').replace(/[x×*х]/g, '*').replace(/\s+/g, ' ').trim()
+  return value.toLowerCase().replace(/ё/g, 'е').replace(/m(?=\d)/g, 'м')
+    .replace(/[rp](?=\d)/g, 'р').replace(/\s*[x×*х]\s*(?=\d)/g, '*').replace(/\s+/g, ' ').trim()
 }
 
 /**
