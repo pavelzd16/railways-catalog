@@ -4,7 +4,7 @@ import { Layout } from '@/widgets/Layout'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { useBookmarks } from '@/entities/drawings/saved'
 import { Bookmark, ShareLink } from '@/entities/drawings/Bookmarks'
-import { displayMass, thumbnail, modelSizes } from '@/entities/drawings/explore'
+import { displayMass, thumbnail, modelSizes, mainSizes } from '@/entities/drawings/explore'
 import { atlasPath, fastenings } from '@/features/fastenings/registry'
 import './library.css'
 import { RailProfileMatches } from '../catalog/ui/RailProfileMatches'
@@ -81,7 +81,8 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
             </label>}
             {three ? <Model key={sheet.id} file={sheet.id} src={filePath(sheet.id, 'glb')} pdf={filePath(selected.id, 'pdf')}
               pdfId={selected.id}
-              code={d.code} note={note} parts={d.parts} poster={thumbnail(sheet.id)} rulers={modelSizes(d, sheet)} /> : <Viewer key={sheet.id} drawing={d} sheet={sheet} />}
+              code={d.code} note={note} parts={d.parts} poster={thumbnail(sheet.id)}
+              sizes={mainSizes(d, sheet)} rulers={modelSizes(d, sheet)} /> : <Viewer key={sheet.id} drawing={d} sheet={sheet} />}
             <p className="mt-3 text-xs leading-5 text-muted-foreground">{d.parts ? 'Схема для знакомства с узлом. Шпала и скрытые части крепежа опущены. Для монтажа используйте документацию изделия.' : 'Справочная схема без допусков. Для изготовления и приёмки используйте техническую документацию.'}</p>
           </div>
           <aside className="sheet-info">

@@ -1,5 +1,7 @@
+import type { MainSizes } from './explore'
+
 // Снимок для пересылки. Выводим только модель, размеры и подпись.
-export async function saveView(canvas: HTMLCanvasElement, label: string, file: string, dark: boolean) {
+export async function saveView(canvas: HTMLCanvasElement, label: string, file: string, dark: boolean, sizes?: MainSizes) {
   const stage = canvas.closest('.model-stage')!
   const brand = stage.querySelector('img') as HTMLImageElement
   const overlay = stage.querySelector('.model-rulers')
@@ -7,7 +9,9 @@ export async function saveView(canvas: HTMLCanvasElement, label: string, file: s
   const width = canvas.clientWidth, height = canvas.clientHeight
   const picture = document.createElement('canvas')
   picture.width = canvas.width
-  picture.height = canvas.height
+  const columns = sizes && width < 490 ? Math.min(sizes.rows.length, 2) : sizes?.rows.length || 1
+  const extra = sizes ? Math.ceil(sizes.rows.length / columns) * 46 + 10 : 0
+  picture.height = canvas.height + Math.round(extra * ratio)
   const ctx = picture.getContext('2d')!
   ctx.fillStyle = dark ? '#172736' : '#f2f6fa'
   ctx.fillRect(0,0,picture.width,picture.height)
@@ -17,7 +21,7 @@ export async function saveView(canvas: HTMLCanvasElement, label: string, file: s
     const copy = overlay.cloneNode(true) as SVGSVGElement
     copy.setAttribute('width', String(width))
     copy.setAttribute('height', String(height))
-    if (dark) copy.querySelector('g')?.setAttribute('stroke', '#d4e5ef')
+    if (dark) copy.setAttribute('color', '#d4e5ef')
     const img = new Image()
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy))
     await img.decode()
@@ -30,7 +34,23 @@ export async function saveView(canvas: HTMLCanvasElement, label: string, file: s
   ctx.fillStyle = dark ? '#f2f6fa' : '#203e54'
   ctx.fillText(label,150,36,width-165)
   ctx.font = '13px Arial'
-  ctx.fillText('Справочная модель' + (overlay ? '  ·  Размеры в мм' : ''),17,height-16)
+  const subtitle = sizes ? (sizes.rail ? '  ·  ' + sizes.rail : '') + '  ·  Размеры в мм' : ''
+  ctx.fillText('Справочная модель' + subtitle, 17, height-16, width-34)
+  if (sizes) {
+    ctx.fillStyle = dark ? '#20394b' : '#fff'
+    ctx.fillRect(0, height, width, extra)
+    ctx.textAlign = 'center'
+    const cell = width / columns
+    sizes.rows.forEach(([name, value], i) => {
+      const x = (i % columns + .5) * cell, y = height + 21 + Math.floor(i / columns) * 46
+      ctx.fillStyle = dark ? '#bfced9' : '#50697d'
+      ctx.font = '13px Arial'
+      ctx.fillText(name, x, y, cell - 8)
+      ctx.fillStyle = dark ? '#fff' : '#18374e'
+      ctx.font = 'bold 16px Arial'
+      ctx.fillText(value, x, y+20, cell - 8)
+    })
+  }
   const blob = await new Promise<Blob | null>(resolve => picture.toBlob(resolve))
   if (!blob) throw Error('PNG')
   const a = document.createElement('a')
