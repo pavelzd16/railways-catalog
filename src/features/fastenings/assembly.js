@@ -610,7 +610,7 @@ function setupWorld(renderer) {
   world.add(floor)
   return { world, floor, sun, studio }
 }
-export function assembly(container, outline, onPick, onZoom) {
+export function assembly(container, outline, onPick, onMarks) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
   const canvas = renderer.domElement
   canvas.tabIndex = 0
@@ -686,6 +686,96 @@ export function assembly(container, outline, onPick, onZoom) {
       })
     }
   }
+  // После остановки камеры рисуем маленькую карту видимых деталей.
+  // Цвет пикселя кодирует номер детали, поэтому подпись не указывает сквозь металл.
+  let labelTimer
+  let labelsEnabled = false
+  const idMaterials = new Map()
+  const hitSurface = new T.WebGLRenderTarget(1, 1, { depthBuffer: true })
+  function requestLabels() {
+    clearTimeout(labelTimer)
+    onMarks(null)
+    if (isolated || !labelsEnabled || !active) return
+    labelTimer = setTimeout(() => {
+      try {
+        if (!active || disposed || isolated || !labelsEnabled) return
+        const w = Math.min(480, Math.max(1, container.clientWidth)),
+          h = Math.max(1, Math.round(w / ratio))
+        if (h > 800 || !Number.isFinite(h)) return
+        const pixels = new Uint8Array(w * h * 4)
+        const old = [],
+          sh = renderer.shadowMap.enabled,
+          fl = floor.visible
+        hitSurface.setSize(w, h)
+        root.traverseVisible((mesh) => {
+          if (!mesh.isMesh) return
+          let node = mesh
+          while (node && !node.userData.key) node = node.parent
+          const id = node?.userData.key || 0
+          if (!idMaterials.has(id))
+            idMaterials.set(
+              id,
+              new T.MeshBasicMaterial({
+                color: new T.Color(id / 16, 0, 0),
+                toneMapped: false,
+                side: T.DoubleSide,
+              }),
+            )
+          old.push([mesh, mesh.material])
+          mesh.material = idMaterials.get(id)
+        })
+        try {
+          floor.visible = false
+          renderer.shadowMap.enabled = false
+          renderer.setRenderTarget(hitSurface)
+          renderer.render(world, camera)
+          renderer.readRenderTargetPixels(hitSurface, 0, 0, w, h, pixels)
+        } finally {
+          renderer.setRenderTarget(null)
+          renderer.shadowMap.enabled = sh
+          floor.visible = fl
+          for (const [mesh, mat] of old) mesh.material = mat
+        }
+        const arr = new Uint8Array(w * h)
+        for (let i = 0; i < arr.length; i++) arr[i] = Math.round(pixels[4 * i] / 16)
+        const cand = [{}, {}]
+        for (let y = 2; y < h - 2; y++) {
+          for (let x = 2; x < w - 2; x++) {
+            let i = y * w + x,
+              n = arr[i]
+            if (!n) continue
+            let r = 1
+            while (
+              r < 13 &&
+              x >= r &&
+              x + r < w &&
+              y >= r &&
+              y + r < h &&
+              arr[i - r] === n &&
+              arr[i + r] === n &&
+              arr[i - w * r] === n &&
+              arr[i + w * r] === n &&
+              arr[i - w * r - r] === n &&
+              arr[i + w * r + r] === n
+            )
+              r++
+            const side = Number(x > w / 2),
+              score =
+                3 * r -
+                18 * Math.abs(0.5 - y / h) -
+                8 * Math.abs((side ? 0.7 : 0.3) - x / w) +
+                (n === 11 ? (y / h) * 75 : 0)
+            if (!cand[side][n] || score > cand[side][n].score)
+              cand[side][n] = { x: x / w, y: 1 - y / h, score, r, key: n }
+          }
+        }
+        onMarks({ cand, width: container.clientWidth })
+      } catch {
+        // Отказ дополнительного буфера не должен мешать основной 3D-сцене.
+        onMarks(null)
+      }
+    }, 100)
+  }
   function render() {
     if (ratio === 0) return
     {
@@ -744,6 +834,7 @@ export function assembly(container, outline, onPick, onZoom) {
     camera.right = cx + (length * ratio) / 2
     camera.updateProjectionMatrix()
     renderer.render(world, camera)
+    requestLabels()
   }
   function select(n) {
     for (let p of parts)
@@ -755,15 +846,15 @@ export function assembly(container, outline, onPick, onZoom) {
     request()
   }
   function reset() {
-    pitch = 0.48
-    yaw = 0.49
+    pitch = 0.52
+    yaw = 0.53
     offX = offY = 0
     setZoom(1)
   }
   function setZoom(v) {
     zoom = clamp(v, 0.7, 2.8)
     if (zoom === 1) offX = offY = 0
-    onZoom(zoom)
+
     request()
   }
   function hit(x, y) {
@@ -860,6 +951,10 @@ export function assembly(container, outline, onPick, onZoom) {
   const observer = new ResizeObserver(resize)
   observer.observe(container)
   return {
+    labels(value) {
+      labelsEnabled = value
+      request()
+    },
     show(key, n, r) {
       active = true
       isolated = false
@@ -874,6 +969,9 @@ export function assembly(container, outline, onPick, onZoom) {
       disposed = true
       active = false
       observer.disconnect()
+      clearTimeout(labelTimer)
+      hitSurface.dispose()
+      for (const mat of idMaterials.values()) mat.dispose()
       const mats = new Set(Object.values(M))
       for (const item of memo.values())
         item.root.traverse((o) => {

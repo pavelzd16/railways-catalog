@@ -1,49 +1,32 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { useState, useRef, useEffect } from 'react'
+import { Link, useLocation } from 'react-router'
 import {
   FiArrowRight,
   FiArrowUpRight,
   FiBox,
   FiChevronLeft,
   FiChevronRight,
-  FiMaximize2,
-  FiX,
+  FiFileText,
+  FiSidebar,
+  FiZoomIn,
 } from 'react-icons/fi'
 import { Layout } from '@/widgets/Layout'
-import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
+import { setProductChatTarget } from '@/shared/lib/site-overlays'
 import { UploadImg } from '@/shared/ui/UploadImg'
 import { getImageUrl } from '@/shared/lib/product-helpers'
 import { priceUnitLabel } from '@/shared/lib/price-unit'
 import { formatPrice } from '@/shared/lib/catalog-helpers'
-import { productApi, type ProductDetailed } from '@/entities/product/api/product.api'
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage'
 import { fastenings, fasteningAt, fasteningForSku, atlasPath, type Fastening } from './registry'
-import { composition, totalPrice, type Detail } from './composition'
+import { composition, type Detail } from './composition'
 import { productLinks } from './products'
 import { ModelViewer } from './ModelViewer'
 import './fastenings.css'
 
-// Фотография, единица отпуска и цена должны принадлежать выбранному артикулу.
-function useProduct(sku?: string) {
-  const [data, setData] = useState<ProductDetailed | null>(null)
-  useEffect(() => {
-    let live = true
-    const slug = sku && productLinks[sku]?.split('/').pop()
-    if (slug)
-      productApi
-        .getBySlug(slug)
-        .then((p) => {
-          if (live) setData(p?.sku === 'TM-' + sku ? p : null)
-        })
-        .catch(() => {
-          if (live) setData(null)
-        })
-    return () => {
-      live = false
-    }
-  }, [sku])
-  return sku && data?.sku === 'TM-' + sku ? data : null
-}
+import { useProduct } from './useProduct'
+import { embedded, kitPrice, pack } from './estimate'
+import { Popup, Bill, Compare } from './AtlasDialogs'
+
 const standardNames: Record<string, string> = {
   'gost-r-51685-2022': 'ГОСТ Р 51685-2022',
   'gost-16277-2016': 'ГОСТ 16277-2016',
@@ -57,63 +40,79 @@ const standardNames: Record<string, string> = {
 }
 
 function DetailCard({
-  detail,
   item,
+  detail,
   move,
-  index,
-  length,
+  solo,
+  toggle,
+  available,
 }: {
-  detail: Detail
   item: Fastening
+  detail: Detail
   move: (step: number) => void
-  index: number
-  length: number
+  solo: boolean
+  toggle: () => void
+  available: boolean
 }) {
   const product = useProduct(detail.sku)
-  const dialog = useRef<HTMLDialogElement>(null)
   const [image, setImage] = useState(0)
+  const [zoom, setZoom] = useState(false)
   const images = product?.images ?? []
   const current = images[image] || images[0]
   const unit = priceUnitLabel(product?.specs)
-  const [error, setError] = useState(false)
-  const link = detail.sku ? productLinks[detail.sku] : null
+  const [failed, setFailed] = useState('')
   const rail = detail.key === 11
   return (
-    <aside className="fa-panel fa-detail" aria-label="Выбранная деталь">
-      <div className="fa-counter">
-        <span>
-          Деталь {index + 1} из {length}
-        </span>
+    <>
+      <div className="fa-heading">
         <div>
-          <button title="Назад" aria-label="Назад" onClick={() => move(-1)}>
+          <h2 aria-live="polite">{detail.name}</h2>
+          <div className="fa-id">
+            {detail.sku && (
+              <>
+                TM-{detail.sku}
+                <u />
+              </>
+            )}
+            <span>
+              {rail
+                ? 'Вне комплекта'
+                : embedded(item, detail)
+                  ? 'В составе шпалы'
+                  : detail.count + ' шт. на узел'}
+            </span>
+          </div>
+        </div>
+        <div className="fa-more">
+          <button className="fa-ico" aria-label="Предыдущая деталь" onClick={() => move(-1)}>
             <FiChevronLeft />
           </button>
-          <button title="Далее" aria-label="Далее" onClick={() => move(1)}>
+          <button className="fa-ico" aria-label="Следующая деталь" onClick={() => move(1)}>
             <FiChevronRight />
           </button>
         </div>
       </div>
-      <h2 aria-live="polite">{detail.name}</h2>
-      {current && !error && (
-        <>
+      {current && failed !== current && (
+        <div className="fa-photo">
           <button
-            className="fa-photo"
+            className="fa-bigpic"
+            onClick={() => setZoom(true)}
             aria-label="Увеличить изображение детали"
-            onClick={() => dialog.current?.showModal()}
           >
             <UploadImg
               src={getImageUrl(current)}
               alt={detail.name}
-              sizes="(max-width: 700px) 90vw, 360px"
-              onFailed={() => setError(true)}
+              sizes="(max-width: 700px) 74vw, 360px"
+              onFailed={() => setFailed(current)}
             />
-            <FiMaximize2 />
+            <FiZoomIn />
           </button>
           {images.length > 1 && (
-            <div className="fa-thumbs">
+            <div className="fa-pics">
               {images.slice(0, 5).map((src, i) => (
                 <button
                   key={src}
+                  className={i === image ? 'fa-chosen' : ''}
                   aria-label={'Изображение ' + (i + 1)}
                   aria-pressed={i === image}
                   onClick={() => setImage(i)}
@@ -123,155 +122,106 @@ function DetailCard({
               ))}
             </div>
           )}
-          <dialog ref={dialog} className="fa-dialog" aria-label={detail.name}>
-            <div>
-              <strong>{detail.name}</strong>
-              <button aria-label="Закрыть" onClick={() => dialog.current?.close()}>
-                <FiX />
-              </button>
-            </div>
-            <UploadImg src={getImageUrl(current)} sizes="(max-width:900px) 92vw, 900px" alt={detail.name} />
-          </dialog>
-        </>
-      )}
-      <p>{detail.note}</p>
-      <dl>
-        <div>
-          <dt>
-            {rail ? 'В составе' : item.family === 'АРС' && detail.key === 5 ? 'В шпале' : 'На один узел'}
-          </dt>
-          <dd>{rail ? 'Отдельно' : detail.count + ' шт.'}</dd>
-        </div>
-        {detail.standard && (
-          <div>
-            <dt>Документ</dt>
-            <dd>
-              <Link to={'/normativ/' + detail.standard}>{standardNames[detail.standard]} ↗</Link>
-            </dd>
-          </div>
-        )}
-        {detail.sku && (
-          <div>
-            <dt>Артикул</dt>
-            <dd>TM-{detail.sku}</dd>
-          </div>
-        )}
-      </dl>
-      {rail && (
-        <Link className="fa-text" to={'/chertezhi/rels-r' + item.rail.slice(1)}>
-          Чертёж рельса <FiArrowRight />
-        </Link>
-      )}
-      {link ? (
-        <div className="fa-buy">
-          {!!product?.price && unit ? (
-            <div>
-              <b>от {formatPrice(product.price)} ₽</b>
-              <small>{unit}</small>
-            </div>
-          ) : (
-            <span>Данные в каталоге</span>
+          {zoom && (
+            <Popup title={detail.name} kind="lightbox" close={() => setZoom(false)}>
+              <UploadImg
+                className="fa-zoom"
+                src={getImageUrl(current)}
+                alt={detail.name}
+                sizes="(max-width:900px) 92vw, 900px"
+              />
+            </Popup>
           )}
-          <Link to={link} className="fa-primary">
+        </div>
+      )}
+      <div className="fa-note">{detail.note}</div>
+      <div className="fa-links">
+        {detail.standard && (
+          <Link className="fa-doc" to={'/normativ/' + detail.standard}>
+            <FiFileText />
+            {standardNames[detail.standard]}
+            <FiArrowUpRight />
+          </Link>
+        )}
+        {rail && (
+          <Link to={'/chertezhi/rels-r' + item.rail.slice(1)}>
+            Чертёж рельса <FiArrowRight />
+          </Link>
+        )}
+        {available && (
+          <button onClick={toggle}>
+            <FiBox />
+            {solo ? 'К узлу' : 'Деталь в 3D'}
+          </button>
+        )}
+      </div>
+      {detail.sku && (
+        <div className="fa-line">
+          <strong>
+            {product?.price && unit ? (
+              <>
+                от {formatPrice(product.price)} ₽ <small>{unit}</small>
+              </>
+            ) : null}
+          </strong>
+          <Link to={productLinks[detail.sku]}>
             К товару <FiArrowUpRight />
           </Link>
         </div>
-      ) : (
-        <div className="fa-buy">
-          <Link className="fa-text" to={productLinks[item.target]}>
-            {item.sale === 'подкладка' ? 'Подкладка в каталоге' : 'Комплект в каталоге'} <FiArrowRight />
-          </Link>
-        </div>
       )}
-    </aside>
+    </>
   )
 }
 
-function Order({ item }: { item: Fastening }) {
-  const [pair, setPair] = useState(false)
-  const [count, setCount] = useState('1')
-  const sku = pair ? '0890' : item.target
-  const product = useProduct(sku)
+function Order({ item, open }: { item: Fastening; open: () => void }) {
   const piece = item.sale === 'подкладка'
-  const perSleeper = item.sale === 'шпала' || pair
-  const unit = priceUnitLabel(product?.specs)
-  const valid = Number.isInteger(+count) && +count >= 1 && +count <= 99999
-  const sum = unit === 'за комплект' ? totalPrice(product?.price ?? null, +count) : null
+  const target = pack(item, item.sale === 'шпала' ? 'шпала' : 'узел')
+  const price = kitPrice(target, useProduct(piece ? undefined : target.sku))
   return (
-    <section className="fa-panel fa-order">
-      <div className="fa-heading">
-        <h2>{piece ? 'Подкладка ' + item.name : 'Стоимость скрепления'}</h2>
-        <small>TM-{sku}</small>
+    <div className="fa-order">
+      <div>
+        <Link to={productLinks[target.sku]}>
+          <small>
+            {piece
+              ? 'Подкладка ' + item.name
+              : 'Комплект ' + item.name + ' на ' + (target.nodes === 2 ? 'шпалу' : 'узел')}{' '}
+            <FiArrowUpRight />
+          </small>
+        </Link>
+        <strong>
+          {piece ? 'Цена узла по запросу' : price ? 'от ' + formatPrice(price) + ' ₽' : 'Цена по запросу'}
+        </strong>
       </div>
-      {piece ? (
-        <p>Для {item.name} в каталоге представлена подкладка. Остальные детали подбирают по проекту пути.</p>
-      ) : (
-        <>
-          {item.slug === 'kb-65' && (
-            <div className="fa-packs">
-              <button aria-pressed={!pair} onClick={() => setPair(false)}>
-                На узел
-              </button>
-              <button aria-pressed={pair} onClick={() => setPair(true)}>
-                На шпалу
-              </button>
-            </div>
-          )}
-          <p>
-            {perSleeper
-              ? 'Один комплект рассчитан на шпалу, то есть на два узла.'
-              : 'Один комплект рассчитан на один узел.'}{' '}
-            {item.family === 'АРС' ? 'Анкер поставляется со шпалой. ' : ''}Рельс, шпала и доставка отдельно.
-          </p>
-          {product?.price && unit === 'за комплект' ? (
-            <>
-              <label className="fa-quantity">
-                {perSleeper ? 'Количество шпал' : 'Количество узлов'}
-                <input
-                  type="number"
-                  step={1}
-                  min={1}
-                  max={99999}
-                  value={count}
-                  inputMode="numeric"
-                  onChange={(e) => setCount(e.target.value)}
-                />
-              </label>
-              <div className="fa-sum" aria-live="polite">
-                {valid && sum ? (
-                  <>
-                    <span>
-                      {formatPrice(+count)} × {formatPrice(product.price)} ₽
-                    </span>
-                    <strong>от {formatPrice(sum)} ₽</strong>
-                  </>
-                ) : (
-                  'Введите целое число от 1 до 99 999'
-                )}
-              </div>
-            </>
-          ) : null}
-        </>
-      )}
-      <Link className="fa-text" to={productLinks[sku]}>
-        {piece ? 'Открыть подкладку' : 'Открыть комплект'} <FiArrowRight />
-      </Link>
-    </section>
+      <button className="fa-orange" onClick={open}>
+        <FiFileText />
+        {piece ? 'Состав' : 'Рассчитать'}
+      </button>
+    </div>
   )
 }
 
 function Atlas({ item }: { item: Fastening }) {
   const [selected, setSelected] = useState({ slug: item.slug, key: item.focus })
-  const parts = composition(item)
-  const key = selected.slug === item.slug ? selected.key : item.focus
-  const detail = parts.find((p) => p.key === key) ?? parts[0]
-  const index = parts.indexOf(detail)
-  const pick = (key: number) => setSelected({ slug: item.slug, key })
-  const move = (step: number) => pick(parts[(index + step + parts.length) % parts.length].key)
-  const navigate = useNavigate()
+  const [list, setList] = useState(false)
+  const [modal, setModal] = useState<'bill' | 'compare' | null>(null)
+  const [solo, setSolo] = useState(false)
+  const [available, setAvailable] = useState(false)
   const nav = useRef<HTMLElement>(null)
-  const comparison = useRef<HTMLDialogElement>(null)
-  if (selected.slug !== item.slug) setSelected({ slug: item.slug, key: item.focus })
+  const parts = composition(item),
+    included = parts.filter((d) => d.key !== 11)
+  if (selected.slug !== item.slug) {
+    setSelected({ slug: item.slug, key: item.focus })
+    setList(false)
+    setModal(null)
+    setSolo(false)
+  }
+  const detail = parts.find((d) => d.key === selected.key) ?? parts[0]
+  const pick = (key: number) => {
+    setSelected({ slug: item.slug, key })
+    setList(false)
+  }
+  const move = (step: number) => pick(parts[(parts.indexOf(detail) + step + parts.length) % parts.length].key)
+  const close = () => setModal(null)
   useEffect(() => {
     const list = nav.current
     const active = list?.querySelector<HTMLElement>('[aria-current="page"]')
@@ -283,99 +233,109 @@ function Atlas({ item }: { item: Fastening }) {
     window.addEventListener('resize', center)
     return () => window.removeEventListener('resize', center)
   }, [item])
+
   return (
     <Layout>
-      <div className="container mx-auto px-4 pt-7 pb-16 lg:px-8 fa-atlas">
-        <Breadcrumbs
-          items={[
-            { label: 'Главная', href: '/' },
-            { label: 'Атлас скреплений', href: '/atlas' },
-            ...(item.slug === 'kb-65' ? [] : [{ label: item.name, href: atlasPath(item) }]),
-          ]}
-        />
-        <div className="fa-heading">
-          <h1 className="page-title">
-            Атлас скреплений <span>3D</span>
+      <div className="fa-atlas">
+        <div className="fa-header">
+          <img alt="ПроРельс" width="157" height="35" src="/logo-prorels-light.svg" />
+          <h1>
+            Атлас скреплений <em>3D</em>
           </h1>
-          <button className="fa-secondary" onClick={() => comparison.current?.showModal()}>
-            Сравнить
-          </button>
+          <div className="fa-headact">
+            <button
+              className="fa-ghost"
+              aria-label="Сравнить"
+              title="Сравнить"
+              onClick={() => setModal('compare')}
+            >
+              <FiSidebar />
+              Сравнить
+            </button>
+            <button
+              className="fa-ghost"
+              aria-label="Ведомость"
+              title="Ведомость"
+              onClick={() => setModal('bill')}
+            >
+              <FiFileText />
+              Ведомость
+            </button>
+          </div>
         </div>
         <nav ref={nav} className="fa-nav" aria-label="Виды скреплений">
-          {fastenings.map((f) => (
-            <Link key={f.slug} to={atlasPath(f)} aria-current={f === item ? 'page' : undefined}>
+          {fastenings.map((m) => (
+            <Link
+              className={m === item ? 'fa-active' : ''}
+              key={m.slug}
+              to={atlasPath(m)}
+              aria-current={m === item ? 'page' : undefined}
+            >
               <img
-                src={'/atlas/' + f.slug + '.webp'}
+                src={'/atlas/' + m.slug + '.webp'}
                 width="100"
                 height="59"
-                alt={'Узел ' + f.name}
+                alt={'Узел ' + m.name}
                 aria-hidden="true"
               />
-              {f.name}
+              <span>{m.name}</span>
             </Link>
           ))}
         </nav>
         <div className="fa-grid">
-          <div className="fa-column">
-            <ModelViewer item={item} detail={detail} pick={pick} move={move} />
-            <section className="fa-panel fa-parts">
-              <div className="fa-heading">
-                <h2>Скрепление {item.name}</h2>
-                <span>
-                  {item.rail} · {item.support}
-                </span>
+          <ModelViewer
+            item={item}
+            detail={detail}
+            pick={pick}
+            solo={solo}
+            setSolo={setSolo}
+            setAvailable={setAvailable}
+          />
+          <aside aria-label="Детали скрепления">
+            <section className="fa-panel">
+              <div className="fa-tabs">
+                <button className={list ? '' : 'fa-sel'} aria-pressed={!list} onClick={() => setList(false)}>
+                  Деталь
+                </button>
+                <button className={list ? 'fa-sel' : ''} aria-pressed={list} onClick={() => setList(true)}>
+                  Состав узла <span>{included.length}</span>
+                </button>
               </div>
-              <p>{item.description}</p>
-              <div className="fa-choices">
-                {parts.map((p, i) => (
-                  <button key={p.key} onClick={() => pick(p.key)} aria-pressed={detail === p}>
-                    <span>{i + 1}</span>
-                    {p.name}
-                  </button>
-                ))}
+              <div className="fa-card">
+                <div className="fa-parts" hidden={!list}>
+                  {included.map((d) => (
+                    <button key={d.key} className={detail === d ? 'fa-sel' : ''} onClick={() => pick(d.key)}>
+                      <span>{d.name}</span>
+                      <b>{embedded(item, d) ? 'В шпале' : d.count + ' шт.'}</b>
+                      <FiChevronRight />
+                    </button>
+                  ))}
+                </div>
+                {!list && (
+                  <DetailCard
+                    key={item.slug + detail.key}
+                    detail={detail}
+                    item={item}
+                    available={available}
+                    move={move}
+                    solo={solo}
+                    toggle={() => setSolo(!solo)}
+                  />
+                )}
               </div>
-              <small>Учебная модель. Размеры и форма отдельных деталей упрощены. {item.reference}</small>
             </section>
-          </div>
-          <div className="fa-column">
-            <DetailCard
-              key={item.slug + detail.key}
-              detail={detail}
-              item={item}
-              move={move}
-              index={index}
-              length={parts.length}
-            />
-            <Order key={item.slug} item={item} />
-          </div>
+            <Order item={item} open={() => setModal('bill')} />
+          </aside>
         </div>
-        <dialog ref={comparison} className="fa-dialog fa-compare" aria-label="Сравнить узлы">
+        <div className="fa-foot">
           <div>
-            <strong>Сравнение скреплений</strong>
-            <button aria-label="Закрыть" onClick={() => comparison.current?.close()}>
-              <FiX />
-            </button>
+            <b>Скрепление {item.name}.</b> {item.description}
+            <small>Учебная модель. Размеры и форма отдельных деталей упрощены. {item.reference}</small>
           </div>
-          {fastenings.map((f) => (
-            <button
-              key={f.slug}
-              onClick={() => {
-                comparison.current?.close()
-                navigate(atlasPath(f))
-              }}
-            >
-              <img alt={'Конструкция ' + f.name} src={'/atlas/' + f.slug + '.webp'} />
-              <span>
-                <b>
-                  {f.name} · {f.rail}
-                </b>
-                <small>{f.support}</small>
-                {f.description}
-              </span>
-              <FiArrowRight />
-            </button>
-          ))}
-        </dialog>
+          <div className="fa-chat" ref={setProductChatTarget} />
+        </div>
+        {modal === 'bill' && <Bill item={item} close={close} />}
+        {modal === 'compare' && <Compare item={item} close={close} />}
       </div>
     </Layout>
   )

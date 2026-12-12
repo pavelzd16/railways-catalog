@@ -1,29 +1,33 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   FiBox,
-  FiChevronLeft,
-  FiChevronRight,
-  FiEye,
-  FiEyeOff,
-  FiMaximize,
-  FiMinimize,
+  FiTag,
+  FiLayers,
   FiMinus,
   FiPlus,
   FiRotateCcw,
+  FiMaximize,
+  FiMinimize,
+  FiArrowLeft,
+  FiEye,
+  FiEyeOff,
 } from 'react-icons/fi'
+import { Callouts } from './Callouts'
 import type { Fastening } from './registry'
 import type { Detail } from './composition'
-import type { Viewer } from './assembly'
+import type { Viewer, Marks } from './assembly'
 import { profiles } from './profiles'
 
 interface Props {
   item: Fastening
   detail: Detail
   pick: (key: number) => void
-  move: (step: number) => void
+  solo: boolean
+  setSolo: (value: boolean) => void
+  setAvailable: (value: boolean) => void
 }
 
-export function ModelViewer({ item, detail, pick, move }: Props) {
+export function ModelViewer({ item, detail, pick, solo, setSolo, setAvailable }: Props) {
   const panel = useRef<HTMLDivElement>(null)
   const mount = useRef<HTMLDivElement>(null)
   const viewer = useRef<Viewer | null>(null)
@@ -32,9 +36,10 @@ export function ModelViewer({ item, detail, pick, move }: Props) {
   const motion = useRef(0)
   const [status, setStatus] = useState<'loading' | 'ready' | 'static'>('loading')
   const [fraction, setFraction] = useState(0)
-  const [solo, setSolo] = useState(false)
+  const [labels, setLabels] = useState(true)
+  const [marks, setMarks] = useState<Marks | null>(null)
   const [highlight, setHighlight] = useState(true)
-  const [zoom, setZoom] = useState(100)
+
   const [full, setFull] = useState(false)
   const [current, setCurrent] = useState(item.slug)
   const ready = status === 'ready'
@@ -64,7 +69,7 @@ export function ModelViewer({ item, detail, pick, move }: Props) {
             setHighlight(true)
             handlePick.current(key)
           },
-          (z) => setZoom(Math.round(z * 100)),
+          setMarks,
         )
         setStatus('ready')
       })
@@ -77,8 +82,13 @@ export function ModelViewer({ item, detail, pick, move }: Props) {
       viewer.current = null
     }
   }, [])
+  useEffect(() => {
+    setAvailable(ready)
+  }, [setAvailable, ready])
+  useEffect(() => {
+    if (ready) viewer.current?.labels(labels)
+  }, [ready, labels])
   if (current !== item.slug) {
-    setSolo(false)
     setHighlight(true)
     setFraction(0)
     setCurrent(item.slug)
@@ -94,6 +104,7 @@ export function ModelViewer({ item, detail, pick, move }: Props) {
   }, [item.slug, ready])
   useEffect(() => {
     if (ready && current === item.slug) {
+      if (solo) cancelAnimationFrame(motion.current)
       viewer.current?.isolate(solo ? detail.key : false)
       if (!solo) viewer.current?.select(highlight ? detail.key : -1)
     }
@@ -106,7 +117,7 @@ export function ModelViewer({ item, detail, pick, move }: Props) {
       if (e.key === 'Escape') setFull(false)
       if (e.key === 'Tab' && panel.current) {
         const focusable = Array.from(
-          panel.current.querySelectorAll<HTMLElement>('button:not(:disabled), input, canvas'),
+          panel.current.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), canvas'),
         )
         const first = focusable[0],
           last = focusable.at(-1)
@@ -147,71 +158,49 @@ export function ModelViewer({ item, detail, pick, move }: Props) {
     }
     motion.current = requestAnimationFrame(frame)
   }
-  function focus(value: boolean) {
+  function back() {
     cancelAnimationFrame(motion.current)
-    setSolo(value)
+    setSolo(false)
     setHighlight(true)
   }
+
+  const isolated = solo && ready
   return (
-    <div
+    <section
       ref={panel}
-      className={'fa-model' + (full ? ' full-mode' : '')}
+      className={'fa-left' + (full ? ' full-mode' : '')}
       role={full ? 'dialog' : 'group'}
       aria-modal={full || undefined}
       aria-label={'Модель ' + item.name}
     >
       <div className="fa-tools">
-        <strong>
-          <FiBox /> {item.name}
-          {ready && !solo && <small>Вращайте модель и нажимайте на детали</small>}
-        </strong>
-        <div>
-          {ready && (
+        <div className="fa-modeltitle">
+          <b>{isolated ? detail.name : item.name}</b>
+          <span>{isolated ? item.name : item.rail + ' · ' + item.support}</span>
+        </div>
+        <div className="fa-actions">
+          {ready && !isolated && (
             <>
-              <button type="button" className="fa-front" onClick={() => viewer.current?.front()}>
-                Торец
+              <button
+                className={'fa-marks' + (labels ? ' fa-on' : '')}
+                aria-pressed={labels}
+                onClick={() => setLabels(!labels)}
+              >
+                <FiTag />
+                Подписи
               </button>
               <button
-                type="button"
-                title="Уменьшить"
-                aria-label="Уменьшить"
-                disabled={zoom <= 70}
-                onClick={() => viewer.current?.zoom(-0.2)}
+                className="fa-ico"
+                aria-label={highlight ? 'Снять выделение' : 'Выделить деталь'}
+                title={highlight ? 'Снять выделение' : 'Выделить деталь'}
+                onClick={() => setHighlight(!highlight)}
               >
-                <FiMinus />
+                {highlight ? <FiEye /> : <FiEyeOff />}
               </button>
-              <button
-                type="button"
-                title="Исходный ракурс"
-                aria-label="Исходный ракурс"
-                onClick={() => viewer.current?.reset()}
-              >
-                <FiRotateCcw />
-                <span>{zoom}%</span>
-              </button>
-              <button
-                type="button"
-                title="Увеличить"
-                aria-label="Увеличить"
-                disabled={zoom >= 280}
-                onClick={() => viewer.current?.zoom(0.2)}
-              >
-                <FiPlus />
-              </button>
-              {!solo && (
-                <button
-                  type="button"
-                  aria-label={highlight ? 'Снять выделение' : 'Выделить деталь'}
-                  title={highlight ? 'Снять выделение' : 'Выделить деталь'}
-                  onClick={() => setHighlight(!highlight)}
-                >
-                  {highlight ? <FiEye /> : <FiEyeOff />}
-                </button>
-              )}
             </>
           )}
           <button
-            type="button"
+            className="fa-ico"
             aria-label={full ? 'Свернуть' : 'На весь экран'}
             title={full ? 'Свернуть' : 'На весь экран'}
             onClick={() => setFull(!full)}
@@ -220,66 +209,99 @@ export function ModelViewer({ item, detail, pick, move }: Props) {
           </button>
         </div>
       </div>
-      <div className="fa-canvas" ref={mount} hidden={!ready} />
-      {!ready && (
-        <img
-          className="fa-still"
-          src={'/atlas/' + item.slug + (fraction ? '-parts' : '') + '.webp'}
-          alt={item.name + (fraction ? ' в разобранном виде' : ' в сборе')}
-        />
-      )}
-      <div className="fa-caption">
-        {ready ? (
+      <div className="fa-view">
+        <div className="fa-mount" ref={mount} hidden={!ready} />
+        {!ready && (
           <>
-            <button aria-label="Предыдущая деталь" onClick={() => move(-1)}>
-              <FiChevronLeft />
-            </button>
-            <b>{detail.name}</b>
-            <button aria-label="Следующая деталь" onClick={() => move(1)}>
-              <FiChevronRight />
-            </button>
-            {!solo && (
-              <button className="fa-solo" onClick={() => focus(true)}>
-                Крупно
-              </button>
-            )}
+            <img
+              className="fa-static"
+              src={'/atlas/' + item.slug + (fraction ? '-parts' : '') + '.webp'}
+              alt={item.name + (fraction ? ' в разобранном виде' : ' в сборе')}
+            />
+            <small className="fa-static-text">
+              {status === 'loading' ? 'Загрузка модели…' : 'Для вращения нужен WebGL 2'}
+            </small>
           </>
-        ) : (
-          <span>
-            {status === 'loading'
-              ? 'Загрузка модели…'
-              : 'Статическая иллюстрация · для вращения нужен WebGL 2'}
-          </span>
+        )}
+        {ready && !isolated && labels && marks && (
+          <Callouts
+            item={item}
+            selected={highlight ? detail.key : -1}
+            marks={marks}
+            pick={(key) => {
+              setHighlight(true)
+              pick(key)
+            }}
+          />
+        )}
+        {ready && (
+          <div className="fa-zooms">
+            <button
+              className="fa-ico"
+              aria-label="Приблизить"
+              title="Приблизить"
+              onClick={() => viewer.current?.zoom(0.18)}
+            >
+              <FiPlus />
+            </button>
+            <button
+              className="fa-ico"
+              aria-label="Отдалить"
+              title="Отдалить"
+              onClick={() => viewer.current?.zoom(-0.18)}
+            >
+              <FiMinus />
+            </button>
+            <button
+              className="fa-ico"
+              aria-label="Исходный вид"
+              title="Исходный вид"
+              onClick={() => viewer.current?.reset()}
+            >
+              <FiRotateCcw />
+            </button>
+          </div>
         )}
       </div>
-      <div className="fa-explode">
-        {solo && ready ? (
-          <button onClick={() => focus(false)}>Вернуться к узлу</button>
-        ) : (
-          <>
-            <button onClick={toggle} disabled={status === 'loading'}>
+      <div className={'fa-controls' + (isolated ? ' fa-solo' : '')}>
+        <div className="fa-pose">
+          {isolated ? (
+            <button className="fa-night" onClick={back}>
+              <FiArrowLeft />К узлу
+            </button>
+          ) : (
+            <button className="fa-night" onClick={toggle} disabled={status === 'loading'}>
+              <FiLayers />
               {fraction ? 'Собрать' : 'Разобрать'}
             </button>
-            {ready && (
-              <>
-                <input
-                  aria-label="Степень разборки"
-                  type="range"
-                  min="0"
-                  max="100"
-                  step="1"
-                  value={fraction}
-                  onChange={(e) => {
-                    cancelAnimationFrame(motion.current)
-                    adjust(Number(e.target.value))
-                  }}
-                />
-                <output>{fraction}%</output>
-              </>
-            )}
+          )}
+        </div>
+        {ready && !isolated && (
+          <>
+            <input
+              aria-label="Степень разборки"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={fraction}
+              style={{
+                background: 'linear-gradient(to right,#f97223 ' + fraction + '%,#dce4ec ' + fraction + '%)',
+              }}
+              onChange={(e) => {
+                cancelAnimationFrame(motion.current)
+                adjust(Number(e.target.value))
+              }}
+            />
+            <output>{fraction}%</output>
+            <div className="fa-sep" />
+            <button className="fa-front" onClick={() => viewer.current?.front()}>
+              <FiBox />
+              Торец
+            </button>
           </>
         )}
       </div>
-    </div>
+    </section>
   )
 }
