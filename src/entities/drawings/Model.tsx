@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { FiCamera, FiDownload, FiEye, FiEyeOff, FiMaximize2, FiMinimize2, FiMinus, FiMoon, FiPause, FiPlay, FiPlus, FiRefreshCw, FiSun } from 'react-icons/fi'
-import type { Angle, mountScene, Projection } from './model-scene'
+import type { Angle, mountScene } from './model-scene'
 import type { MainSizes, Rulers } from './explore'
 import { ModelRulers } from './ModelRulers'
+import { createRulerView } from './ruler-layout'
 import { saveView } from './snapshot'
 import './model.css'
 
@@ -33,12 +34,12 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', code,
   const [spread, setSpread] = useState(0)
   const [alone, isolate] = useState(false)
   const [dark, setDark] = useState(false)
-  const [projection, project] = useState<Projection | null>(null)
+  const [rulerView] = useState(createRulerView)
   const [showSizes, setShowSizes] = useState(() => {
     try { return typeof window === 'undefined' || localStorage.getItem(sizesKey) !== 'off' }
     catch { return true }
   })
-  const plane = rulers ? (rulers.top ? 'top' : 'front') : undefined
+  const project = rulers ? rulerView.update : undefined
   const available = sizes?.rail && alone && part !== 'rail' ? undefined : sizes
   const visible = showSizes && status === 'ready' ? available : undefined
   const action = showSizes ? 'Скрыть размеры' : 'Показать размеры, мм'
@@ -55,7 +56,7 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', code,
     node.addEventListener('webglcontextlost', onError, true)
     import('./model-scene').then(async ({ mountScene }) => {
       if (signal.aborted) return
-      const api = await mountScene(node, src, signal, choose, project, plane)
+      const api = await mountScene(node, src, signal, choose, project)
       if (!signal.aborted) {
         scene.current = api
         setStatus('ready')
@@ -66,7 +67,7 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', code,
       controller.abort()
       scene.current = null
     }
-  }, [src, plane])
+  }, [src, project])
   useEffect(() => { scene.current?.highlight(part, alone) }, [part, alone])
   useEffect(() => {
     if (!spinning || !host.current) return
@@ -127,7 +128,7 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', code,
           else scene.current?.turn(e.key === 'ArrowLeft' ? -.16 : e.key === 'ArrowRight' ? .16 : 0,
             e.key === 'ArrowUp' ? -.16 : e.key === 'ArrowDown' ? .16 : 0)
         }} />
-      {visible && projection && rulers && <ModelRulers ruler={rulers} projection={projection} />}
+      {visible && rulers && <ModelRulers ruler={rulers} view={rulerView} />}
       <div className="model-label"><img width="112" height="25" alt="#ПроРельс" src={logo} /> {code}</div>
       {status === 'ready' && available && <button type="button" className="model-measure"
         aria-label={action} title={action} aria-pressed={showSizes} onClick={toggleSizes}>

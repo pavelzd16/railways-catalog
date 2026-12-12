@@ -9,14 +9,16 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 export type Angle = 'iso' | 'front' | 'top' | 'side'
 export type Point = { x: number; y: number }
 export type Projection = {
-  angle: Angle
+  minZ: number
+  maxZ: number
   width: number
   height: number
-  point: (x: number, y: number, z?: number) => Point
+  zoomY: number
+  point: (x: number, y: number, z: number) => Point
 }
 
 export async function mountScene(host: HTMLElement, src: string, signal: AbortSignal, pick: (id: string) => void,
-  project: (projection: Projection | null) => void, plane?: 'front' | 'top') {
+  project?: (projection: Projection) => void) {
   const data = await fetch(src, { signal })
   if (!data.ok) throw Error('GLB ' + data.status)
   const { scene: model } = await new GLTFLoader().parseAsync(await data.arrayBuffer(), '')
@@ -42,7 +44,8 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
   scene.add(root)
   const bounds = new Box3().setFromObject(model)
   root.position.copy(bounds.getCenter(new Vector3())).negate()
-  const radius = bounds.getSize(new Vector3()).length() / 2
+  const modelSize = bounds.getSize(new Vector3())
+  const radius = modelSize.length() / 2
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -63,32 +66,42 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
   controls.maxZoom = 6
   controls.autoRotateSpeed = 1.35
   controls.zoomSpeed = .72
-  let angle: Angle | null = 'iso'
+  let angle: Angle = 'iso'
   let widthPx = 0, heightPx = 0
-  const direction = new Vector3()
-  let projected = false
+  const narrow = window.matchMedia('(max-width: 560px)')
+  let baseScale = 0
+  function rulerScale() {
+    // Габарит видимой проекции. При повороте оставляем поля под выноски,
+    // сохраняя заданное пользователем приближение камеры.
+    camera.updateMatrixWorld()
+    const m = camera.matrixWorldInverse.elements
+    const extent = (i: number) => Math.abs(m[i]) * modelSize.x + Math.abs(m[i+4]) * modelSize.y + Math.abs(m[i+8]) * modelSize.z
+    return Math.max(extent(0) / Math.max(100, widthPx - 112), extent(1) / Math.max(100, heightPx - 164)) * heightPx / 2
+  }
   const draw = () => {
+    if (!heightPx) return
+    const scale = project ? Math.max(baseScale, rulerScale()) : baseScale
+    const offset = project ? 40 * scale / heightPx : 0
+    camera.left = -scale * widthPx / heightPx
+    camera.right = -camera.left
+    camera.top = scale - offset
+    camera.bottom = -scale - offset
+    camera.updateProjectionMatrix()
     renderer.render(scene, camera)
-    if (plane && (angle === 'iso' || angle === plane)) {
-      // Размерные линии лежат на торце профиля или в плоскости основания подкладки.
-      const matrix = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
-      const origin = root.position.clone()
-      const width = widthPx, height = heightPx
-      project({ angle, width, height, point(x, y, z = bounds.max.z * 1000) {
+    if (!project) return
+    const matrix = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
+    const origin = root.position.clone()
+    const width = widthPx, height = heightPx
+    project({
+      width, height, minZ: bounds.min.z * 1000, maxZ: bounds.max.z * 1000,
+      zoomY: height * (narrow.matches ? .32 : .5),
+      point(x, y, z) {
         const pos = new Vector3(x, y, z).multiplyScalar(.001).add(origin).applyMatrix4(matrix)
         return { x: (1 + pos.x) * width / 2, y: (1 - pos.y) * height / 2 }
-      } })
-      projected = true
-    } else if (projected) {
-      project(null)
-      projected = false
-    }
+      },
+    })
   }
-  // При произвольном повороте оставляем подписи, убираем выносные линии.
-  controls.addEventListener('change', () => {
-    if (angle && camera.position.clone().normalize().dot(direction) < .999999) angle = null
-    draw()
-  })
+  controls.addEventListener('change', draw)
   let frame = 0
   let last = 0
   function loop(now: number) {
@@ -118,33 +131,20 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
       widthPx = w
       heightPx = h
     }
-    const box = new Box3().setFromObject(root)
-    const size = box.getSize(new Vector3())
-    const measuring = plane && (angle === 'iso' || angle === plane)
-    const iso = !angle || angle === 'iso'
-    const width = iso ? size.length() : angle === 'side' ? size.z : size.x
-    const height = iso ? size.length() * .81 : angle === 'top' ? size.z : size.y
-    let scale = Math.max(width / aspect, height) * (iso ? .61 : .69)
-    if (measuring) {
-      // Оставляем место под подписи, масштаб и панель ракурсов.
-      const m = camera.matrixWorldInverse.elements
-      const extent = (i: number) => Math.abs(m[i]) * size.x + Math.abs(m[i+4]) * size.y + Math.abs(m[i+8]) * size.z
-      scale = Math.max(extent(0) / Math.max(100, w - 112), extent(1) / Math.max(100, h - 164)) * h / 2
+    if (project) baseScale = rulerScale()
+    else {
+      const size = new Box3().setFromObject(root).getSize(new Vector3())
+      const iso = angle === 'iso'
+      const width = iso ? size.length() : angle === 'side' ? size.z : size.x
+      const height = iso ? size.length() * .81 : angle === 'top' ? size.z : size.y
+      baseScale = Math.max(width / aspect, height) * (iso ? .61 : .69)
     }
-    const offset = measuring ? 40 * scale / h : 0
-    camera.left = -scale * aspect
-    camera.right = -camera.left
-    camera.top = scale - offset
-    camera.bottom = -scale - offset
-    camera.updateProjectionMatrix()
     draw()
   }
   function view(next: Angle) {
     camera.position.fromArray(axes[next]).setLength(radius * 6)
     camera.zoom = 1
     controls.update()
-    camera.updateMatrixWorld()
-    direction.copy(camera.position).normalize()
     angle = next
     fit()
   }
@@ -226,7 +226,6 @@ export async function mountScene(host: HTMLElement, src: string, signal: AbortSi
     },
     zoom(factor: number) {
       camera.zoom = Math.max(controls.minZoom, Math.min(controls.maxZoom, camera.zoom * factor))
-      camera.updateProjectionMatrix()
       draw()
     },
   }

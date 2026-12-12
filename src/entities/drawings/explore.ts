@@ -32,11 +32,12 @@ export function matchesSize(d: Drawing, params: URLSearchParams) {
 export const thumbnail = (id: string) => '/drawings/views/' + id + '.webp'
 export const modelCount = (items: Drawing[]) => items.reduce((count,d) => count + (d.family ? 1 : d.sheets.length),0)
 
-export type Rulers = { top: boolean; horizontal: string; vertical: string }
+export type Rulers = { top: boolean; horizontal: string; vertical: string; names: [string, string] }
 export function modelSizes(d: Drawing, s: Sheet): Rulers | undefined {
-  if (d.family) return { top: false, horizontal: measurement(d,'Ширина подошвы'), vertical: measurement(d,'Высота рельса') }
+  if (d.family) return { top: false, names: ['Подошва', 'Высота'], horizontal: measurement(d,'Ширина подошвы'), vertical: measurement(d,'Высота рельса') }
   if (d.group === 'Накладки' || d.group === 'Подкладки') {
-    return { top: d.group === 'Подкладки', horizontal: s.rows[0][1], vertical: s.rows[1][1] }
+    const top = d.group === 'Подкладки'
+    return { top, names: ['Длина', top ? 'Ширина' : 'Высота'], horizontal: s.rows[0][1], vertical: s.rows[1][1] }
   }
 }
 
