@@ -137,7 +137,7 @@ export const REGIONY: Region[] = [
     nazvanie: 'Сибирь',
     goroda: [
       { id: 'barnaul', nazvanie: 'Барнаул', km: { [Z]: 2760, [E]: 1849 }, dolgota: 83.777, shirota: 53.348 },
-      { id: 'irkutsk', nazvanie: 'Иркутск', km: { [Z]: 4299, [E]: 3388 }, dolgota: 104.28, shirota: 52.287, podpis: 'snizu', izgib: { [Z]: -0.09, [E]: -0.09 } },
+      { id: 'irkutsk', nazvanie: 'Иркутск', km: { [Z]: 4299, [E]: 3388 }, dolgota: 104.28, shirota: 52.287, podpis: 'snizu', izgib: { [Z]: -0.22, [E]: -0.09 } },
       { id: 'kemerovo', nazvanie: 'Кемерово', km: { [Z]: 2735, [E]: 1824 }, dolgota: 86.088, shirota: 55.355 },
       { id: 'krasnoyarsk', nazvanie: 'Красноярск', km: { [Z]: 3246, [E]: 2335 }, dolgota: 92.867, shirota: 56.009, podpis: 'sprava', izgib: { [Z]: 0.27, [E]: 0.3 } },
       { id: 'novokuznetsk', nazvanie: 'Новокузнецк', km: { [Z]: 2840, [E]: 1929 }, dolgota: 87.136, shirota: 53.757 },
@@ -149,8 +149,8 @@ export const REGIONY: Region[] = [
   {
     nazvanie: 'Дальний Восток',
     goroda: [
-      { id: 'vladivostok', nazvanie: 'Владивосток', km: { [Z]: 7978, [E]: 7149 }, dolgota: 131.885, shirota: 43.116, podpis: 'snizu', izgib: { [Z]: -0.38, [E]: -0.38 } },
-      { id: 'habarovsk', nazvanie: 'Хабаровск', km: { [Z]: 7489, [E]: 6578 }, dolgota: 135.071, shirota: 48.48, podpis: 'sverhu', izgib: { [Z]: 0.29, [E]: 0.29 } },
+      { id: 'vladivostok', nazvanie: 'Владивосток', km: { [Z]: 7978, [E]: 7149 }, dolgota: 131.885, shirota: 43.116, podpis: 'snizu', izgib: { [Z]: -0.5, [E]: -0.38 } },
+      { id: 'habarovsk', nazvanie: 'Хабаровск', km: { [Z]: 7489, [E]: 6578 }, dolgota: 135.071, shirota: 48.48, podpis: 'sverhu', izgib: { [Z]: 0.35, [E]: 0.29 } },
     ],
   },
   {
