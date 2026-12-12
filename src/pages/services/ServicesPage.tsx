@@ -101,6 +101,7 @@ export function ServicesPage() {
               <div className="actions">
                 <button className="primary" onClick={() => order()}><FiPaperclip />Собрать заявку</button>
                 <a href="#services">Выбрать услугу <FiArrowDown /></a>
+                <Link to="/proizvodstvo">Наше производство <FiArrowRight /></Link>
               </div>
             </div>
             <span className="stamp">#ПроРельс</span>
@@ -154,7 +155,7 @@ export function ServicesPage() {
         <OrderingHelp />
         {quick && <QuickView item={quick} order={order} enlarge={setZoom} remember={remember} close={() => setQuick(undefined)} />}
         {zoom && <Zoom item={zoom} close={() => setZoom(undefined)} />}
-        <ServiceOrder open={open} close={() => setOpen(false)} selected={selected} toggle={toggle}
+        <ServiceOrder options={guides} open={open} close={() => setOpen(false)} selected={selected} toggle={toggle}
           note={note} changeNote={setNote} hint={hint} reset={() => { setSelected([]); setNote(''); setHint('') }}
           serviceId={selected.length === 1 ? services.find(s => s.slug === selected[0].slug)?.id ??
             (service?.slug === selected[0].slug ? service.id : undefined) : undefined} />

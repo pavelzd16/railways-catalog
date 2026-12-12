@@ -111,8 +111,11 @@ export function MaterialsServices() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.4 }}
-            className="mt-12 text-center"
+            className="mt-12 flex flex-wrap justify-center gap-3 text-center"
           >
+            <Link to="/proizvodstvo" className="inline-flex items-center gap-2 rounded-xl bg-accent px-8 py-4 font-semibold text-accent-foreground hover:bg-accent/90">
+              Наше производство →
+            </Link>
             <Link
               to="/services"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] font-semibold hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))] transition-all duration-300"

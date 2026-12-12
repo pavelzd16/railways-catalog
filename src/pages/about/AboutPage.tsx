@@ -1,4 +1,5 @@
 import { FiPhone } from 'react-icons/fi'
+import { Link } from 'react-router'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { Button } from '@/shared/ui/Button'
 import { StatCard } from '@/shared/ui/StatCard'
@@ -78,6 +79,9 @@ export function AboutPage() {
                 {text}
               </p>
             ))}
+            <Link to="/proizvodstvo" className="mt-5 inline-flex rounded-lg border border-border px-4 py-3 font-semibold hover:border-primary">
+              Наше производство →
+            </Link>
           </div>
           <div className="aspect-[1280/595] overflow-hidden rounded-xl bg-muted">
             {/* PNG весит 1,5 МБ — браузер берёт WebP той же картинки, PNG остаётся для старых браузеров. */}

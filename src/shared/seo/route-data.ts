@@ -10,6 +10,7 @@ import type { PaginatedResponse } from '@/shared/api'
 import type { CatalogResults } from '../lib/catalog-results'
 import type { PriceSection } from '../../pages/price-list/model'
 import { R65_PATH } from '../lib/r65-offers.ts'
+import { findProduction, productionPath } from '../../entities/production/directions.ts'
 import type { RailOffer } from '../../pages/catalog/model/r65-selection'
 
 export type DetailRoute = { kind: 'product' | 'service' | 'article' | 'normativ'; slug: string }
@@ -125,6 +126,7 @@ export function articlesPage(searchParams: URLSearchParams): number {
 }
 
 export function isKnownPath(pathname: string): boolean {
+  if (pathname === productionPath || findProduction(pathname)) return true
   if (pathname === R65_PATH) return true
   if (pathname === newsPath || findNews(pathname)) return true
   if (fasteningAt(pathname)) return true
