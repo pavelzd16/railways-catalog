@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { Link, useSearchParams, useParams } from 'react-router'
 import { FiArrowRight, FiArrowUpRight, FiBookOpen, FiColumns, FiSearch, FiX } from 'react-icons/fi'
 import { Layout } from '@/widgets/Layout'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
+import { seriesNames } from '@/entities/drawings/international'
+import { RailProfileMatches } from '../catalog/ui/RailProfileMatches'
 import { drawings } from '@/entities/drawings/data'
 import { RelatedDrawings } from '@/entities/drawings/Related'
 import { Viewer, SheetTabs } from '@/entities/drawings/Viewer'
@@ -12,10 +14,25 @@ import { NotFoundPage } from '../not-found/NotFoundPage'
 
 const sections = ['', ...new Set(drawings.map(d => d.group))]
 
+const collections = [
+  { id: 'Профили', title: 'Профили рельсов по ГОСТ' },
+  ...Object.entries(seriesNames).map(([id, name]) => ({ id, title: name + ' · ' + id })),
+  ...sections.slice(2).map(id => ({ id, title: id === 'Отверстия' ? 'Болтовые отверстия' : id })),
+]
+const filters = [['', 'Все профили'], ['gost', 'ГОСТ'], ['world', 'Зарубежные'], ['A', 'A · Европа'], ['CR', 'CR · США'], ['QU', 'QU · Китай']]
+
+// Пока HTML с сервера не подключён к React, фильтры не должны принимать ввод.
+const subscribe = () => () => {}
+
 export function DrawingsPage() {
+  const ready = useSyncExternalStore(subscribe, () => true, () => false)
   const [query, setQuery] = useState('')
-  const [section, setSection] = useState('')
-  const matches = searchDrawings(query, section)
+  const [params, setParams] = useSearchParams()
+  const series = filters.find(([id]) => id === params.get('series'))?.[0] ?? ''
+  const section = series ? 'Профили' : sections.find(name => name === params.get('group')) ?? ''
+  const select = (name: string) => setParams(name ? { group: name } : {}, { replace: true, preventScrollReset: true })
+  const matches = searchDrawings(query, section).filter(d => !series || (series === 'gost' ? !d.series
+    : series === 'world' ? Boolean(d.series) : d.series === series))
   return (
     <Layout>
       <div className="container mx-auto px-4 pt-7 pb-16 lg:px-8">
@@ -23,32 +40,36 @@ export function DrawingsPage() {
         <div className="sheet-heading">
           <div>
             <h1 className="page-title">Чертежи и размеры</h1>
-            <p className="mt-2 text-muted-foreground">Профили рельсов, отверстия и детали стыка. Размеры в миллиметрах.</p>
+            <p className="mt-2 text-muted-foreground">Профили по ГОСТ, крановые рельсы серий A, CR и QU, отверстия и детали стыка. Размеры в миллиметрах.</p>
           </div>
           <Link className="sheet-compare" to={comparePath}><FiColumns aria-hidden />Сравнить профили</Link>
         </div>
         <div className="sheet-search">
           <label>
             <FiSearch aria-hidden />
-            <input type="search" value={query} onChange={e => setQuery(e.target.value)}
-              placeholder="Р65, М27×160, ГОСТ…" aria-label="Поиск по чертежам" />
+            <input type="search" disabled={!ready} value={query} onChange={e => setQuery(e.target.value)}
+              placeholder="Р65, A100, MRS51, QU70…" aria-label="Поиск по чертежам" />
           </label>
           <div className="flex flex-wrap gap-1" role="group" aria-label="Раздел чертежей">
-            {sections.map(name => <button key={name} type="button" aria-pressed={section === name}
-              onClick={() => setSection(name)}>{name || 'Все'} <small>{searchDrawings(query, name).length}</small></button>)}
+            {sections.map(name => <button key={name} type="button" disabled={!ready} aria-pressed={section === name}
+              onClick={() => select(name)}>{name || 'Все'} <small>{searchDrawings(query, name).length}</small></button>)}
           </div>
+          {(!section || section === 'Профили') && <div className="flex w-full flex-wrap gap-1 border-t border-border pt-3" role="group" aria-label="Серии профилей">
+            {filters.map(([id, title]) => <button key={id} type="button" disabled={!ready} aria-pressed={section === 'Профили' && id === series}
+              onClick={() => id ? setParams({ series: id }, { replace: true, preventScrollReset: true }) : select('Профили')}>{title}</button>)}
+          </div>}
         </div>
         <div aria-live="polite">
           {matches.length === 0 && <div className="py-12 text-center">
             <h2 className="text-xl font-bold">По этим условиям чертежей нет</h2>
             <button type="button" className="mt-4 inline-flex items-center gap-1 font-bold text-primary"
-              onClick={() => { setSection(''); setQuery('') }}><FiX /> Сбросить фильтры</button>
+              onClick={() => { select(''); setQuery('') }}><FiX /> Сбросить фильтры</button>
           </div>}
-          {sections.slice(1).map(group => {
-            const items = matches.filter(d => d.group === group)
+          {collections.map(({ id: group, title }) => {
+            const items = matches.filter(d => (d.series ?? d.group) === group)
             if (!items.length) return null
             return <section key={group} className="mt-8">
-              <h2 className="mb-4 text-2xl font-bold">{group === 'Профили' ? 'Профили рельсов' : group === 'Отверстия' ? 'Болтовые отверстия' : group}</h2>
+              <h2 className="mb-4 text-2xl font-bold">{title}</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {items.map(d => <Link key={d.slug} to={drawingPath(d)} className="drawing-card">
                   <div className={d.family ? 'sheet-grid' : 'bg-white'}>
@@ -57,10 +78,11 @@ export function DrawingsPage() {
                   </div>
                   <div className="p-4">
                     <span className="text-xs text-muted-foreground">{d.standard}</span>
-                    <h3 className="mt-1 text-lg font-bold">{d.kind} {d.code}</h3>
+                    <h3 className="mt-1 text-lg font-bold">{d.kind} {d.code}{d.aliases?.[0] && <span className="text-sm font-normal text-muted-foreground"> · {d.aliases[0]}</span>}</h3>
                     <p className="mt-1 text-sm text-muted-foreground">{d.family
                       ? 'Высота ' + d.sheets[0].rows[0][1] + ' · Подошва ' + d.sheets[0].rows[2][1]
                       : d.subtitle}</p>
+                    {d.mass && <p className="mt-1 text-sm font-bold">{d.mass.toFixed(2).replace('.', ',')} кг/м</p>}
                   </div>
                 </Link>)}
               </div>
@@ -90,6 +112,11 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
           <div>
             <h1 className="page-title">{d.heading}</h1>
             <p className="mt-2 text-muted-foreground">{d.subtitle} · {d.standard}</p>
+            {d.series && <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+              <strong>{d.mass?.toFixed(2).replace('.', ',')} кг/м</strong>
+              {!!d.aliases?.length && <span>Другие обозначения — {d.aliases.join(', ')}</span>}
+              <a className="font-bold text-primary hover:underline" href="#rail-fittings">Крепления ↓</a>
+            </div>}
           </div>
           {d.family && <Link className="sheet-compare" to={comparisonLink(d)}><FiColumns aria-hidden />Сравнить профили</Link>}
         </div>
@@ -112,14 +139,23 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
             <Dimensions rows={sheet.rows} />
             {sheet.more && <details className="mt-4"><summary className="cursor-pointer text-sm font-bold text-primary">Дополнительные размеры</summary>
               <Dimensions rows={sheet.more} /></details>}
-            <Link to={'/normativ/' + d.norm} className="mt-5 flex items-center gap-2 font-bold text-primary hover:underline">
-              <FiBookOpen aria-hidden />{d.standard}<FiArrowUpRight aria-hidden />
-            </Link>
+            {d.series ? <p className="mt-5 flex items-center gap-2 font-semibold"><FiBookOpen aria-hidden />{d.standard}</p> :
+              <Link to={'/normativ/' + d.norm} className="mt-5 flex items-center gap-2 font-bold text-primary hover:underline">
+                <FiBookOpen aria-hidden />{d.standard}<FiArrowUpRight aria-hidden />
+              </Link>}
             <p className="mt-1 text-xs text-muted-foreground">{sheet.point}</p>
             <p className="mt-3 text-sm leading-6">{sheet.note}</p>
-            <Link to={catalogLink(d)} className="sheet-compare mt-5 w-full">Перейти в каталог <FiArrowRight aria-hidden /></Link>
+            {d.series ? <a href="#rail-fittings" className="sheet-compare mt-5 w-full">Подобрать крепление <FiArrowRight aria-hidden /></a>
+              : <Link to={catalogLink(d)} className="sheet-compare mt-5 w-full">Перейти в каталог <FiArrowRight aria-hidden /></Link>}
           </aside>
         </div>
+        {d.series && <section id="rail-fittings" className="mt-9 min-w-0 scroll-mt-24 rounded-xl border border-border p-4 sm:p-6">
+          <h2 className="text-2xl font-bold">Крепления для {d.code}</h2>
+          <RailProfileMatches drawing={d} />
+          <Link className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" to={catalogLink(d)}>
+            Все профили в подборе креплений <FiArrowRight aria-hidden />
+          </Link>
+        </section>}
         <RelatedDrawings title="Другие чертежи" items={relatedDrawings(d)} />
       </div>
     </Layout>

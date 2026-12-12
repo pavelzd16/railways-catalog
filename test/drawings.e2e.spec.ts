@@ -30,6 +30,8 @@ test('библиотека, вид подошвы, PDF, сравнение и п
 test('на узком экране доступен справочник и все виды чертежа', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/chertezhi/rels-r65')
+  // Кнопка меню присутствует уже в серверном HTML. Дожидаемся монтирования клиента.
+  await expect(page.getByRole('button', { name: 'Написать менеджеру' })).toBeVisible()
   await page.getByLabel('Открыть меню', { exact: true }).first().click()
   await page.getByText('Справочник', { exact: true }).filter({ visible: true }).click()
   await page.getByRole('dialog').getByRole('link', { name: 'Чертежи и размеры', exact: true }).click()
@@ -41,4 +43,39 @@ test('на узком экране доступен справочник и вс
     await expect(page.locator('.sheet-tabs [aria-pressed="true"]')).toHaveText(tab)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
   }
+})
+
+test('серия CR, прокладки и возврат из карточки крепления к чертежу', async ({ page }) => {
+  await page.goto('/chertezhi?series=world')
+  await expect(page.locator('.drawing-card')).toHaveCount(16)
+  await page.getByRole('button', { name: 'CR · США' }).click()
+  await expect(page.locator('.drawing-card')).toHaveCount(5)
+  await page.getByLabel('Поиск по чертежам').fill('MRS 51')
+  await page.locator('.drawing-card').click()
+  await expect(page.locator('h1')).toContainText('CR104')
+  await page.getByText('Подобрать крепление', { exact: true }).click()
+  await page.getByLabel('Вид крепления').selectOption('pad')
+  const rows = page.locator('#rail-fittings [aria-label="Результаты подбора"] > li')
+  await expect(rows).toHaveCount(2)
+  await rows.first().getByRole('link').click()
+  await page.locator('th a[href="/chertezhi/rels-cr104"]').first().click()
+  await expect(page.locator('h1')).toContainText('CR104')
+  await page.getByText('Сравнить профили', { exact: true }).click()
+  await page.getByLabel('Второй рельс').selectOption('rels-kr100')
+  await expect(page.locator('.sheet-comparison')).toContainText('52,04')
+  await expect(page.locator('.sheet-comparison')).toContainText('89,05')
+})
+
+test('на телефоне можно выбрать QU и проверить его условия монтажа', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/chertezhi?series=QU')
+  await expect(page.locator('.drawing-card')).toHaveCount(4)
+  await page.locator('.drawing-card[href="/chertezhi/rels-qu120"]').click()
+  await page.getByRole('button', { name: 'Подошва', exact: true }).click()
+  await expect(page.locator('.sheet-info')).toContainText('≈13,75')
+  await page.getByLabel('Условия монтажа').selectOption('without')
+  const list = page.locator('#rail-fittings [aria-label="Результаты подбора"]')
+  await expect(list).toContainText('Без прокладки')
+  await expect(list).not.toContainText('С прокладкой')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
 })

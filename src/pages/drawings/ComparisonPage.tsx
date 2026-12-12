@@ -1,9 +1,15 @@
 import { Link, useSearchParams } from 'react-router'
 import { FiArrowRight } from 'react-icons/fi'
+import { RELSY } from '@/features/kalkulyator/model/dannye'
 import { Layout } from '@/widgets/Layout'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { comparisonPair, drawingPath, measurement, preview, profiles, trail } from '@/entities/drawings/library'
 import type { Drawing } from '@/entities/drawings/types'
+
+function mass(d: Drawing) {
+  const value = d.mass ?? RELSY.find(r => r.id === d.calculator)?.kgNaM
+  return value?.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 3 }) ?? '—'
+}
 
 function web(d: Drawing) {
   return d.sheets[0].rows.filter(([key]) => key.startsWith('Толщина шейки')).map(([,v]) => v).join(' / ')
@@ -48,7 +54,7 @@ export function ComparisonPage() {
           {pair.map((d, i) => <div key={i} className="min-w-0">
             <select className="w-full cursor-pointer rounded-lg border border-border bg-white p-3 font-bold" aria-label={i ? 'Второй рельс' : 'Первый рельс'}
               value={d.slug} onChange={e => setParams({ a: i ? pair[0].slug : e.target.value, b: i ? e.target.value : pair[1].slug }, { replace: true })}>
-              {profiles.map(item => <option key={item.slug} value={item.slug} disabled={item === pair[1-i]}>{item.code}</option>)}
+              {profiles.map(item => <option key={item.slug} value={item.slug} disabled={item === pair[1-i]}>{[item.code, ...item.aliases ?? []].join(' · ')}</option>)}
             </select>
             <div className="sheet-grid mt-3 rounded-lg border border-border p-3">
               <ScaledProfile drawing={d} scale={scale} />
@@ -58,12 +64,15 @@ export function ComparisonPage() {
           </div>)}
         </div>
         <table className="sheet-comparison">
-          <thead><tr><th>Размер, мм</th>{pair.map(d => <th key={d.slug}>{d.code}</th>)}</tr></thead>
-          <tbody>{labels.map(key => <tr key={key}><th scope="row">{key}</th>
-            {pair.map(d => <td key={d.slug}>{key === 'Толщина шейки' ? web(d) : measurement(d, key)}</td>)}</tr>)}</tbody>
+          <thead><tr><th>Параметр</th>{pair.map(d => <th key={d.slug}>{d.code}</th>)}</tr></thead>
+          <tbody>{labels.map(key => <tr key={key}><th scope="row">{key}, мм</th>
+            {pair.map(d => <td key={d.slug}>{key === 'Толщина шейки' ? web(d) : measurement(d, key)}</td>)}</tr>)}
+            <tr><th scope="row">Масса, кг/м</th>{pair.map(d => <td key={d.slug}>{mass(d)}</td>)}</tr>
+          </tbody>
         </table>
         {pair.some(d => d.code === 'КР70') && <p className="mt-3 text-sm">Для КР70 указаны две толщины шейки, S₁ и S₂.</p>}
-        {pair.some(d => d.family === 'Крановые') && <p className="mt-2 text-sm">Для крановых рельсов ширина головки дана по размеру b.</p>}
+        {pair.some(d => d.family === 'Крановые' && !d.series) && <p className="mt-2 text-sm">Для серии КР ширина головки дана по размеру b.</p>}
+        {pair.some(d => d.series) && <p className="mt-2 text-sm">Сходство размеров не подтверждает взаимозаменяемость профилей. Для подбора креплений проверьте форму полки и условия монтажа.</p>}
       </div>
     </Layout>
   )

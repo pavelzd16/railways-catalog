@@ -17,6 +17,9 @@ export interface Drawing {
   subtitle: string
   heading: string
   family?: 'Магистральные' | 'Крановые' | 'Рудничные' | 'Узкоколейные'
+  series?: 'A' | 'CR' | 'QU'
+  aliases?: string[]
+  mass?: number
   norm: string
   standard: string
   calculator?: string

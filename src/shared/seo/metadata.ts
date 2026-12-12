@@ -13,7 +13,7 @@ export type Metadata = { title: string; description: string; socialDescription: 
 // Title и description страниц, услуг, каталога и товаров — из таблицы мета-тегов (meta-traer.ts, meta-tovary.ts).
 // Ниже — запасные шаблоны в том же стиле: для корзины и для того, что появится на сайте позже таблицы.
 const pages: Record<string, MetaPair> = {
-  [libraryPath]: ['Чертежи и размеры рельсов, накладок и крепежа | ПроРельс', 'Профили рельсов, расположение болтовых отверстий, стыковые накладки, болты и гайки. Сравнение размеров, чертежи по ГОСТ для скачивания в PDF и SVG.'],
+  [libraryPath]: ['Чертежи и размеры рельсов, накладок и крепежа | ПроРельс', 'Профили рельсов, расположение болтовых отверстий, стыковые накладки, болты и гайки. Сравнение размеров, чертежи по ГОСТ и зарубежным стандартам для скачивания в PDF и SVG.'],
   [comparePath]: ['Сравнение профилей рельсов по размерам | ПроРельс', 'Сравните поперечные сечения двух рельсов в одном масштабе по высоте, ширине головки и подошвы, толщине шейки.'],
   '/stati': ['Статьи о материалах ВСП: рельсы, шпалы, стрелочные переводы | ПроРельс', 'Полезные материалы о верхнем строении пути: как выбрать рельсы, шпалы, скрепления и стрелочные переводы, что проверить и что указать в заявке.'],
   '/normativ': ['ГОСТы и нормативы на материалы ВСП: рельсы, шпалы, крепёж | ПроРельс', 'Справочник ГОСТ, ТУ и документов РЖД на рельсы, шпалы, скрепления и крановые пути: что действует, чем заменено, с файлом для скачивания.'],
@@ -41,7 +41,7 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
   if (path.startsWith('/admin')) [title, description] = ['Управление сайтом | ПроРельс', 'Вход в панель управления ПроРельс.']
   const drawing = findDrawing(path)
   if (drawing && data.status < 400) {
-    title = drawing.heading + ' с размерами по ' + drawing.standard + ' | ПроРельс'
+    title = drawing.heading + (drawing.series ? ' · ' : ' с размерами по ') + drawing.standard + ' | ПроРельс'
     description = drawing.kind + ' ' + drawing.code + '. ' + drawing.subtitle + ', ' + dimensions(drawing) + '. Размеры в мм. Скачать чертёж в PDF или SVG.'
     image = data.siteUrl + filePath(drawing.slug)
     jsonLd.push({ '@context': 'https://schema.org', '@type': 'ImageObject', name: drawing.heading, description,

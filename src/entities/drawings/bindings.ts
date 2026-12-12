@@ -76,6 +76,7 @@ const articles = new Map<string, string[]>([
   // В таблице статьи Р43 указан по ГОСТ 7173-54. В библиотеке он по ГОСТ 30165-94.
   ['relsy-r65-r50-r43-r24-r18', ['rels-r65', 'rels-r50', 'rels-r24', 'rels-r18']],
   ['kranovye-relsy', crane],
+  ['relsy-tipa-a', drawings.filter(d => d.series === 'A').map(d => d.slug)],
   ['kranovye-relsy-kr-70-kr-140', crane],
   ['uzkokolejnye-rudnichnye-relsy', [...narrow, 'rels-r38', 'rels-r43']],
   ['stykovye-nakladki', ['nakladka-1r65', 'nakladka-2r65', 'nakladka-1r50']],

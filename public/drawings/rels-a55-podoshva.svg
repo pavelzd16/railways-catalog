@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="840" viewBox="0 0 1120 840" role="img">
+<title>A55 · Подошва · DIN 536-1:1991-09</title>
+<defs>
+<pattern id="sectionFill" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="13" fill="#eff6fa"/><path d="M0 13L13 0" stroke="#b2cddb" stroke-width="1"/></pattern>
+<marker id="tip" orient="auto-start-reverse" markerWidth="10" markerHeight="7" refX="9" refY="3.5"><path d="M0 0L10 3.5L0 7Z" fill="#365568"/></marker>
+</defs>
+<rect width="1120" height="840" fill="white"/>
+<style>text{font-family:Arial,sans-serif;fill:#143750;font-size:23px;font-weight:bold;paint-order:stroke;stroke:white;stroke-width:6px;stroke-linejoin:round}.sub{fill:#4a697c;font-size:19px;font-weight:400}.title{font-size:30px}
+.dim,.ext,.axis,.lead{stroke:#365568;fill:none;stroke-width:1.35}.dim{marker-start:url(#tip);marker-end:url(#tip)}.ext{stroke:#7893a3;stroke-width:1.2}.axis{stroke:#cc5d2f;stroke-dasharray:20 6 3 6}.lead{marker-end:url(#tip)}</style>
+<text class="title" text-anchor="start" transform="translate(40 54) rotate(0)">A55 · Подошва</text>
+<text class="sub" text-anchor="end" transform="translate(1080 51) rotate(0)">DIN 536-1:1991-09   ·   мм</text>
+<path class="ext" d="M40,80L1080,80"/>
+<path class="ext" d="M40,774L1080,774"/>
+<text class="sub" text-anchor="start" transform="translate(40 812) rotate(0)">Правая половина профиля</text>
+<text class="sub" text-anchor="end" transform="translate(1080 812) rotate(0)">Размеры до скругления кромок</text>
+<path d="M172,314.97L334.44,314.97L334.44,371.17L334.48,373.43L334.6,375.68L334.8,377.93L335.09,380.17L335.45,382.4L335.89,384.61L336.42,386.81L337.02,388.98L337.69,391.14L338.45,393.26L339.28,395.36L340.19,397.43L341.17,399.46L342.22,401.46L343.34,403.42L344.53,405.34L345.79,407.21L347.12,409.04L348.51,410.81L349.97,412.54L351.48,414.21L353.06,415.83L354.69,417.39L356.37,418.89L358.11,420.33L359.9,421.71L361.74,423.02L363.63,424.26L365.55,425.43L367.52,426.54L369.53,427.57L371.57,428.54L373.65,429.42L375.75,430.24L377.89,430.97L380.05,431.63L517.84,471L909.95,503.68L911.99,503.89L914.02,504.18L916.04,504.55L918.04,504.99L920.02,505.52L921.99,506.12L923.92,506.8L925.83,507.56L927.7,508.39L929.55,509.29L931.35,510.26L933.12,511.3L934.84,512.41L936.52,513.59L938.16,514.83L939.74,516.14L941.27,517.51L942.74,518.93L944.16,520.41L945.52,521.95L946.82,523.54L948.05,525.18L949.22,526.86L950.32,528.59L951.36,530.36L952.32,532.17L953.22,534.02L954.04,535.9L954.78,537.81L955.45,539.75L956.04,541.71L956.56,543.7L957,545.7L957.36,547.72L957.64,549.75L957.84,551.8L957.96,553.84L958,555.89L958,586.28L957.96,587.4L957.84,588.52L957.64,589.62L957.36,590.71L957.01,591.77L956.58,592.81L956.08,593.81L955.5,594.78L954.86,595.7L954.16,596.57L953.4,597.4L952.57,598.16L951.7,598.86L950.78,599.5L949.81,600.08L948.81,600.58L947.77,601.01L946.71,601.36L945.62,601.64L944.52,601.84L943.4,601.96L942.28,602L172,602Z" fill="url(#sectionFill)" stroke="#12374d" stroke-width="3.8" stroke-linejoin="round"/>
+<path class="axis" d="M172,272.97L172,616"/>
+<path class="ext" d="M334.44,314.97L334.44,602"/>
+<path class="ext" d="M334.44,418.6L517.84,471"/>
+<path class="ext" d="M517.84,471L958,507.68"/>
+<path class="ext" d="M517.84,471L517.84,424"/>
+<text class="" text-anchor="middle" transform="translate(517.84 413) rotate(0)">12,5</text>
+<path class="dim" d="M517.84,471L517.84,602"/>
+<path class="ext" d="M172,602L172,724"/>
+<path class="ext" d="M517.84,602L517.84,724"/>
+<path class="dim" d="M172,716L517.84,716"/>
+<text class="" text-anchor="middle" transform="translate(344.92 706) rotate(0)">33</text>
+<path class="ext" d="M334.44,602L334.44,668"/>
+<path class="ext" d="M958,602L958,668"/>
+<path class="dim" d="M334.44,660L958,660"/>
+<text class="" text-anchor="middle" transform="translate(646.22 650) rotate(0)">59,5</text>
+<path class="ext" d="M172,602L172,668"/>
+<path class="ext" d="M334.44,602L334.44,668"/>
+<path class="dim" d="M172,660L334.44,660"/>
+<text class="" text-anchor="middle" transform="translate(253.22 650) rotate(0)">15,5</text>
+<path class="ext" d="M172,602L76,602"/>
+<path class="ext" d="M334.44,418.6L76,418.6"/>
+<path class="dim" d="M84,602L84,418.6"/>
+<text class="" text-anchor="middle" transform="translate(75 510.3) rotate(-90)">17,5</text>
+<path class="ext" d="M958,602L1063,602"/>
+<path class="ext" d="M958,507.68L1063,507.68"/>
+<path class="dim" d="M1055,602L1055,507.68"/>
+<text class="" text-anchor="middle" transform="translate(1046 554.84) rotate(-90)">9</text>
+<path class="ext" d="M995,430.68L965,430.68"/>
+<path class="lead" d="M965,430.68L944.16,520.41"/>
+<text class="" text-anchor="end" transform="translate(995 422.68) rotate(0)">R5</text>
+<path class="ext" d="M470.12,304.04L440.12,304.04"/>
+<path class="lead" d="M440.12,304.04L347.12,409.04"/>
+<text class="" text-anchor="end" transform="translate(470.12 296.04) rotate(0)">R6</text>
+<path class="ext" d="M834,562L890,562"/>
+<path class="lead" d="M890,562L953.28,597.28"/>
+<text class="" text-anchor="start" transform="translate(834 554) rotate(0)">R1,5</text>
+</svg>

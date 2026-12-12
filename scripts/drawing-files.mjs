@@ -8,6 +8,7 @@ try {
   const page = await browser.newPage()
   await page.route('**/*', route => route.abort())
   for (const drawing of drawings) {
+    if (process.argv.includes('--international') && !drawing.series) continue
     for (const sheet of drawing.sheets) {
       const base = 'public/drawings/' + sheet.id
       const svg = await readFile(base + '.svg', 'utf8')
@@ -33,7 +34,7 @@ try {
         await page.setContent(`<!doctype html><meta charset="utf-8"><title>${drawing.heading} · ${sheet.label}</title>
         <style>@page{size:A4 landscape;margin:8mm 11mm}body{margin:0;color:#16344a;font:10pt Arial}
         svg{display:block;width:100%;height:182mm}footer{display:flex;justify-content:space-between;border-top:1px solid #aebcc6;padding-top:2mm}</style>
-        ${image}<footer><span>Справочная схема. Размеры в мм, допуски не показаны.</span><span>${image.includes('≈') ? '≈ Расчёт по геометрии профиля' : ''}</span><b>${drawing.standard}</b></footer>`)
+        ${image}<footer><span>Справочная схема. Размеры в мм, допуски не показаны.</span><span>${!drawing.series && image.includes('≈') ? '≈ Расчёт по геометрии профиля' : ''}</span><b>${drawing.standard}</b></footer>`)
         await page.pdf({ path: file + '.pdf', printBackground: true, preferCSSPageSize: true })
       }
     }

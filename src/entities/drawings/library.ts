@@ -1,4 +1,5 @@
 import { drawings } from './data.ts'
+import { craneFastenerNativePath } from '../../shared/seo/crane-fastener-draft.ts'
 import type { Drawing } from './types.ts'
 
 export const libraryPath = '/chertezhi'
@@ -17,14 +18,14 @@ export function preview(d: Drawing) {
 }
 
 function normalize(text: string) {
-  return text.toLowerCase().replace(/ё/g, 'е').replace(/[rp]/g, 'р').replace(/k/g, 'к')
+  return text.toLowerCase().replace(/ё/g, 'е').replace(/а/g, 'a').replace(/с/g, 'c').replace(/в/g, 'b').replace(/[rp]/g, 'р').replace(/k/g, 'к')
     .replace(/m/g, 'м').replace(/[x×]/g, 'х').replace(/[^а-яa-z0-9]/g, '')
 }
 
 export function searchDrawings(query: string, group: string) {
   const q = normalize(query)
   return drawings.filter(d => (!group || d.group === group) &&
-    [d.code, d.heading, d.standard, d.kind + d.code, d.group, d.family ?? '', d.subtitle, ...d.sheets.map(s => s.label)]
+    [d.code, ...(d.aliases ?? []), ...(d.series === 'CR' ? [d.code.slice(2) + ' CR'] : []), d.heading, d.standard, d.kind + d.code, d.group, d.family ?? '', d.subtitle, ...d.sheets.map(s => s.label)]
       .some(field => normalize(field).includes(q)))
 }
 
@@ -37,6 +38,7 @@ export function dimensions(d: Drawing) {
 }
 
 export function catalogLink(d: Drawing) {
+  if (d.series) return craneFastenerNativePath + '#rail-tables'
   if (d.group === 'Накладки') return '/catalog/stykovye-zhd-nakladki/' + d.slug.replace(/r(\d+)/, 'r-$1')
   if (d.group === 'Гайки') return '/catalog/zhd-krepezh/gajki-dlya-boltov-relsovykh-stykov'
   if (d.group === 'Болты') return '/catalog/zhd-krepezh/zheleznodorozhnye-bolty'
@@ -48,11 +50,11 @@ export function catalogLink(d: Drawing) {
 
 export function relatedDrawings(d: Drawing) {
   return drawings.filter(item => item !== d && (item.code === d.code ||
-    (d.family ? item.family === d.family : item.group === d.group)))
+    (d.family ? item.family === d.family && item.series === d.series : item.group === d.group)))
 }
 
 export function comparisonLink(first: Drawing, second?: Drawing) {
-  const other = second ?? profiles.find(p => p !== first && p.family === first.family) ?? profiles[0]
+  const other = second ?? profiles.find(p => p !== first && p.family === first.family && p.series === first.series) ?? profiles[0]
   return comparePath + '?a=' + first.slug + '&b=' + other.slug
 }
 

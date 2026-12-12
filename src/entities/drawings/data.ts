@@ -1,3 +1,4 @@
+import { internationalDrawings } from './international.ts'
 import type { Drawing } from './types.ts'
 
 // Параметры записаны с точностью соответствующей таблицы или рисунка.
@@ -872,4 +873,5 @@ export const drawings: Drawing[] = [
       },
     ],
   },
+  ...internationalDrawings,
 ]
