@@ -265,6 +265,9 @@ button:disabled {
 .about-copy p {
   max-width: 75ch;
 }
+.about-copy .copy-value {
+  overflow-wrap: anywhere;
+}
 .about-copy h2 {
   font-size: clamp(1.5rem, 2.8vw, 2.25rem);
   line-height: 1.2;

@@ -2,6 +2,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { NotFoundPage } from './pages/not-found/NotFoundPage'
 import { AboutPage } from './pages/about/AboutPage'
+import { SuppliesPage } from './pages/about/SuppliesPage'
 import { CatalogPage } from './pages/catalog/ui/CatalogPage'
 import { R65Page } from './pages/catalog/ui/R65Page'
 import { R65_PATH } from './shared/lib/r65-offers'
@@ -77,6 +78,7 @@ export function App() {
         <Route path={productionPath + '/:direction?'} element={<ProductionPage />} />
         <Route path="/services/:slug" element={<ServicesPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/postavki" element={<SuppliesPage />} />
         <Route path="/contacts" element={<ContactsPage />} />
         <Route path="/delivery" element={<DeliveryPage />} />
         <Route path="/atlas" element={<FasteningAtlas />} />
