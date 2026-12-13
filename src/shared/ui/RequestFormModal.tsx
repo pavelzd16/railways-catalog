@@ -73,7 +73,7 @@ export function RequestFormModal({
   const [requestFile, setRequestFile] = useState<UploadedFile | null>(null)
   const [partnerMapFile, setPartnerMapFile] = useState<UploadedFile | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const pending = useRef(false)
+  const orderPending = useRef(false)
   const nameRequired = !fastenerRequest && !order
 
   const handleFileChange = (
@@ -119,19 +119,20 @@ export function RequestFormModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (pending.current) return
+    if (order && orderPending.current) return
 
     const validation = validateRequestContact(formData, { nameRequired })
     setErrors(validation)
-    setSubmitError('')
     if (Object.keys(validation).length) {
+      if (order) setSubmitError('')
       if (validation.email && !order) setDetailsOpen(true)
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
 
-    pending.current = true
+    if (order) orderPending.current = true
     setIsSubmitting(true)
+    setSubmitError('')
 
     try {
       const dto: CreateRequestDto = {
@@ -191,7 +192,7 @@ export function RequestFormModal({
         toast.error(error)
       })
     } finally {
-      pending.current = false
+      if (order) orderPending.current = false
       setIsSubmitting(false)
     }
   }
@@ -378,7 +379,7 @@ export function RequestFormModal({
         </div>
         {errors.policyAccepted && <p id={`${id}-policy-error`} className="text-xs text-primary">{errors.policyAccepted}</p>}
         {Object.keys(errors).length > 0 && <p role="alert" className="text-sm text-primary">Проверьте отмеченные поля.</p>}
-        {submitError && <p role="alert" tabIndex={-1} className="text-sm text-primary">{submitError}</p>}
+        {submitError && <p role="alert" tabIndex={order ? -1 : undefined} className="text-sm text-primary">{submitError}</p>}
 
         <Button
           type="submit"

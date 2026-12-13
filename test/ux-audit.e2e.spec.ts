@@ -76,6 +76,36 @@ test('chat opens on request, cookie notice returns after closing a form, modal t
   await expect(page.locator('#prorels-chat')).toBeHidden()
 })
 
+test('callback keeps the server error when a retry fails name validation', async ({ page }) => {
+  let attempts = 0
+  await interceptOrders(page, async () => ++attempts === 1 ? 503 : 201)
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Понятно', exact: true }).click()
+  await page.locator('.site-header').getByRole('button', { name: /^Заказать звонок/ }).click()
+  const modal = page.getByRole('dialog', { name: 'Заказать звонок' })
+  const name = modal.getByLabel('Имя или организация *', { exact: true })
+  const send = modal.getByRole('button', { name: 'Заказать звонок', exact: true })
+  const serverError = modal.getByText('Сервис временно недоступен', { exact: true })
+  await name.fill('Локальная проверка')
+  await modal.getByLabel('Телефон *', { exact: true }).fill('9001234567')
+  await modal.getByRole('checkbox').check()
+  await send.click()
+  await expect(serverError).toBeVisible()
+
+  await name.clear()
+  await send.click()
+  await expect(name).toBeFocused()
+  await expect(modal.getByText('Укажите имя или организацию')).toBeVisible()
+  await expect(serverError).toBeVisible()
+  expect(attempts).toBe(1)
+
+  await name.fill('Локальная проверка')
+  await send.click()
+  await expect(modal).toHaveCount(0)
+  expect(attempts).toBe(2)
+})
+
 test('R65 variants retain separate prices and submit the selected product with short contacts', async ({ page }) => {
   const submitted: FormData[] = []
   await interceptOrders(page, async data => {
