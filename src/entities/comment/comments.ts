@@ -8,7 +8,15 @@ export type Comment = {
   rating: number | null
 }
 export type NewComment = Pick<Comment, 'name' | 'body'> & { submissionId: string; rating?: number }
-export type ManagedComment = Comment & { title: string; slug: string; hidden: boolean; mailSentAt: string | null }
+export type CommentKind = 'news' | 'product'
+export type ManagedComment = Comment & {
+  title: string
+  slug: string | null
+  productPath: string | null
+  productSku: string | null
+  hidden: boolean
+  mailSentAt: string | null
+}
 export type CommentPage<T> = { items: T[]; next: number | null; total: number }
 
 const date = new Intl.DateTimeFormat('ru-RU', {
@@ -16,15 +24,15 @@ const date = new Intl.DateTimeFormat('ru-RU', {
 })
 export const commentDate = (time: string) => date.format(new Date(time)) + ' мск'
 
-const path = (slug: string) => '/news-comments/' + encodeURIComponent(slug)
+const path = (kind: CommentKind, id: string) => '/' + kind + '-comments/' + encodeURIComponent(id)
 const timeout = 15000
 
 export const comments = {
-  async list(slug: string, signal: AbortSignal, before?: number) {
-    return (await baseApi.get<CommentPage<Comment>>(path(slug), { signal, timeout, params: { before } })).data
+  async list(kind: CommentKind, id: string, signal: AbortSignal, before?: number) {
+    return (await baseApi.get<CommentPage<Comment>>(path(kind, id), { signal, timeout, params: { before } })).data
   },
-  async create(slug: string, data: NewComment) {
-    return (await baseApi.post<Comment>(path(slug), data, { timeout })).data
+  async create(kind: CommentKind, id: string, data: NewComment) {
+    return (await baseApi.post<Comment>(path(kind, id), data, { timeout })).data
   },
   async admin(signal: AbortSignal, status: string, id?: string, before?: number) {
     return (await baseApi.get<CommentPage<ManagedComment>>('/news-comments/admin/list', {

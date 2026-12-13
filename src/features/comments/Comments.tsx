@@ -2,18 +2,25 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 import { isAxiosError } from 'axios'
 import { FiMessageSquare, FiSend } from 'react-icons/fi'
-import { comments, commentDate, type NewComment } from '@/entities/news/comments'
-import { CommentRating, RatingInput } from '@/entities/news/CommentRating'
-import { useCommentPage } from '@/entities/news/use-comment-page'
+import { comments, commentDate, type CommentKind, type NewComment } from '@/entities/comment/comments'
+import { CommentRating, RatingInput } from '@/entities/comment/CommentRating'
+import { useCommentPage } from '@/entities/comment/use-comment-page'
 import './comments.css'
 
 const maxLength = 2000
 
-export function NewsComments({ slug }: { slug: string }) {
+type Props = { kind: CommentKind; id: string }
+
+export function Comments(props: Props) {
+  return <Discussion key={props.kind + '/' + props.id} {...props} />
+}
+
+function Discussion({ kind, id }: Props) {
   const [name, setName] = useState('')
   const [body, setBody] = useState('')
   const [rating, setRating] = useState<number>()
-  const fetchPage = useCallback((signal: AbortSignal, before?: number) => comments.list(slug, signal, before), [slug])
+  const fetchPage = useCallback((signal: AbortSignal, before?: number) =>
+    comments.list(kind, id, signal, before), [kind, id])
   const { page, setPage, load, loading, loadError } = useCommentPage(fetchPage)
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState('')
@@ -50,7 +57,7 @@ export function NewsComments({ slug }: { slug: string }) {
       if (!last.current || last.current.name !== author || last.current.body !== text || last.current.rating !== rating) {
         last.current = { name: author, body: text, rating, submissionId: crypto.randomUUID() }
       }
-      const saved = await comments.create(slug, last.current)
+      const saved = await comments.create(kind, id, last.current)
       last.current = null
       setBody('')
       setRating(undefined)
@@ -73,8 +80,8 @@ export function NewsComments({ slug }: { slug: string }) {
   }
 
   return (
-    <section className="prn-discussion" id="comments" aria-labelledby="discussion-title" ref={section} tabIndex={-1}>
-      <h2 id="discussion-title"><FiMessageSquare aria-hidden />Комментарии
+    <section className="prn-discussion" data-kind={kind} id="comments" aria-labelledby="discussion-title" ref={section} tabIndex={-1}>
+      <h2 id="discussion-title"><FiMessageSquare aria-hidden />{kind === 'product' ? 'Комментарии к товару' : 'Комментарии'}
         {page && <span>{page.total}</span>}
       </h2>
       <p>Регистрация не нужна. Ваше имя и комментарий сразу увидят другие читатели.</p>
@@ -84,11 +91,12 @@ export function NewsComments({ slug }: { slug: string }) {
             <input required autoComplete="given-name" maxLength={60} value={name} disabled={sending}
               onChange={event => setName(event.target.value)} />
           </label>
-          <RatingInput value={rating} onChange={setRating} disabled={sending} />
+          <RatingInput kind={kind} value={rating} onChange={setRating} disabled={sending} />
         </div>
         <label>Комментарий
           <textarea required rows={4} maxLength={maxLength} value={body} disabled={sending}
-            placeholder="Поделитесь мнением или задайте вопрос" onChange={event => setBody(event.target.value)} />
+            placeholder={kind === 'product' ? 'Расскажите о товаре или задайте вопрос' : 'Поделитесь мнением или задайте вопрос'}
+            onChange={event => setBody(event.target.value)} />
         </label>
         <div className="prn-send">
           <span>{body.length} / {maxLength}</span>
@@ -104,7 +112,7 @@ export function NewsComments({ slug }: { slug: string }) {
           <div>
             <span className="prn-avatar" aria-hidden>{Array.from(row.name)[0].toUpperCase()}</span>
             <strong><bdi>{row.name}</bdi></strong>
-            <CommentRating rating={row.rating} />
+            <CommentRating kind={kind} rating={row.rating} />
             <time dateTime={row.createdAt}>{commentDate(row.createdAt)}</time>
           </div>
           <p dir="auto">{row.body}</p>

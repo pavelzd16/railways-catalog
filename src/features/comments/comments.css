@@ -1,9 +1,19 @@
 .prn-discussion {
+  --ink:#191f26;
+  --accent:#f46b20;
+  --line:#dce1e6;
+  --muted:#526171;
+  color:var(--ink);
   max-width:790px;
   margin:0 auto 3.75rem;
   scroll-margin-top:9rem;
   overflow-wrap:anywhere;
 }
+.prn-discussion[data-kind=product] { margin:2.5rem 0 3rem; padding-top:2rem; border-top:1px solid var(--line); }
+.prn-discussion button { cursor:pointer; }
+.prn-discussion :is(input,button):focus-visible { outline:3px solid #d85307; outline-offset:3px; }
+.prn-discussion h2 svg,.prn-discussion h2 span { flex-shrink:0; }
+.prn-discussion :is(input,textarea,button) { scroll-margin-block:9rem; }
 .prn-discussion h2,.prn-comment>div,.prn-send,.prn-send button {
   display:flex;
   align-items:center;
