@@ -6,9 +6,6 @@ export function useProduct(slug: string | undefined) {
   const product = data.product?.slug === slug ? data.product : null
   const loading = data.status === 0
   const error = data.status === 404 ? 'Товар не найден' : data.status >= 500 ? 'Не удалось загрузить товар. Повторите попытку позже.' : null
-  const [selection, setSelection] = useState({ slug, index: 0 })
-  const selectedImage = selection.slug === slug ? selection.index : 0
-  const setSelectedImage = (index: number) => setSelection({ slug, index })
   const [railLength, setRailLength] = useState('12.5')
 
   const weightSpec = product?.specs?.find((s) => s.id === 'weight')
@@ -35,11 +32,6 @@ export function useProduct(slug: string | undefined) {
     [product?.specs],
   )
 
-  const selectedProductImage =
-    product?.images[selectedImage] ||
-    product?.images[0] ||
-    ''
-
   const similarProducts = product?.similarProducts ?? []
   const isRail = product?.categorySlug === 'rails'
 
@@ -47,8 +39,6 @@ export function useProduct(slug: string | undefined) {
     product,
     loading,
     error,
-    selectedImage,
-    setSelectedImage,
     railLength,
     setRailLength,
     weightPerMeter,
@@ -56,7 +46,6 @@ export function useProduct(slug: string | undefined) {
     totalWeight,
     tons,
     displaySpecs,
-    selectedProductImage,
     similarProducts,
     isRail,
   }
