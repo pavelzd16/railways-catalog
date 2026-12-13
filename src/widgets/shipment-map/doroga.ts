@@ -1,5 +1,19 @@
-import { KM_NA_EDINICU, skorost, vysota, type Igra, type Predmet } from './model/igra.ts'
-import { gruzovik, krug, pereliv, poligon, predmet, ten } from './risunok'
+import {
+  KM_NA_EDINICU,
+  HZ,
+  PROEZD,
+  ZVONOK,
+  POVOROT,
+  dorogaSvobodna,
+  legkovaya,
+  poziciya,
+  skorost,
+  stopSignaly,
+  vysota,
+  type Igra,
+  type Predmet,
+} from './model/igra.ts'
+import { gruzovik, krug, kupe, pereliv, poligon, predmet, ten } from './risunok'
 
 type C = CanvasRenderingContext2D
 const fon = [
@@ -152,6 +166,111 @@ function elka(c: C, x: number, y: number, z: number, et: number) {
   }
 }
 
+// Ряды машин и единственный проезд используют тот же маршрут, по которому сервер проверяет повороты.
+function zator(
+  c: C,
+  g: Igra,
+  half: number,
+  size: number,
+  x: (v: number) => number,
+  y: (v: number) => number,
+  t: (d: number) => number,
+) {
+  const p = g.probka
+  if (!p) return
+  const age = g.kadr - p.start
+  const otkrytie = Math.min(1, Math.max(0, 1 + (age - PROEZD) / (HZ * 0.8)))
+  const doOcheredi = 120 * Math.max(0, 1 - age / ZVONOK) ** 2
+  const ryad = p.ryad + p.hod / POVOROT
+  const dist = (i: number) => 34 + (i - ryad) * 28 + doOcheredi
+  const polosa = (lane: number, v: number) => x(v) + ((lane - 1) * half * v * 2) / 3
+  const colors = ['#52a9e3', '#e7463d', '#dce5ed', '#ffb332', '#53b2ab', '#a6b0bd']
+  const green = '#60ffbd'
+  if (otkrytie > 0) {
+    c.save()
+    c.lineJoin = 'round'
+    c.lineCap = 'round'
+    c.beginPath()
+    c.moveTo(polosa(p.ryad ? p.put[p.ryad - 1] : g.polosa, 1), y(1))
+    for (let i = p.ryad; i < p.put.length; i++) {
+      const v = t(dist(i))
+      c.lineTo(polosa(p.put[i], v), y(v))
+    }
+    c.strokeStyle = green
+    c.globalAlpha = 0.28 * otkrytie
+    c.lineWidth = 28 * size
+    c.stroke()
+    c.globalAlpha = otkrytie
+    c.lineWidth = 4 * size
+    c.setLineDash([9 * size, 9 * size])
+    c.lineDashOffset = -age * 0.5 * size
+    c.stroke()
+    c.restore()
+  }
+  for (let i = 8; i >= Math.max(0, p.ryad - 1); i--) {
+    const z = dist(i)
+    if (z < -7) continue
+    const path = p.put[i]
+    for (let lane = 0; lane < 3; lane++) {
+      const move = lane === path || i >= p.put.length
+      if (move && otkrytie === 1) continue
+      const v = t(z + (move ? otkrytie ** 2 * 125 : 0))
+      const n = i * 3 + lane
+      c.save()
+      if (move) c.globalAlpha = 1 - otkrytie
+      c.translate(polosa(lane, v), y(v))
+      c.scale(v * size * 1.3, v * size * 1.3)
+      ten(c, 0, 0, 44, 8)
+      const van = n % 5 === 1
+      predmet(
+        c,
+        van ? 'furgon' : 'avto',
+        g.kadr,
+        !move || otkrytie === 0,
+        van ? undefined : colors[(n + i * 2) % colors.length],
+      )
+      c.restore()
+    }
+    if (otkrytie > 0 && i >= p.ryad && i < p.put.length) {
+      const v = t(z)
+      c.save()
+      c.translate(polosa(path, v), y(v))
+      c.scale(v * size, v * size)
+      c.globalAlpha = otkrytie
+      c.shadowColor = green
+      c.shadowBlur = 9
+      for (const dir of [-1, 1]) {
+        c.fillStyle = green
+        c.fillRect(dir * 57 - 3, -32, 6, 36)
+        krug(c, '#eeffeb', dir * 57, -33, 6)
+      }
+      if (i === p.ryad) {
+        const k = 1 + Math.sin(age / 7) * 0.07
+        c.scale(k, k)
+        for (const offset of [0, -19]) {
+          poligon(
+            c,
+            green,
+            -31,
+            offset - 6,
+            0,
+            offset - 22,
+            31,
+            offset - 6,
+            31,
+            offset + 5,
+            0,
+            offset - 10,
+            -31,
+            offset + 5,
+          )
+        }
+      }
+      c.restore()
+    }
+  }
+}
+
 export function risovat(c: C, g: Igra, w: number, h: number, vhod = false, spokoyno = false) {
   const uzko = w < 650
   const et = g.etap
@@ -258,22 +377,63 @@ export function risovat(c: C, g: Igra, w: number, h: number, vhod = false, spoko
       c.fillRect(xx - r, Y - 8 * r, 2 * r, 2 * r)
     }
   }
-  const items = vhod ? demo : g.plan
+  const items = vhod ? demo : g.probka ? [] : g.plan
+  if (g.probka) zator(c, g, half, size, x, y, t)
+  const obgon = legkovaya(g)
   for (let i = items.length - 1; i >= 0; i--) {
-    const item = items[i],
-      d = vhod ? item.km : (item.km - g.km) / KM_NA_EDINICU
+    const item = items[i]
+    if (dorogaSvobodna(g) && item.vid !== 'kofe') continue
+    const d = vhod ? item.km : (poziciya(g, item) - g.km) / KM_NA_EDINICU
     if (d > 155 || d < 0) continue
     const v = t(d)
     c.save()
     c.translate(x(v) + ((item.polosa - 1) * half * v * 2) / 3, y(v))
     c.scale(v * size, v * size)
     ten(c, 0, 0, 39, 7)
-    predmet(c, item.vid, ts)
+    predmet(c, item.vid, ts, stopSignaly(g, item))
     c.restore()
   }
   const X = cx + ((g.polosa - 1) * half * 2) / 3,
     Y = y0 - a * h * 0.345
-  if (!spokoyno && (g.gaz || g.nitro || g.krylya || (g.kofe && !g.tormoz && !g.udar))) {
+  let replika: (() => void) | undefined
+  if (obgon) {
+    const v = t(Math.max(-9, obgon.d))
+    const px = x(v) + ((obgon.polosa - 1) * half * Math.min(v, 1.08) * 2) / 3
+    const py = y(v)
+    const s = v * size * 1.3
+    c.save()
+    c.globalAlpha = obgon.vidimost
+    c.translate(px, py)
+    c.scale(s, s)
+    if (!spokoyno) c.rotate(obgon.naklon)
+    kupe(c, obgon.stop, obgon.povorot)
+    c.restore()
+    replika = () => {
+      c.save()
+      c.globalAlpha = obgon.vidimost
+      c.font = 'bold ' + (uzko ? 14 : 18) + 'px "Segoe UI", Arial'
+      const bw = c.measureText(obgon.fraza).width + 26
+      const bh = uzko ? 31 : 39
+      const bx = Math.min(w - bw - 8, Math.max(8, px - bw / 2))
+      const by = Math.min(h - bh - 28, py - 68 * s - bh - 12)
+      const tip = Math.max(bx + 15, Math.min(bx + bw - 15, px))
+      c.fillStyle = '#fff6cf'
+      c.strokeStyle = '#152137'
+      c.lineWidth = 2.5
+      c.beginPath()
+      c.roundRect(bx, by, bw, bh, 10)
+      c.fill()
+      c.stroke()
+      poligon(c, '#152137', tip - 9, by + bh - 1, tip, by + bh + 12, tip + 9, by + bh - 1)
+      poligon(c, '#fff6cf', tip - 7, by + bh - 3, tip, by + bh + 8, tip + 7, by + bh - 3)
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillStyle = '#152137'
+      c.fillText(obgon.fraza, bx + bw / 2, by + bh / 2)
+      c.restore()
+    }
+  }
+  if (!spokoyno && !g.probka && (g.gaz || g.nitro || g.krylya || (g.kofe && !g.tormoz && !g.udar))) {
     for (let j = 1; j <= 26; j++) {
       const v = fr(ts / 33 + shum(j))
       const q = shum(j + 88) * 6.28
@@ -286,12 +446,15 @@ export function risovat(c: C, g: Igra, w: number, h: number, vhod = false, spoko
     }
   }
   ten(c, X, y0, size * 72 * (1 - a * 0.28), size * 12)
+  c.save()
   c.translate(X, Y - sinBache(g))
   c.rotate((g.cel - g.polosa) * 0.09)
   const truck = Math.min(h * 0.0024, size * (vhod ? 1.27 : 1.04)) * (1 + a * 0.09)
   c.scale(truck, truck)
   if (g.zashchita > 0 && !spokoyno && ts % 14 < 6) c.globalAlpha = 0.6
   gruzovik(c, g)
+  c.restore()
+  replika?.()
   c.restore()
 }
 function sinBache(g: Igra) {

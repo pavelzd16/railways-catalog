@@ -8,6 +8,7 @@ import {
   FiFlag,
   FiHeart,
   FiPause,
+  FiPhoneCall,
   FiPlay,
   FiShield,
   FiVolume2,
@@ -20,7 +21,13 @@ import {
   NEDELYA,
   HZ,
   KREYSERSKAYA,
-  MAKS_SKOROST,
+  PROEZD,
+  ZVONOK,
+  POVOROT,
+  TRAFIK,
+  VTOROY_RAZGON,
+  legkovaya,
+  predel,
   RAZGON,
   SCHIT_KOFE,
   KOMANDY,
@@ -65,6 +72,7 @@ const znaki: Partial<Record<Signal, string>> = {
   remont: 'Ремонт',
   nitro: 'Турбо!',
   krylya: 'Полёт · 5 с',
+  vyezd: 'Пробка позади!',
 }
 const klavishiPodpis = [
   ['levo', '←', 'Влево'],
@@ -76,6 +84,10 @@ const klavishiPodpis = [
 
 function pokazateli(g: Igra) {
   const speed = skorost(g)
+  const obgon = legkovaya(g)
+  const sek = Math.floor(g.kadr / HZ)
+  const p = g.probka
+  const age = p ? g.kadr - p.start : 0
   return {
     km: Math.floor(g.km),
     ochki: rezultat(g),
@@ -83,12 +95,26 @@ function pokazateli(g: Igra) {
     monety: g.monety,
     den: g.den,
     temp: (Math.floor((speed / KREYSERSKAYA) * 100) / 100).toLocaleString('ru-RU'),
-    maksimum: speed === MAKS_SKOROST,
+    maksimum: speed === predel(g),
+    obgon,
+    probka: p
+      ? {
+          zvonok: age >= ZVONOK && age < PROEZD,
+          otkryto: age >= PROEZD,
+          ryad: p.ryad,
+          nuzhno: p.put[p.ryad] - g.cel,
+          stoit: p.ozhidanie > 0,
+          ostalos: 1 - ((p.hod + p.ozhidanie) % POVOROT) / POVOROT,
+        }
+      : null,
+    razgon: g.kadr >= VTOROY_RAZGON && g.kadr < VTOROY_RAZGON + RAZGON * HZ,
+    trafik: g.kadr >= TRAFIK && g.kadr < TRAFIK + 3 * HZ,
+    timer: Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0'),
     kofe: Math.ceil(g.kofe / HZ),
     schitKofe: Math.ceil(schitKofe(g) / HZ),
     seriya: mnozhitel(g),
     prolety: g.prolety,
-    vremya: Math.floor(g.kadr / HZ),
+    vremya: sek,
     gotov: Math.ceil(g.zaryadka / HZ),
     schit: g.schit,
     krylya: Math.ceil(g.krylya / HZ),
@@ -97,6 +123,46 @@ function pokazateli(g: Igra) {
     gaz: g.gaz > 0,
     tormoz: g.tormoz > 0,
   }
+}
+
+function soobshchenie(schet: ReturnType<typeof pokazateli>, podskazka: string, bonus: string) {
+  if (schet.probka) return schet.probka.otkryto || schet.probka.zvonok ? '' : 'Впереди пробка!'
+  if (schet.obgon?.opasno) return 'Тормози или объезжай!'
+  if (schet.trafik) return 'Машины меняют скорость'
+  if (podskazka === znaki.udar || podskazka === znaki.zashchita || podskazka === znaki.obgon) return podskazka
+  if (schet.razgon && schet.vremya < VTOROY_RAZGON / HZ + 6) return 'Разгон до ×8'
+  return schet.obgon ? '' : podskazka || bonus
+}
+
+function Zvonok() {
+  return (
+    <div className="reys-zvonok" role="status">
+      <div>
+        <FiPhoneCall aria-hidden />
+        Заказчик{' '}
+        <span aria-hidden>
+          {[8, 14, 9, 17, 11, 6, 13].map((h, i) => (
+            <i key={i} style={{ height: h, animationDelay: -0.13 * i + 's' }} />
+          ))}
+        </span>
+      </div>
+      <p>
+        Мне нужно в <b>СРОК!</b>
+        <br />
+        Ты где? Почему не едешь?
+      </p>
+    </div>
+  )
+}
+
+function Proezd({ p }: { p: NonNullable<ReturnType<typeof pokazateli>['probka']> }) {
+  return (
+    <div className="reys-proezd" role="status">
+      <small>{p.ryad === 0 ? 'Въезд' : 'Поворот ' + p.ryad + ' / 4'}</small>
+      <strong>{p.nuzhno < 0 ? '← Влево' : p.nuzhno > 0 ? 'Вправо →' : '↑ Прямо'}</strong>
+      <span aria-hidden style={{ width: p.ostalos * 100 + '%', background: p.stoit ? '#ff8148' : '#60ffbd' }} />
+    </div>
+  )
 }
 
 function Bonus({ vid }: { vid: keyof typeof bonusInfo }) {
@@ -148,6 +214,7 @@ export function DorogaIgra() {
   const [tablo, setTablo] = useState<Tablica | null>(null)
   const [netTablo, setNetTablo] = useState(false)
   const [gromko, setGromko] = useState(false)
+  const [golos, setGolos] = useState<AudioBuffer | null>(null)
   const [trenirovka, setTrenirovka] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const pole = useRef<HTMLDivElement>(null)
@@ -157,6 +224,39 @@ export function DorogaIgra() {
   const vhod = faza === 'start' || faza === 'zhdem'
   const edem = faza === 'put'
   const upravlenie = edem || faza === 'otschet' || faza === 'pauza'
+
+  useEffect(() => {
+    const ctx = audio.current
+    if (!ctx || !gromko || golos) return
+    const controller = new AbortController()
+    void fetch('/reys-zakazchik.wav', { signal: controller.signal })
+      .then((r) => r.arrayBuffer())
+      .then((buf) => ctx.decodeAudioData(buf))
+      .then((buf) => {
+        if (!controller.signal.aborted) setGolos(buf)
+      })
+      .catch(() => {
+        /* Текст звонка остаётся на экране даже без аудио. */
+      })
+    return () => controller.abort()
+  }, [gromko, golos])
+
+  const zvonit = !!schet.probka?.zvonok
+  useEffect(() => {
+    const ctx = audio.current
+    const g = motor.current
+    if (!edem || !zvonit || !gromko || !ctx || !golos || !g?.probka) return
+    const offset = Math.max(0, (g.kadr - g.probka.start - ZVONOK) / HZ)
+    if (offset >= golos.duration) return
+    const source = ctx.createBufferSource()
+    source.buffer = golos
+    source.connect(ctx.destination)
+    source.start(0, offset)
+    return () => {
+      source.stop()
+      source.disconnect()
+    }
+  }, [edem, zvonit, gromko, golos])
 
   useEffect(() => {
     let zdes = true
@@ -185,6 +285,7 @@ export function DorogaIgra() {
   const komandovat = useCallback((k: Komanda) => {
     const g = motor.current
     if (!g || g.konec) return
+    if (g.probka && (g.kadr - g.probka.start < PROEZD || (k !== 'levo' && k !== 'pravo'))) return
     reys.current.inputs.push([g.kadr, KOMANDY.indexOf(k)])
     if (k === 'pryzhok' && !g.zaryadka && !g.krylya) zvuk(audio.current, k)
     upravlyat(g, k)
@@ -380,7 +481,11 @@ export function DorogaIgra() {
         <div className={'reys-okno' + (vhod ? ' reys-vhod' : '')}>
           <canvas
             ref={canvas}
-            aria-label="Грузовик на трёхполосной трассе"
+            aria-label={
+              edem && schet.obgon
+                ? 'Водитель легковушки говорит «' + schet.obgon.fraza + '»'
+                : 'Грузовик на трёхполосной трассе'
+            }
             onPointerDown={(e) => {
               if (!edem) return
               e.preventDefault()
@@ -414,8 +519,8 @@ export function DorogaIgra() {
                 РЕЙС <i>1500</i>
               </h3>
               <p>
-                Езжайте по 1 500 км в сутки, пока есть жизни. За {RAZGON} секунд скорость удвоится. Ловите кофе по
-                понедельникам, чтобы разогнаться до ×4!
+                Проезжайте по 1 500 км в сутки. За {RAZGON} секунд скорость удвоится. Берите кофе по понедельникам и
+                следите за обгонами. Каждые 4 минуты ищите выход из пробки. После первой разгоняйтесь до ×8!
               </p>
               <label htmlFor="reys-nick">Имя игрока</label>
               <div className="reys-forma">
@@ -457,7 +562,7 @@ export function DorogaIgra() {
                 <div>
                   <b>{DNI[schet.den]}</b>
                   <small>
-                    {trenirovka ? 'Тренировка · ' : ''}День {Math.floor(schet.km / SUTKI) + 1}
+                    {trenirovka ? 'Тренировка' : 'День ' + (Math.floor(schet.km / SUTKI) + 1)} · {schet.timer}
                   </small>
                 </div>
                 <div>
@@ -492,7 +597,7 @@ export function DorogaIgra() {
               {edem && (
                 <>
                   <div className="reys-temp">
-                    <b aria-label={'Скорость ×' + schet.temp}>
+                    <b aria-label={'Скорость ×' + schet.temp} title={schet.razgon ? 'Разгон до ×8' : undefined}>
                       {schet.maksimum ? 'МАКС ' : <FiChevronsRight aria-hidden />}×{schet.temp}
                     </b>
                     {!!schet.kofe && (
@@ -509,8 +614,10 @@ export function DorogaIgra() {
                     )}
                   </div>
                   <div className="reys-signal" role="status">
-                    {podskazka || signalBonus}
+                    {soobshchenie(schet, podskazka, signalBonus)}
                   </div>
+                  {zvonit && <Zvonok />}
+                  {schet.probka?.otkryto && <Proezd p={schet.probka} />}
                 </>
               )}
             </>
@@ -519,7 +626,11 @@ export function DorogaIgra() {
           {faza === 'pauza' && (
             <div className="reys-itog">
               <h4>Пауза</h4>
-              <p>Объезжайте препятствия или прыгайте. Масло замедляет, удар отнимает жизнь.</p>
+              <p>
+                {schet.probka
+                  ? 'Найдите единственный въезд и пройдите четыре поворота по зелёным стрелкам. Работают только кнопки «Влево» и «Вправо».'
+                  : 'Объезжайте препятствия или прыгайте. Масло замедляет, удар отнимает жизнь.'}
+              </p>
               <button type="button" className="reys-glavnaya" onClick={prodolzhit}>
                 <FiPlay />
                 Продолжить
@@ -564,7 +675,11 @@ export function DorogaIgra() {
                 type="button"
                 key={k}
                 className={'reys-' + k}
-                disabled={!edem || (k === 'pryzhok' && !!(schet.gotov || schet.krylya))}
+                disabled={
+                  !edem ||
+                  (!!schet.probka && (!schet.probka.otkryto || (k !== 'levo' && k !== 'pravo'))) ||
+                  (k === 'pryzhok' && !!(schet.gotov || schet.krylya))
+                }
                 aria-label={text}
                 onClick={() => komandovat(k)}
               >
