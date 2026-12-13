@@ -331,6 +331,9 @@ function Atlas({ item }: { item: Fastening }) {
           <div>
             <b>Скрепление {item.name}.</b> {item.description}
             <small>Учебная модель. Размеры и форма отдельных деталей упрощены. {item.reference}</small>
+            <Link className="kit-more" to={'/chertezhi/rels-r'+item.rail.slice(1)+'?vid=kreplenie&uzel='+item.slug+'#specification'}>
+              Рассчитать крепёж {item.name} и скачать PDF <FiArrowRight />
+            </Link>
           </div>
           <div className="fa-chat" ref={setProductChatTarget} />
         </div>

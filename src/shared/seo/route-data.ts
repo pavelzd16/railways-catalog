@@ -1,3 +1,4 @@
+import { guidePath, findGuide } from '../../features/connections/guide.ts'
 import { fasteningAt } from '../../features/fastenings/registry.ts'
 import { libraryPath, comparePath, findDrawing } from '../../entities/drawings/library.ts'
 import { newsPath, findNews } from '../../entities/news/archive.ts'
@@ -126,10 +127,11 @@ export function articlesPage(searchParams: URLSearchParams): number {
 }
 
 export function isKnownPath(pathname: string): boolean {
+  if (pathname === guidePath || findGuide(pathname)) return true
   if (pathname === productionPath || findProduction(pathname)) return true
   if (pathname === R65_PATH) return true
   if (pathname === newsPath || findNews(pathname)) return true
   if (fasteningAt(pathname)) return true
   if (pathname === libraryPath || pathname === comparePath || findDrawing(pathname)) return true
-  return !!detailRoute(pathname) || !!catalogSelection(pathname) || ['/', '/catalog', '/prays', '/services', '/about', '/contacts', '/delivery', '/calculator', '/faq', '/stati', '/normativ', '/privacy', '/cart', '/admin'].includes(pathname) || pathname.startsWith('/admin/')
+  return !!detailRoute(pathname) || !!catalogSelection(pathname) || ['/', '/catalog', '/prays', '/services', '/about', '/postavki', '/contacts', '/delivery', '/calculator', '/faq', '/stati', '/normativ', '/privacy', '/cart', '/admin'].includes(pathname) || pathname.startsWith('/admin/')
 }

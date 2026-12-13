@@ -10,6 +10,7 @@ import { kitForSku } from '@/shared/lib/kit-composition'
 import { isRailProduct } from '@/shared/lib/price-convert'
 import { buildProductFaq } from '@/shared/lib/product-faq'
 import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
+import { ProductAssembly } from '@/pages/drawings/EngineeringLinks'
 import { Button } from '@/shared/ui/Button'
 import { Layout } from '@/widgets/Layout'
 import { KitComposition } from '@/widgets/kit-composition/KitComposition'
@@ -126,6 +127,7 @@ function ProductContent({ product }: { product: ProductDetailed }) {
             <CraneVariants product={product} />
             <R65Variants product={product} />
             <ProductFacts facts={details.facts} />
+            {reference && <ProductAssembly slug={product.slug} />}
             <CraneClamps product={product} selected={clamps} onChange={setClamps} />
           </div>
           <ProductOrder product={product} reference={reference} order={order} onRequest={openRequest}>

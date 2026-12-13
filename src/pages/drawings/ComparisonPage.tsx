@@ -8,6 +8,7 @@ import { displayMass, railMass } from '@/entities/drawings/explore'
 import { comparisonPair, drawingPath, measurement, modelPath, profiles, trail } from '@/entities/drawings/library'
 import type { Drawing } from '@/entities/drawings/types'
 import './comparison.css'
+import { SimilarProfiles } from './EngineeringLinks'
 
 function web(d: Drawing) {
   return d.sheets[0].rows.filter(([key]) => key.startsWith('Толщина шейки')).map(([,v]) => v).join(' / ')
@@ -130,6 +131,7 @@ export function ComparisonPage() {
         {pair.some(d => d.family === 'Крановые' && !d.series) && <p>Для серии КР ширина головки дана по размеру b.</p>}
         {pair.some(d => d.estimatedMass) && <p>У контррельсов приведена расчётная масса и ширина головки с выносом.</p>}
         <p>Сечения показаны схематично. Совпадение размеров не подтверждает взаимозаменяемость профилей.</p>
+        <SimilarProfiles drawing={a} />
       </div>
     </Layout>
   )

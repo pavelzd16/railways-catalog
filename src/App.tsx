@@ -2,6 +2,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { NotFoundPage } from './pages/not-found/NotFoundPage'
 import { AboutPage } from './pages/about/AboutPage'
+import { SuppliesPage } from './pages/about/SuppliesPage'
 import { CatalogPage } from './pages/catalog/ui/CatalogPage'
 import { R65Page } from './pages/catalog/ui/R65Page'
 import { R65_PATH } from './shared/lib/r65-offers'
@@ -20,6 +21,7 @@ import { AdminPage } from './pages/admin'
 import { HomePage } from './pages/home/HomePage'
 import { PrivacyPage } from './pages/privacy/PrivacyPage'
 import { DrawingsPage, DrawingPage } from './pages/drawings/DrawingsPage'
+import { GuidesPage, GuidePage } from './pages/drawings/GuidesPage'
 import { FasteningAtlas } from './features/fastenings/FasteningAtlas'
 import { ComparisonPage } from './pages/drawings/ComparisonPage'
 import { CalculatorPage } from './pages/calculator/CalculatorPage'
@@ -76,11 +78,14 @@ export function App() {
         <Route path={productionPath + '/:direction?'} element={<ProductionPage />} />
         <Route path="/services/:slug" element={<ServicesPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/postavki" element={<SuppliesPage />} />
         <Route path="/contacts" element={<ContactsPage />} />
         <Route path="/delivery" element={<DeliveryPage />} />
         <Route path="/atlas" element={<FasteningAtlas />} />
         <Route path="/atlas/:type" element={<FasteningAtlas />} />
         <Route path="/chertezhi" element={<DrawingsPage />} />
+        <Route path="/chertezhi/krepleniya" element={<GuidesPage />} />
+        <Route path="/chertezhi/krepleniya/:profile" element={<GuidePage />} />
         <Route path="/chertezhi/sravnenie" element={<ComparisonPage />} />
         <Route path="/chertezhi/:slug" element={<DrawingPage />} />
         <Route path="/calculator" element={<CalculatorPage />} />
