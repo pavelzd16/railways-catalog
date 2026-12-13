@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  FiAlertTriangle,
   FiArrowLeft,
   FiArrowRight,
   FiChevronsRight,
@@ -12,6 +13,7 @@ import {
   FiPlay,
   FiShuffle,
   FiShield,
+  FiTrendingDown,
   FiVolume2,
   FiVolumeX,
   FiZap,
@@ -27,10 +29,11 @@ import {
   ZVONOK,
   POVOROT,
   TRAFIK,
-  VTOROY_RAZGON,
   legkovaya,
-  predel,
-  RAZGON,
+  MAKS_GAZ,
+  NABOR,
+  BONUS_OBEZDA,
+  PUNKTY,
   SCHIT_KOFE,
   KOMANDY,
   deystvie,
@@ -83,7 +86,8 @@ const pult = {
   gaz: ['↑', 'Газ', FiZap],
   pryzhok: ['Пробел', 'Прыжок', FiChevronsUp],
 } as const
-const knopki = Object.keys(pult) as Komanda[]
+type Knopka = keyof typeof pult
+const knopki = Object.keys(pult) as Knopka[]
 
 function pokazateli(g: Igra) {
   const speed = skorost(g)
@@ -98,7 +102,19 @@ function pokazateli(g: Igra) {
     monety: g.monety,
     den: g.den,
     temp: (Math.floor((speed / KREYSERSKAYA) * 100) / 100).toLocaleString('ru-RU'),
-    maksimum: speed === predel(g),
+    maksimum: speed === MAKS_GAZ,
+    pedal: Math.round((g.pedal / NABOR) * 100),
+    nakat: Math.ceil(g.nakat / HZ),
+    rashody: g.rashody,
+    punkt: g.punkt
+      ? {
+          ...PUNKTY[g.punkt.tip],
+          ostalos: Math.ceil((g.punkt.proezd - g.kadr) / HZ),
+          itog: g.punkt.itog,
+          obezdy: g.obezdy,
+          sprava: Math.round(g.polosa) === 2,
+        }
+      : null,
     obgon,
     probka: p
       ? {
@@ -110,7 +126,6 @@ function pokazateli(g: Igra) {
           ostalos: 1 - ((p.hod + p.ozhidanie) % POVOROT) / POVOROT,
         }
       : null,
-    razgon: g.kadr >= VTOROY_RAZGON && g.kadr < VTOROY_RAZGON + RAZGON * HZ,
     trafik: g.kadr >= TRAFIK && g.kadr < TRAFIK + 3 * HZ,
     timer: Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0'),
     kofe: Math.ceil(g.kofe / HZ),
@@ -134,8 +149,32 @@ function soobshchenie(schet: ReturnType<typeof pokazateli>, podskazka: string, b
   if (schet.obgon?.opasno) return 'Тормози или объезжай!'
   if (schet.trafik) return 'Машины меняют скорость'
   if (podskazka === znaki.udar || podskazka === znaki.zashchita || podskazka === znaki.obgon) return podskazka
-  if (schet.razgon && schet.vremya < VTOROY_RAZGON / HZ + 6) return 'Разгон до ×8'
+
   return schet.obgon ? '' : podskazka || bonus
+}
+
+function Punkt({ p }: { p: NonNullable<ReturnType<typeof pokazateli>['punkt']> }) {
+  const vperedi = p.ostalos > 0
+  const oplata = vperedi ? p.sprava : p.itog < 0
+  return (
+    <div role="status" className={'reys-punkt' + (oplata ? ' reys-platno' : '')}>
+      {vperedi ? (
+        <>
+          <FiAlertTriangle aria-hidden />
+          <b>
+            {p.nazvanie} · −{p.cena}
+          </b>
+          <span>Правая полоса · {p.ostalos} с</span>
+        </>
+      ) : p.itog < 0 ? (
+        <b>
+          {p.nazvanie} · −{p.cena} очк.
+        </b>
+      ) : (
+        <b>{p.itog ? 'Три объезда! +' + p.itog + ' очк.' : 'Объезд ' + p.obezdy + '/3 · без платы'}</b>
+      )}
+    </div>
+  )
 }
 
 function Zvonok() {
@@ -195,7 +234,7 @@ function zvuk(a: AudioContext | null, s: Signal) {
   const o = a.createOscillator(),
     gain = a.createGain(),
     t = a.currentTime
-  const udar = s === 'udar' || s === 'proigrysh' || s === 'maslo'
+  const udar = s === 'oplata' || s === 'udar' || s === 'proigrysh' || s === 'maslo'
   o.type = udar ? 'triangle' : 'sine'
   o.frequency.setValueAtTime(udar ? 175 : s === 'moneta' ? 720 : 370, t)
   o.frequency.exponentialRampToValueAtTime(udar ? 45 : s === 'moneta' ? 1130 : 890, t + 0.13)
@@ -222,6 +261,7 @@ export function DorogaIgra() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const pole = useRef<HTMLDivElement>(null)
   const motor = useRef<Igra | null>(null)
+  const gaz = useRef(new Set<string>())
   const audio = useRef<AudioContext | null>(null)
   const reys = useRef(sessiya(''))
   const vhod = faza === 'start'
@@ -289,13 +329,27 @@ export function DorogaIgra() {
     const g = motor.current
     if (!g || g.konec) return
     if (g.probka && (g.kadr - g.probka.start < PROEZD || (k !== 'levo' && k !== 'pravo'))) return
+    if (k === 'tormoz') gaz.current.clear()
     reys.current.inputs.push([g.kadr, KOMANDY.indexOf(k)])
     if (k === 'pryzhok' && !g.zaryadka && !g.krylya) zvuk(audio.current, k)
     upravlyat(g, k)
   }, [])
 
+  const pedal = useCallback(
+    (key: string, down: boolean) => {
+      const keys = gaz.current
+      if (down) {
+        if (!edem || motor.current?.probka) return
+        if (!keys.size) komandovat('gaz')
+        keys.add(key)
+      } else if (keys.delete(key) && !keys.size) komandovat('otpustit')
+    },
+    [edem, komandovat],
+  )
+
   useEffect(() => {
     if (!upravlenie) return
+    const nazhaty = gaz.current
     const pauza = () => {
       setPodskazka('')
       setFaza('pauza')
@@ -311,30 +365,43 @@ export function DorogaIgra() {
         if (!e.repeat) setFaza(faza === 'pauza' ? 'otschet' : 'pauza')
         return
       }
+      const naGaze =
+        e.target instanceof HTMLButtonElement &&
+        e.target.classList.contains('reys-gaz') &&
+        (e.code === 'Space' || e.code === 'Enter')
       if (
         !edem ||
         !pole.current?.contains(document.activeElement) ||
-        !klavishi[e.code] ||
+        (!klavishi[e.code] && !naGaze) ||
         e.target instanceof HTMLInputElement
       )
         return
       e.preventDefault()
-      if (!e.repeat) komandovat(klavishi[e.code])
+      if (e.repeat) return
+      if (naGaze || klavishi[e.code] === 'gaz') pedal(e.code, true)
+      else komandovat(klavishi[e.code])
     }
+    const otpustit = (e: KeyboardEvent) => pedal(e.code, false)
     const observer = new IntersectionObserver((entries) => {
       if (!entries[0].isIntersecting) pauza()
     })
     if (canvas.current) observer.observe(canvas.current)
     document.addEventListener('keydown', klavisha)
+    document.addEventListener('keyup', otpustit)
     document.addEventListener('visibilitychange', skryto)
     window.addEventListener('blur', pauza)
     return () => {
       document.removeEventListener('keydown', klavisha)
+      document.removeEventListener('keyup', otpustit)
+      if (nazhaty.size) {
+        nazhaty.clear()
+        komandovat('otpustit')
+      }
       document.removeEventListener('visibilitychange', skryto)
       window.removeEventListener('blur', pauza)
       observer.disconnect()
     }
-  }, [upravlenie, edem, faza, komandovat])
+  }, [upravlenie, edem, faza, komandovat, pedal])
 
   useEffect(() => {
     const el = canvas.current,
@@ -409,6 +476,7 @@ export function DorogaIgra() {
           const byloKofe = g.kofe
           const byloMaslo = g.maslo
           shag(g, signal)
+          if (g.probka) gaz.current.clear()
           if (!g.konec && (g.kadr % (30 * HZ) === 0 || reys.current.inputs.length >= 400)) {
             zapomnit(reys.current, g.kadr)
           }
@@ -461,6 +529,7 @@ export function DorogaIgra() {
     else void audio.current.resume()
     setGromko(!gromko)
   }
+  const nadpisGaza = schet.nakat ? 'Газ ' + schet.nakat + ' с' : schet.maksimum ? 'Макс.' : 'Газ ×15'
   const signalBonus = [
     schet.schit && !schet.schitKofe ? 'Щит' : '',
     schet.krylya ? 'Полёт ' + schet.krylya + ' с' : '',
@@ -546,7 +615,7 @@ export function DorogaIgra() {
               {edem && (
                 <>
                   <div className="reys-temp">
-                    <b aria-label={'Скорость ×' + schet.temp} title={schet.razgon ? 'Разгон до ×8' : undefined}>
+                    <b aria-label={'Скорость ×' + schet.temp} title="Удерживайте газ для разгона до ×15">
                       {schet.maksimum ? 'МАКС ' : <FiChevronsRight aria-hidden />}×{schet.temp}
                     </b>
                     {!!schet.kofe && (
@@ -562,9 +631,13 @@ export function DorogaIgra() {
                       </span>
                     )}
                   </div>
-                  <div className="reys-signal" role="status">
-                    {soobshchenie(schet, podskazka, signalBonus)}
-                  </div>
+                  {schet.punkt ? (
+                    <Punkt p={schet.punkt} />
+                  ) : (
+                    <div className="reys-signal" role="status">
+                      {soobshchenie(schet, podskazka, signalBonus)}
+                    </div>
+                  )}
                   {zvonit && <Zvonok />}
                   {!!schet.maslo && (
                     <div className="reys-maslo" role="status">
@@ -585,7 +658,7 @@ export function DorogaIgra() {
               <p>
                 {schet.probka
                   ? 'Найдите единственный въезд и пройдите четыре поворота по зелёным стрелкам. Работают только кнопки «Влево» и «Вправо».'
-                  : `Объезжайте препятствия или прыгайте. Масло замедляет машину и меняет местами «Влево» и «Вправо» на ${MASLO} секунд. Удар отнимает жизнь.`}
+                  : `Держите ↑ или «Газ» для разгона до ×15. Отпустите — скорость плавно снизится за 30 с. На масле руль работает наоборот ${MASLO} с. Перед платным участком уйдите с правой полосы. Три объезда подряд принесут ${BONUS_OBEZDA} очков.`}
               </p>
               <button type="button" className="reys-glavnaya" onClick={prodolzhit}>
                 <FiPlay />
@@ -607,6 +680,7 @@ export function DorogaIgra() {
               <p>
                 {DNI[schet.den]} · {chislo(schet.km)} км · {schet.vremya} с · Монеты {schet.monety} · Перелёты{' '}
                 {schet.prolety}
+                {schet.rashody > 0 && ' · Расходы ' + chislo(schet.rashody) + ' очк.'}
               </p>
               <p role="status">{otvet}</p>
               <button
@@ -626,7 +700,7 @@ export function DorogaIgra() {
         {upravlenie ? (
           <div className="reys-pult">
             {knopki.map((k) => {
-              const action = deystvie(k, schet.maslo)
+              const action = deystvie(k, schet.maslo) as Knopka
               const [, text, Icon] = pult[action]
               return (
                 <button
@@ -639,10 +713,29 @@ export function DorogaIgra() {
                     (k === 'pryzhok' && !!(schet.gotov || schet.krylya))
                   }
                   aria-label={text}
-                  onClick={() => komandovat(k)}
+                  {...(k === 'gaz'
+                    ? {
+                        title: 'Удерживайте для разгона до ×15',
+                        'aria-pressed': schet.gaz,
+                        onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+                          if (e.button !== 0) return
+                          e.preventDefault()
+                          e.currentTarget.setPointerCapture(e.pointerId)
+                          pole.current?.focus({ preventScroll: true })
+                          pedal('p' + e.pointerId, true)
+                        },
+                        onLostPointerCapture: (e: React.PointerEvent) => pedal('p' + e.pointerId, false),
+                        onPointerUp: (e: React.PointerEvent) => pedal('p' + e.pointerId, false),
+                        onPointerCancel: (e: React.PointerEvent) => pedal('p' + e.pointerId, false),
+                        onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+                      }
+                    : { onClick: () => komandovat(k) })}
                 >
-                  <Icon aria-hidden />
-                  <span>{k === 'pryzhok' && schet.gotov ? schet.gotov + ' с' : text}</span>
+                  {k === 'gaz' && schet.nakat ? <FiTrendingDown aria-hidden /> : <Icon aria-hidden />}
+                  <span>
+                    {k === 'gaz' ? nadpisGaza : k === 'pryzhok' && schet.gotov ? schet.gotov + ' с' : text}
+                  </span>
+                  {k === 'gaz' && <i aria-hidden style={{ width: schet.pedal + '%' }} />}
                   <kbd>{pult[k][0]}</kbd>
                 </button>
               )
