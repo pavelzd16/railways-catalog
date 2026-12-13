@@ -35,7 +35,7 @@
   background: #0c1a2fc7; border: 1px solid #ffffff50; border-radius: 50%;
 }
 .reys-servis button:hover { background: #162538; }
-.reys-start { padding: clamp(22px,3vw,54px); width: min(52%, 570px); }
+.reys-start { padding: clamp(22px,3vw,54px); width: min(54%, 610px); }
 .reys-tag { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: #ffad67; }
 .reys-tag svg { width: 19px; height: 19px; }
 .reys-start h3 {
@@ -45,13 +45,16 @@
 }
 .reys-start h3 i { color: var(--mandarin); }
 .reys-start p, .reys-itog p { color: #e2e8ef; font-size: clamp(15px,1.3vw,18px); line-height: 1.45; max-width: 425px; }
-.reys-start label { display: block; margin: 24px 0 7px; font-weight: 600; font-size: 14px; }
-.reys-forma { display: flex; gap: 9px; }
+.reys-start label { display: block; min-width: 0; font-weight: 600; font-size: 14px; }
+.reys-forma { display: grid; grid-template-columns: minmax(0, 1fr) 132px auto; align-items: end; gap: 10px; margin-top: 21px; }
+.reys-pin span { display: flex; align-items: center; gap: 5px; }
+.reys-pin svg { color: #ffad67; }
+.reys-pin input:not(:placeholder-shown) { letter-spacing: .28em; }
 .reys-forma input, .reys-glavnaya {
   min-height: 50px; border-radius: 9px; padding: 10px 16px;
   color: #121b23; line-height: 1.3; font-size: 16px;
 }
-.reys-forma input { flex: 1; background: #fff; min-width: 0; }
+.reys-forma input { display: block; background: #fff; min-width: 0; width: 100%; margin-top: 6px; font-weight: 400; }
 .reys-forma input::placeholder { color: #596774; }
 .reys .reys-glavnaya {
   display: inline-flex; gap: 9px; align-items: center; justify-content: center;
@@ -60,6 +63,7 @@
 .reys .reys-glavnaya:hover { background: #ffad51; }
 .reys-glavnaya svg { fill: currentColor; }
 .reys-start small { display: block; color: #cbd9e6; font-size: 13px; margin-top: 9px; text-shadow: 0 1px 3px #000; }
+.reys-start small button { color: #ffbd82; text-decoration: underline; text-underline-offset: 3px; }
 .reys-start [role=alert] { font-size: 14px; color: #ffc286; margin-top: 7px; }
 .reys-start [role=alert] button { display: block; font-weight: 700; text-decoration: underline; }
 .reys-bonusy {
@@ -94,6 +98,39 @@
 .reys-temp svg { font-size: 1.15em; stroke-width: 2.5; }
 .reys-temp span { min-width: 66px; color: #ffe2ac; }
 .reys-temp span + span { color: #8dfaff; border-left: 1px solid #ffffff40; }
+.reys-zvonok, .reys-proezd {
+  position: absolute; top: 89px; color: white; pointer-events: none;
+  border: 1px solid #ffffff45; border-radius: 14px; background: #0c1a2bf5; box-shadow: 0 6px 20px #07142740;
+  font-variant-numeric: tabular-nums; line-height: 1.28;
+}
+.reys-zvonok { right: 16px; padding: 12px 16px; border-left: 4px solid var(--mandarin); }
+.reys-zvonok div { display: flex; align-items: center; gap: 8px; color: #ffc185; font-weight: 700; font-size: 15px; }
+.reys-zvonok span { margin-left: auto; display: flex; gap: 3px; align-items: center; }
+.reys-zvonok i { background: currentColor; border-radius: 2px; width: 3px; }
+@media(prefers-reduced-motion:no-preference) {
+  .reys-zvonok i { animation: reys-golos .47s ease-in-out infinite alternate; }
+}
+@keyframes reys-golos { from { transform:scaleY(.28) } to { transform:scaleY(1.2) } }
+.reys-zvonok p { margin: 6px 0 0; font-size: 18px; font-weight: 600; }
+.reys-zvonok b { color: #ff9350; }
+.reys-proezd { left: 50%; transform: translateX(-50%); overflow: hidden; display: flex; align-items: center; gap: 16px; padding: 9px 16px 12px; }
+.reys-proezd strong { color: #73ffc7; font-size: 18px; }
+.reys-proezd small { font-size: 14px; font-weight: 600; }
+.reys-proezd span { position: absolute; left: 0; bottom: 0; height: 4px; }
+.reys-pult button:disabled { cursor: default; }
+@media(max-width:900px) {
+  .reys-zvonok { right: 8px; padding: 8px 11px; }
+  .reys-zvonok p { font-size: 15px; }
+  .reys-proezd { width: max-content; gap: 9px; padding: 6px 12px 9px; }
+  .reys-proezd small { font-size: 12px; }
+  .reys-proezd strong { font-size: 15px; }
+}
+@media(max-width:649px) {
+  .reys-zvonok, .reys-proezd { top: 98px; border-radius: 10px; }
+  .reys-zvonok { padding: 6px 10px; }
+  .reys-zvonok p, .reys-zvonok div { font-size: 13px; }
+  .reys-zvonok p { margin-top: 2px; }
+}
 .reys-signal:not(:empty), .reys-otschet {
   position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
   color: #fff; background: #0a192be6; font-weight: 700; font-size: 16px;
@@ -109,7 +146,39 @@
 }
 .reys-pult button:hover { filter: brightness(1.2); }
 .reys-pult button:active { transform: translateY(2px); }
-.reys-pult .reys-gaz { color: #9ff7dc; }
+.reys-maslo {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; padding: 4px 5px 4px 12px;
+  background: #101e2cf5; color: #ffda80; border: 1px solid #ffc151; border-radius: 20px;
+  font-size: clamp(12px, 1.15vw, 16px); font-weight: 700; white-space: nowrap; pointer-events: none;
+}
+.reys-maslo svg { font-size: 1.2em; }
+.reys-maslo b { padding: 2px 9px; border-radius: 15px; font-variant-numeric: tabular-nums; }
+.reys-maslo b, .reys-pult .reys-naoborot { background: #ffc151; color: #101e2c; border-color: #ffdf97; }
+.reys-pult .reys-gaz {
+  color: #9ff7dc; position: relative; overflow: hidden; touch-action: none;
+  white-space: nowrap; -webkit-touch-callout: none;
+}
+.reys-pult .reys-gaz[aria-pressed=true] { border-color: #73ffc5; background: #126050; color: white; }
+.reys-gaz i { position: absolute; bottom: 0; left: 0; height: 4px; background: #73ffc5; }
+.reys-punkt {
+  position: absolute; top: 89px; right: 16px; pointer-events: none;
+  display: grid; align-items: center; gap: 1px 9px; padding: 8px 13px;
+  background: #0a1c30f5; color: #85ffcd; border: 1px solid currentColor;
+  border-radius: 12px; box-shadow: 0 4px 12px #06132550;
+  font: 700 15px/1.26 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums;
+}
+.reys-punkt svg { grid-area: 1 / 1 / 3 / 2; font-size: 23px; }
+.reys-punkt svg ~ * { grid-column: 2; }
+.reys-punkt span { color: #fff; font-size: .9em; }
+.reys-platno { color: #ffc383; background: #531d0bf5; }
+@media(max-width:900px) {
+  .reys-punkt { right: 8px; top: 83px; font-size: 13px; padding: 5px 9px; }
+}
+@media(max-width:649px) {
+  .reys-punkt { top: 97px; font-size: 12px; padding: 4px 8px; gap: 0 6px; border-radius: 9px; }
+  .reys-punkt svg { font-size: 17px; }
+}
 .reys-pult .reys-tormoz { color: #ffb4a4; }
 .reys-pult .reys-pryzhok { background: var(--mandarin); color: #13202e; border-color: #ffae67; }
 .reys-pult svg { font-size: 20px; stroke-width: 2.4; }
@@ -143,14 +212,17 @@
   .reys-bonusy { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .reys-tablo ol { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+@media(max-width:1000px) {
+  .reys-forma { grid-template-columns: minmax(0,1fr) 125px; }
+  .reys-forma .reys-glavnaya { grid-column: 1/-1; }
+}
 @media(max-width:900px) {
   .reys-vhod::after { background: linear-gradient(90deg, #091824, #112033ee 31%, #102131bd 48%, transparent 62%); }
   .reys-bonusy { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .reys-hud { gap: 12px; }
   .reys-hud b { font-size: 17px; }
   .reys-start { width: 54%; }
-  .reys-forma { flex-wrap: wrap; }
-  .reys-forma input { min-width: 142px; padding-inline: 9px; }
+  .reys-forma input { padding-inline: 9px; }
   .reys-forma .reys-glavnaya { padding-inline: 12px; }
   .reys-pult kbd { display: none; }
   .reys-temp { left: 8px; top: 84px; font-size: 12px; }
@@ -171,8 +243,9 @@
   .reys-vhod::after { display:none; }
   .reys-start h3 { font-size: clamp(35px,10.5vw,47px); margin: 5px 0 9px; }
   .reys-tag { font-size:12px; }
-  .reys-start label { margin-top: 14px; }
-  .reys-forma input { min-width: 125px; }
+  .reys-forma { margin-top: 14px; grid-template-columns: minmax(0,1fr) min(42%, 135px); }
+  .reys-start label { font-size: 13px; }
+  .reys-pin span { white-space: nowrap; gap: 3px; }
   .reys-forma .reys-glavnaya { padding-inline: 10px; }
   .reys-hud { gap: 3px; justify-content: space-between; padding: 5px 88px 5px 8px; height: 58px; }
   .reys-hud b { font-size: clamp(10px,3.2vw,15px); white-space: nowrap; }
@@ -196,13 +269,25 @@
   .reys-okno:not(.reys-vhod) { height: clamp(321px,calc(100svh - 228px),500px); }
 }
 @media(max-width:370px) {
+  .reys-pin svg { display: none; }
+  .reys-forma { grid-template-columns: minmax(0,1fr) 102px; gap: 7px; }
   .reys-hud { padding-right: 77px; }
   .reys-servis { right: 3px; gap: 2px; }
   .reys-servis button { width: 33px; height: 33px; }
   .reys-hud b small { font-size: 8px; }
 }
+@media(max-height:650px) {
+  .reys-itog { gap: 6px; padding: 8px 12px; overflow-y: auto; justify-content: safe center; }
+  .reys-itog p { font-size: 13px; line-height: 1.3; }
+}
 @media(min-width:650px) and (max-width:760px) {
-  .reys-vhod { background: #152534; }
+  .reys-vhod { background: #152534; display: block; }
+  .reys-vhod::after { display: none; }
+  .reys-vhod > canvas { position: relative; height: 245px; }
+  .reys-start { width: 100%; }
+  .reys-start p { max-width: none; }
+  .reys-forma { grid-template-columns: minmax(0,1fr) 132px auto; }
+  .reys-forma .reys-glavnaya { grid-column: auto; }
   .reys-forma .reys-glavnaya { font-size:14px; }
 }
 @media(max-height:540px) and (orientation:landscape) {

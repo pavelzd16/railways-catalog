@@ -1,9 +1,8 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import { FiBox, FiDownload, FiMaximize2, FiMinus, FiPlus, FiX, FiArrowUpRight } from 'react-icons/fi'
 import { Link } from 'react-router'
 import { drawingPath, filePath, hasModel, modelPath } from './library'
 import type { Drawing, Sheet } from './types'
-import type { ProductSheet } from './bindings'
 import './drawings.css'
 
 export function SheetTabs({ labels, index, select }: {
@@ -14,15 +13,15 @@ export function SheetTabs({ labels, index, select }: {
       {labels.map((label, i) => <button key={label} type="button" aria-pressed={i === index}
         onClick={() => select(i)} aria-label={label}>
         {label === 'Фотографии' || label === 'Чертёж с размерами'
-          ? <><span className="sm:hidden">{i ? 'Чертёж' : 'Фото'}</span><span className="hidden sm:inline">{label}</span></>
+          ? <><span className="sm:hidden">{label === 'Фотографии' ? 'Фото' : 'Чертёж'}</span><span className="hidden sm:inline">{label}</span></>
           : label}
       </button>)}
     </div>
   )
 }
 
-export function Viewer({ drawing, sheet, children, compact = false }: {
-  drawing: Drawing; sheet: Sheet; children?: ReactNode; compact?: boolean
+export function Viewer({ drawing, sheet, compact = false }: {
+  drawing: Drawing; sheet: Sheet; compact?: boolean
 }) {
   const box = useRef<HTMLDialogElement>(null)
   const area = useRef<HTMLDivElement>(null)
@@ -58,8 +57,7 @@ export function Viewer({ drawing, sheet, children, compact = false }: {
     <button className="sheet-canvas" type="button" onClick={show} aria-label={'Увеличить — ' + title}>
       <img width="1120" height="840" src={filePath(sheet.id)} alt={title} />
     </button>
-    {children}
-    <div className="sheet-tools">
+    <div className={compact ? 'sheet-tools order-last mt-2' : 'sheet-tools'}>
       <button type="button" onClick={show}><FiMaximize2 aria-hidden />Увеличить</button>
       {compact
         ? <Link to={drawingPath(drawing) + (sheet.id !== drawing.slug ? '?vid=' + sheet.id.slice(drawing.slug.length + 1) : '')}>Все размеры <FiArrowUpRight aria-hidden /></Link>
@@ -102,18 +100,5 @@ export function Viewer({ drawing, sheet, children, compact = false }: {
         </div>
       </div>
     </dialog>
-  </>
-}
-
-export function ProductGallery({ views, children, thumbnails }: {
-  views: ProductSheet[]; children: ReactNode; thumbnails: ReactNode
-}) {
-  const [index, select] = useState(0)
-  const current = views[index - 1]
-  const tabs = views.length > 0 && <SheetTabs labels={['Фотографии', ...views.map(v => v.label)]} index={index} select={select} />
-  if (!current) return <>{children}{tabs}{thumbnails}</>
-  return <>
-    <Viewer key={current.sheet.id} drawing={current.drawing} sheet={current.sheet} compact>{tabs}</Viewer>
-    {current.hint && <p className="mt-2 text-sm text-muted-foreground">{current.hint}</p>}
   </>
 }

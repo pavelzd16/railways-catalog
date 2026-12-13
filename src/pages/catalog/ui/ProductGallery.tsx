@@ -1,0 +1,76 @@
+import { lazy, Suspense, useState } from 'react'
+import { FiBox, FiImage, FiPenTool } from 'react-icons/fi'
+import { productSheets, type ProductSheet } from '@/entities/drawings/bindings'
+import { hasModel } from '@/entities/drawings/library'
+import { SheetTabs, Viewer } from '@/entities/drawings/Viewer'
+import type { Product } from '@/entities/product/model/types'
+import { getImageUrl } from '@/shared/lib/product-helpers'
+import { PhotoViewer } from './product-media/PhotoViewer'
+
+const ProductModel = lazy(() => import('./product-media/ProductModel').catch(() => ({
+  default: () => <p role="status">Не удалось загрузить модель. Откройте чертёж или обновите страницу.</p>,
+})))
+
+const modes = [
+  { id: 'photo', label: 'Фото', Icon: FiImage },
+  { id: 'drawing', label: 'Чертёж', Icon: FiPenTool },
+  { id: 'model', label: '3D-модель', Icon: FiBox },
+] as const
+
+function Drawings({ views, index, select }: {
+  views: ProductSheet[]
+  index: number
+  select: (next: number) => void
+}) {
+  const { drawing, sheet, hint } = views[index]
+  return (
+    <div className="flex min-w-0 flex-col [&_.sheet-canvas]:mb-0!">
+      {views.length > 1 && <SheetTabs labels={views.map(view => view.label)} index={index} select={select} />}
+      <Viewer key={sheet.id} drawing={drawing} sheet={sheet} compact />
+      {hint && <p className="mt-2 text-sm text-muted-foreground">{hint}</p>}
+    </div>
+  )
+}
+
+export function ProductDrawingPreview({ product }: { product: Product }) {
+  const views = productSheets(product)
+  const [index, setIndex] = useState(0)
+  if (!views.length) return null
+  return (
+    <div role="group" aria-label="Чертёж товара">
+      <Drawings views={views} index={index} select={setIndex} />
+    </div>
+  )
+}
+
+export function ProductGallery({ product }: { product: Product }) {
+  const images = [...new Set(product.images.map(getImageUrl).filter(Boolean))]
+  const views = productSheets(product)
+  const [photo, setPhoto] = useState(0)
+  const [index, setIndex] = useState(0)
+  const [mode, setMode] = useState<typeof modes[number]['id']>(images.length || !views.length ? 'photo' : 'drawing')
+  const view = views[index]
+  const available = modes.filter(({ id }) => id === 'photo' ? images.length > 0 : view && (id === 'drawing' || hasModel(view.drawing)))
+
+  return (
+    <div className="flex min-w-0 flex-col min-[781px]:grow" role="group" aria-label="Галерея товара">
+      {mode === 'photo' && <PhotoViewer product={product} images={images} index={photo} setIndex={setPhoto} />}
+      {mode === 'drawing' && <Drawings views={views} index={index} select={setIndex} />}
+      {mode === 'model' && (
+        <Suspense fallback={<p role="status" className="grid min-h-80 place-items-center">Загрузка модели…</p>}>
+          <ProductModel view={view} />
+        </Suspense>
+      )}
+      {available.length > 1 && (
+        <div className="mt-2.5 flex gap-1.5 sm:mt-3.5 sm:gap-2.5 print:hidden" role="group" aria-label="Вид товара">
+          {available.map(({ id, label, Icon }) => (
+            <button type="button" key={id} onClick={() => setMode(id)} aria-label={label} aria-pressed={mode === id}
+              className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-border text-xs font-semibold hover:border-accent aria-pressed:border-accent aria-pressed:bg-orange-50/70 aria-pressed:text-primary min-[500px]:min-h-11 min-[500px]:flex-row min-[500px]:gap-2 min-[500px]:text-sm">
+              <Icon aria-hidden size={17} />{label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

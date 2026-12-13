@@ -5,7 +5,7 @@ import { hostRedirect, publicRequestUrl } from './src/renderer/site-origin'
 import { attachChatUpgrade } from './src/renderer/chat-proxy'
 import { getPriceList } from './src/renderer/price-list'
 import { archive } from './src/entities/news/archive'
-import { catalogSelection } from './src/shared/seo/route-data'
+import { catalogSelection, productPath } from './src/shared/seo/route-data'
 import type { Server as HttpServer } from 'node:http'
 
 export default {
@@ -15,6 +15,14 @@ export default {
     const url = new URL(request.url)
     if (url.pathname === '/novosti-index' && request.method === 'GET') {
       return Response.json(archive.map(({ slug, title }) => ({ slug, title })))
+    }
+    // У справочных креплений нет строки Product в базе. API сверяет карточку перед записью комментария.
+    if (url.pathname.startsWith('/reference-product/') && request.method === 'GET') {
+      const id = url.pathname.slice('/reference-product/'.length)
+      const { default: products } = await import('./src/pages/catalog/model/crane-reference-products.json')
+      const item = products.find(product => product.id === id)
+      if (!item) return new Response(null, { status: 404 })
+      return Response.json({ id, title: item.title, sku: item.sku, path: productPath(item) })
     }
     if (url.pathname === '/prays/positions' && request.method === 'GET') {
       try {

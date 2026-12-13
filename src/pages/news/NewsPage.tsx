@@ -1,12 +1,12 @@
 import { useState, useSyncExternalStore } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiCheck, FiLink, FiSearch, FiX } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiCheck, FiLink, FiMessageSquare, FiSearch, FiX } from 'react-icons/fi'
 import { Layout } from '@/widgets/Layout'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { archive, archiveMonth, findNews, months, newsDate, newsImage, newsPath, newsUrl, selectNews, topics } from '@/entities/news/archive'
 import type { NewsItem } from '@/entities/news/news'
 import { NotFoundPage } from '../not-found/NotFoundPage'
-import { NewsComments } from './NewsComments'
+import { Comments } from '@/features/comments/Comments'
 import './news.css'
 
 const subscribe = () => () => {}
@@ -35,15 +35,19 @@ function Brief({ item }: { item: NewsItem }) {
 function NewsCard({ item, lead = false, back }: { item: NewsItem; lead?: boolean; back?: string }) {
   return (
     <article className={lead ? 'prn-card prn-lead' : 'prn-card'}>
-      <Link to={newsUrl(item)} state={{ newsBack: back }} aria-label={item.title} aria-description={item.lead}>
-        <Cover item={item} large={lead} first={lead} />
-        <div className="prn-copy">
-          <Dateline item={item} />
-          <h2>{item.title}</h2>
-          <Brief item={item} />
-          {lead && <span className="prn-go">Читать новость <FiArrowRight aria-hidden /></span>}
+      <Cover item={item} large={lead} first={lead} />
+      <div className="prn-copy">
+        <Dateline item={item} />
+        <h2><Link to={newsUrl(item)} state={{ newsBack: back }} aria-description={item.lead}>{item.title}</Link></h2>
+        <Brief item={item} />
+        <div className="prn-actions">
+          {lead && <span className="prn-go" aria-hidden>Читать новость <FiArrowRight /></span>}
+          <Link className="prn-respond" to={newsUrl(item) + '#comments'} state={{ newsBack: back }}
+            aria-label={'Оставить комментарий к новости «' + item.title + '»'}>
+            <FiMessageSquare aria-hidden /> Оставить комментарий
+          </Link>
         </div>
-      </Link>
+      </div>
     </article>
   )
 }
@@ -149,7 +153,7 @@ export function NewsPage() {
             <CopyLink key={item.slug} />
           </div>
         </article>
-        <NewsComments key={item.slug} slug={item.slug} />
+        <Comments kind="news" id={item.slug} />
         <h2 className="prn-others">Другие новости</h2>
         <div className="prn-grid">{other.map(n => <NewsCard key={n.slug} item={n} back={back} />)}</div>
       </div>
