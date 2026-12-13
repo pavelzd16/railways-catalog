@@ -8,6 +8,10 @@ import {
   KM_NA_EDINICU,
   MAKS_SKOROST,
   OBGON,
+  PROBKA,
+  PROEZD,
+  POVOROT,
+  ZVONOK,
   TRAFIK,
   VTOROY_RAZGON,
   predel,
@@ -301,7 +305,7 @@ test('every two minutes a car comes up alongside, brakes in our lane, then takes
     proehat(g, 2 * HZ)
     assert.equal(g.zhizni, 2)
     assert.equal(legkovaya(g), null)
-    g.kadr = 2 * OBGON - 1
+    g.kadr = 2 * OBGON - 6 * HZ - 1
     g.weeks = 1
     shag(g)
     assert.equal(legkovaya(g).fraza, 'мне надо!')
@@ -389,6 +393,7 @@ test('at ×8 Monday coffee changes lanes and moving traffic still leaves 600 ms 
     g.kadr = VTOROY_RAZGON - 1
     shag(g)
     g.kadr += 40 * HZ
+    g.probka = null
     g.manevr = null
     g.baza = 17
     const cups = []
@@ -419,7 +424,72 @@ test('at ×8 Monday coffee changes lanes and moving traffic still leaves 600 ms 
   }
 })
 
-test('a passive run matches server replay v5', () => {
+test('every four minutes automatic braking, one entry and four turns precede a clean exit', () => {
+  for (const n of [1, 2, 3])
+    for (const lane of [0, 1, 2]) {
+      const g = novayaIgra(19)
+      g.kadr = n * PROBKA - 6 * HZ - 1
+      g.cel = g.polosa = lane
+      g.baza = 17
+      g.plan = []
+      shag(g)
+      assert.ok(legkovaya(g))
+      proehat(g, 6 * HZ)
+      assert.equal(legkovaya(g), null)
+      assert.equal(g.probka.start, n * 240 * HZ)
+      let prev = skorost(g)
+      for (let i = 0; i < ZVONOK; i++) {
+        shag(g)
+        assert.ok(skorost(g) < prev)
+        prev = skorost(g)
+      }
+      assert.equal(skorost(g), 0)
+      const km = g.km
+      for (const k of ['levo', 'pravo', 'gaz', 'pryzhok']) upravlyat(g, k)
+      proehat(g, PROEZD - ZVONOK - 1)
+      assert.equal(g.km, km)
+      assert.equal(g.cel, lane)
+      assert.equal(g.pryzhok + g.gaz, 0)
+      shag(g)
+      const put = g.probka.put
+      assert.equal(put.length, 5)
+      for (let i = 0; i < put.length; i++) {
+        assert.equal(g.probka.ryad, i)
+        assert.equal(Math.abs(g.cel - put[i]), 1)
+        proehat(g, 24)
+        upravlyat(g, put[i] < g.cel ? 'levo' : 'pravo')
+        proehat(g, POVOROT - 24)
+      }
+      assert.equal(g.probka, null)
+      assert.ok(skorost(g) > 0)
+      assert.equal(g.konec, false)
+    }
+})
+
+test('wings and shielding cannot skip the opening, a blocked lane needs a correction', () => {
+  const g = novayaIgra(2)
+  g.kadr = PROBKA - 1
+  g.krylya = 200
+  g.schit = true
+  shag(g)
+  proehat(g, PROEZD)
+  upravlyat(g, 'pryzhok')
+  proehat(g, POVOROT)
+  assert.equal(g.probka.ryad, 0)
+  assert.equal(g.schit, false)
+  assert.equal(g.krylya + g.pryzhok, 0)
+  const km = g.km
+  proehat(g, POVOROT)
+  assert.equal(g.km, km)
+  assert.equal(g.zhizni, 2)
+  upravlyat(g, g.probka.put[0] < g.cel ? 'levo' : 'pravo')
+  proehat(g, HZ)
+  assert.equal(g.probka.ryad, 1)
+  proehat(g, 10 * HZ)
+  assert.ok(g.konec)
+})
+
+test('a passive run matches server replay v6', () => {
   const g = novayaIgra(42)
   proehat(g, 6000)
   assert.deepEqual([g.kadr, g.zhizni, Math.floor(g.km), rezultat(g)], [1451, 0, 6608, 7983])

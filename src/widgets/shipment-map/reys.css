@@ -94,6 +94,39 @@
 .reys-temp svg { font-size: 1.15em; stroke-width: 2.5; }
 .reys-temp span { min-width: 66px; color: #ffe2ac; }
 .reys-temp span + span { color: #8dfaff; border-left: 1px solid #ffffff40; }
+.reys-zvonok, .reys-proezd {
+  position: absolute; top: 89px; color: white; pointer-events: none;
+  border: 1px solid #ffffff45; border-radius: 14px; background: #0c1a2bf5; box-shadow: 0 6px 20px #07142740;
+  font-variant-numeric: tabular-nums; line-height: 1.28;
+}
+.reys-zvonok { right: 16px; padding: 12px 16px; border-left: 4px solid var(--mandarin); }
+.reys-zvonok div { display: flex; align-items: center; gap: 8px; color: #ffc185; font-weight: 700; font-size: 15px; }
+.reys-zvonok span { margin-left: auto; display: flex; gap: 3px; align-items: center; }
+.reys-zvonok i { background: currentColor; border-radius: 2px; width: 3px; }
+@media(prefers-reduced-motion:no-preference) {
+  .reys-zvonok i { animation: reys-golos .47s ease-in-out infinite alternate; }
+}
+@keyframes reys-golos { from { transform:scaleY(.28) } to { transform:scaleY(1.2) } }
+.reys-zvonok p { margin: 6px 0 0; font-size: 18px; font-weight: 600; }
+.reys-zvonok b { color: #ff9350; }
+.reys-proezd { left: 50%; transform: translateX(-50%); overflow: hidden; display: flex; align-items: center; gap: 16px; padding: 9px 16px 12px; }
+.reys-proezd strong { color: #73ffc7; font-size: 18px; }
+.reys-proezd small { font-size: 14px; font-weight: 600; }
+.reys-proezd span { position: absolute; left: 0; bottom: 0; height: 4px; }
+.reys-pult button:disabled { cursor: default; }
+@media(max-width:900px) {
+  .reys-zvonok { right: 8px; padding: 8px 11px; }
+  .reys-zvonok p { font-size: 15px; }
+  .reys-proezd { width: max-content; gap: 9px; padding: 6px 12px 9px; }
+  .reys-proezd small { font-size: 12px; }
+  .reys-proezd strong { font-size: 15px; }
+}
+@media(max-width:649px) {
+  .reys-zvonok, .reys-proezd { top: 98px; border-radius: 10px; }
+  .reys-zvonok { padding: 6px 10px; }
+  .reys-zvonok p, .reys-zvonok div { font-size: 13px; }
+  .reys-zvonok p { margin-top: 2px; }
+}
 .reys-signal:not(:empty), .reys-otschet {
   position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
   color: #fff; background: #0a192be6; font-weight: 700; font-size: 16px;

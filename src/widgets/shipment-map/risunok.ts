@@ -108,10 +108,11 @@ export function gruzovik(c: C, g: Igra) {
   blok(c, '#c1d3d9', -59, -12, 118, 4, 1)
   for (const x of [-47, 47]) {
     c.save()
-    c.shadowBlur = g.tormoz || g.udar ? 24 : 7
+    const stop = g.tormoz || g.udar || (g.probka && g.probka.skorost === 0)
+    c.shadowBlur = stop ? 24 : 7
     c.shadowColor = '#ff2114'
-    blok(c, g.tormoz || g.udar ? '#fff' : '#ef251a', x - 10, -26, 20, 10, 2)
-    blok(c, g.tormoz || g.udar ? '#ff3d06' : '#ffb373', x - 8, -25, 16, 3, 1)
+    blok(c, stop ? '#fff' : '#ef251a', x - 10, -26, 20, 10, 2)
+    blok(c, stop ? '#ff3d06' : '#ffb373', x - 8, -25, 16, 3, 1)
     c.restore()
   }
   c.textAlign = 'center'
@@ -189,12 +190,12 @@ export function kupe(c: C, stop: boolean, povorot: number) {
   }
 }
 
-export function predmet(c: C, v: Vid, t: number, stop = false) {
+export function predmet(c: C, v: Vid, t: number, stop = false, cvet?: string) {
   const d = '#142236'
   if (v === 'avto' || v === 'furgon') {
     const van = v === 'furgon'
     const h = van ? 91 : 58
-    const cv = van ? '#f7e3bd' : '#e93632'
+    const cv = cvet ?? (van ? '#f7e3bd' : '#e93632')
     blok(c, d, -39, -17, 18, 18, 3)
     blok(c, d, 21, -17, 18, 18, 3)
     blok(c, d, -44, -h, 88, h - 7, 8)
