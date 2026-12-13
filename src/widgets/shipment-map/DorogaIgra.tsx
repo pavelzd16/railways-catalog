@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   FiArrowLeft,
   FiArrowRight,
@@ -34,7 +34,6 @@ import {
   SCHIT_KOFE,
   KOMANDY,
   deystvie,
-  imyaIgroka,
   mnozhitel,
   novayaIgra,
   rezultat,
@@ -48,11 +47,12 @@ import {
 } from './model/igra.ts'
 import { risovat } from './doroga'
 import { bonusInfo, predmet } from './risunok'
-import { chislo, nachat, rekordy, zapisat, zapomnit, sessiya, type Tablica } from './rekordy'
+import { chislo, type Reys, rekordy, zapisat, zapomnit, sessiya, type Tablica } from './rekordy'
+import { Vhod } from './Vhod'
 import { Tablo } from './Tablo'
 import './reys.css'
 
-type Faza = 'start' | 'zhdem' | 'otschet' | 'put' | 'pauza' | 'itog'
+type Faza = 'start' | 'otschet' | 'put' | 'pauza' | 'itog'
 const klavishi: Record<string, Komanda> = {
   ArrowLeft: 'levo',
   ArrowRight: 'pravo',
@@ -210,7 +210,6 @@ function zvuk(a: AudioContext | null, s: Signal) {
 export function DorogaIgra() {
   const [faza, setFaza] = useState<Faza>('start')
   const [imya, setImya] = useState('')
-  const [oshibka, setOshibka] = useState('')
   const [schet, setSchet] = useState(() => pokazateli(novayaIgra(0)))
   const [otschet, setOtschet] = useState(3)
   const [podskazka, setPodskazka] = useState('')
@@ -225,7 +224,7 @@ export function DorogaIgra() {
   const motor = useRef<Igra | null>(null)
   const audio = useRef<AudioContext | null>(null)
   const reys = useRef(sessiya(''))
-  const vhod = faza === 'start' || faza === 'zhdem'
+  const vhod = faza === 'start'
   const edem = faza === 'put'
   const upravlenie = edem || faza === 'otschet' || faza === 'pauza'
 
@@ -436,34 +435,19 @@ export function DorogaIgra() {
     }
   }, [vhod, faza, edem])
 
-  const start = async (e: FormEvent, sam = false) => {
-    e.preventDefault()
-    const name = imyaIgroka(imya)
-    if (!name) {
-      setOshibka('От 2 до 16 знаков. Начните с буквы. Можно добавить пробел, дефис или до трёх цифр подряд.')
-      return
-    }
-    setImya(name)
-    setOshibka('')
-    setFaza('zhdem')
-    try {
-      const data = sam ? { id: '', seed: Math.floor(Math.random() * 4294967296) } : await nachat(name)
-      if (!Number.isInteger(data.seed) || (!sam && !data.id)) throw new Error()
-      reys.current = sessiya(data.id)
-      motor.current = novayaIgra(data.seed)
-      setTrenirovka(sam)
-      setSchet(pokazateli(motor.current))
-      setPodskazka('')
-      setOtschet(3)
-      setFaza('otschet')
-      requestAnimationFrame(() => {
-        pole.current?.focus({ preventScroll: true })
-        pole.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
-      })
-    } catch {
-      setFaza('start')
-      setOshibka('Сервер рекордов недоступен. Повторите попытку или выберите тренировку.')
-    }
+  const start = (data: Reys) => {
+    setImya(data.name)
+    reys.current = sessiya(data.id)
+    motor.current = novayaIgra(data.seed)
+    setTrenirovka(!data.id)
+    setSchet(pokazateli(motor.current))
+    setPodskazka('')
+    setOtschet(3)
+    setFaza('otschet')
+    requestAnimationFrame(() => {
+      pole.current?.focus({ preventScroll: true })
+      pole.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    })
   }
   const prodolzhit = () => {
     setPodskazka('')
@@ -520,52 +504,7 @@ export function DorogaIgra() {
               </button>
             )}
           </div>
-          {vhod && (
-            <form onSubmit={(e) => void start(e)} className="reys-start">
-              <span className="reys-tag">
-                <FiFlag /> Игра ПроРельс
-              </span>
-              <h3>
-                РЕЙС <i>1500</i>
-              </h3>
-              <p>
-                Проезжайте по 1 500 км в сутки. За {RAZGON} секунд скорость удвоится. Берите кофе по понедельникам и
-                следите за обгонами. Каждые 4 минуты ищите выход из пробки. После первой разгоняйтесь до ×8!
-              </p>
-              <label htmlFor="reys-nick">Имя игрока</label>
-              <div className="reys-forma">
-                <input
-                  id="reys-nick"
-                  placeholder="Ваше имя или ник"
-                  autoComplete="off"
-                  maxLength={16}
-                  required
-                  value={imya}
-                  disabled={faza === 'zhdem'}
-                  onChange={(e) => {
-                    setImya(e.target.value)
-                    setOshibka('')
-                  }}
-                  aria-describedby="reys-public"
-                />
-                <button type="submit" className="reys-glavnaya" disabled={faza === 'zhdem'}>
-                  <FiPlay />
-                  {faza === 'zhdem' ? 'Стартуем…' : 'В путь!'}
-                </button>
-              </div>
-              <small id="reys-public">Имя и рекорд увидят все. Используйте игровой псевдоним.</small>
-              {oshibka && (
-                <div role="alert">
-                  {oshibka}
-                  {oshibka.startsWith('Сервер') && (
-                    <button type="button" onClick={(e) => void start(e, true)}>
-                      Тренировка без записи
-                    </button>
-                  )}
-                </div>
-              )}
-            </form>
-          )}
+          {vhod && <Vhod initialName={trenirovka ? '' : imya} onStart={start} />}
           {upravlenie && (
             <>
               <div className="reys-hud">
@@ -675,7 +614,6 @@ export function DorogaIgra() {
                 className="reys-glavnaya"
                 onClick={() => {
                   setImya('')
-                  setOshibka('')
                   setFaza('start')
                   requestAnimationFrame(() => document.getElementById('reys-nick')?.focus())
                 }}
