@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { FiEye, FiEyeOff } from 'react-icons/fi'
 import { comments, commentDate, type ManagedComment } from '@/entities/news/comments'
+import { CommentRating } from '@/entities/news/CommentRating'
 import { useCommentPage } from '@/entities/news/use-comment-page'
 
 const filters = [['all', 'Все'], ['visible', 'Опубликованные'], ['hidden', 'Скрытые']]
@@ -62,7 +63,10 @@ function CommentsList({ id, filter }: { id?: string; filter: string }) {
             <span>{row.mailSentAt ? 'Письмо отправлено' : 'Письмо в очереди'}</span>
           </div>
           <Link className="mt-3 block font-bold text-primary hover:underline" to={'/novosti/' + row.slug + '#comments'}>{row.title}</Link>
-          <p className="mt-4 font-bold"><bdi>{row.name}</bdi></p>
+          <p className="mt-4 flex flex-wrap items-center gap-3 font-bold">
+            <bdi>{row.name}</bdi>
+            <CommentRating rating={row.rating} />
+          </p>
           <p className="mt-1 mb-4 whitespace-pre-wrap" dir="auto">{row.body}</p>
           <button type="button" disabled={busy} className={button} onClick={() => change(row)}>
             {row.hidden ? <FiEye aria-hidden /> : <FiEyeOff aria-hidden />}

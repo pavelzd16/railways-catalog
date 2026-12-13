@@ -1,7 +1,9 @@
-import { useCallback, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useLocation, useNavigationType } from 'react-router'
 import { isAxiosError } from 'axios'
 import { FiMessageSquare, FiSend } from 'react-icons/fi'
-import { comments, commentDate } from '@/entities/news/comments'
+import { comments, commentDate, type NewComment } from '@/entities/news/comments'
+import { CommentRating, RatingInput } from '@/entities/news/CommentRating'
 import { useCommentPage } from '@/entities/news/use-comment-page'
 import './comments.css'
 
@@ -10,12 +12,23 @@ const maxLength = 2000
 export function NewsComments({ slug }: { slug: string }) {
   const [name, setName] = useState('')
   const [body, setBody] = useState('')
+  const [rating, setRating] = useState<number>()
   const fetchPage = useCallback((signal: AbortSignal, before?: number) => comments.list(slug, signal, before), [slug])
   const { page, setPage, load, loading, loadError } = useCommentPage(fetchPage)
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const last = useRef<{ name: string; body: string; submissionId: string } | null>(null)
+  const last = useRef<NewComment | null>(null)
+  const section = useRef<HTMLElement>(null)
+  const { hash } = useLocation()
+  const navigation = useNavigationType()
+
+  useEffect(() => {
+    if (hash === '#comments' && navigation !== 'POP') {
+      section.current?.scrollIntoView({ block: 'start' })
+      section.current?.focus({ preventScroll: true })
+    }
+  }, [hash, navigation])
 
   async function send(event: FormEvent) {
     event.preventDefault()
@@ -34,12 +47,13 @@ export function NewsComments({ slug }: { slug: string }) {
     setError('')
     setSending(true)
     try {
-      if (!last.current || last.current.name !== author || last.current.body !== text) {
-        last.current = { name: author, body: text, submissionId: crypto.randomUUID() }
+      if (!last.current || last.current.name !== author || last.current.body !== text || last.current.rating !== rating) {
+        last.current = { name: author, body: text, rating, submissionId: crypto.randomUUID() }
       }
       const saved = await comments.create(slug, last.current)
       last.current = null
       setBody('')
+      setRating(undefined)
       setMessage('Ваш комментарий опубликован.')
       if (!page || loadError) {
         void load()
@@ -50,7 +64,7 @@ export function NewsComments({ slug }: { slug: string }) {
     } catch (reason) {
       const status = isAxiosError(reason) ? reason.response?.status : undefined
       setError(status === 429 ? 'Слишком много комментариев. Повторите через минуту.' :
-        status === 400 ? 'Проверьте имя и текст комментария.' :
+        status === 400 ? 'Проверьте имя, текст комментария и выбранную оценку.' :
         status === 409 ? 'Этот комментарий уже обработан. Обновите страницу.' :
         'Не удалось подтвердить публикацию. Текст сохранён в форме, попробуйте ещё раз.')
     } finally {
@@ -59,16 +73,19 @@ export function NewsComments({ slug }: { slug: string }) {
   }
 
   return (
-    <section className="prn-discussion" id="comments" aria-labelledby="discussion-title">
+    <section className="prn-discussion" id="comments" aria-labelledby="discussion-title" ref={section} tabIndex={-1}>
       <h2 id="discussion-title"><FiMessageSquare aria-hidden />Комментарии
         {page && <span>{page.total}</span>}
       </h2>
       <p>Регистрация не нужна. Ваше имя и комментарий сразу увидят другие читатели.</p>
       <form onSubmit={send} onChange={() => { setMessage(''); setError('') }}>
-        <label>Ваше имя
-          <input required autoComplete="given-name" maxLength={60} value={name} disabled={sending}
-            onChange={event => setName(event.target.value)} />
-        </label>
+        <div className="prn-author">
+          <label>Ваше имя
+            <input required autoComplete="given-name" maxLength={60} value={name} disabled={sending}
+              onChange={event => setName(event.target.value)} />
+          </label>
+          <RatingInput value={rating} onChange={setRating} disabled={sending} />
+        </div>
         <label>Комментарий
           <textarea required rows={4} maxLength={maxLength} value={body} disabled={sending}
             placeholder="Поделитесь мнением или задайте вопрос" onChange={event => setBody(event.target.value)} />
@@ -85,8 +102,9 @@ export function NewsComments({ slug }: { slug: string }) {
       {page?.items.map(row => (
         <article className="prn-comment" key={row.id} id={'comment-' + row.id}>
           <div>
-            <span aria-hidden>{Array.from(row.name)[0].toUpperCase()}</span>
+            <span className="prn-avatar" aria-hidden>{Array.from(row.name)[0].toUpperCase()}</span>
             <strong><bdi>{row.name}</bdi></strong>
+            <CommentRating rating={row.rating} />
             <time dateTime={row.createdAt}>{commentDate(row.createdAt)}</time>
           </div>
           <p dir="auto">{row.body}</p>
