@@ -12,7 +12,10 @@ export function productRequest(product: ProductDetailed, reference: boolean, lin
   const sku = plainText(product.sku)
   const brand = reference ? plainText(product.specs?.find(s => s.id === 'brand')?.value) : ''
   const marking = brand && !sku.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${sku}` : sku
-  const identified = (text: string) => [brand, sku].every(part => text.toLowerCase().includes(part.toLowerCase()))
+  // Соседние маркировки различаются суффиксом, например 3226/85 и 3226/85P.
+  const escaped = marking.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const exactMarking = new RegExp('(?:^|[^\\p{L}\\p{N}/-])' + escaped + '(?![\\p{L}\\p{N}/-]|[.,]\\d)', 'iu')
+  const identified = (text: string) => exactMarking.test(text.replace(/\s+/g, ' '))
   const condition = isR65Offer(product.slug) && !/новый|старогодн|б\/у/i.test(title)
     ? product.condition === 'used' ? ', старогодный' : ', новый' : ''
   const subject = sentence(title + condition + (identified(title) ? '' : ` (${marking})`))

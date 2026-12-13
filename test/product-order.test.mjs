@@ -75,6 +75,16 @@ test('TM-1016 — сокращённая единица комплекта ос�
   }
 })
 
+test('TM-0792 — для стоимости меньше половины копейки запрашиваем цену, сохраняя количество', () => {
+  const options = orderOptions({ title: 'Болт М16×70 ГОСТ 7798-70', price: 352, specs: [by('кг')] })
+  const order = calculateOrder(options, { raw: '0,000001', unit: 'kg' })
+  assert.equal(order.cost, null)
+  assert.equal(order.summary, '0,000001 кг · По запросу')
+  assert.deepEqual(order.lines, ['Потребность — 0,000001 кг.'])
+  assert.equal(calculateOrder(options, { raw: '0,000014', unit: 'kg' }).cost, null)
+  assert.equal(calculateOrder(options, { raw: '0,000015', unit: 'kg' }).cost, 0.01)
+})
+
 test('Длина исполнения, расчётная длина и единица продажи других товаров', () => {
   const r65 = {
     title: 'Рельс Р65', categorySlug: 'zheleznodorozhnye-relsy', stock: 3, price: 100000,

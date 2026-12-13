@@ -15,22 +15,39 @@ import { numberRu } from '../model/r65-selection'
 
 export function useProductOrder(product: ProductDetailed, reference: boolean) {
   const options = useMemo(() => orderOptions(product, reference), [product, reference])
-  const [length, setLength] = useState(options.sizes[0]?.m)
+  const [length, selectLength] = useState(options.sizes[0]?.m)
   const [unit, setUnit] = useState<OrderUnit>(options.unit)
   const [need, setNeed] = useState<Need>({ unit, raw: options.sizes.length ? '111' : '1' })
+  const [stepStart, setStepStart] = useState<{ need: Need; value: string }>()
   const result = calculateOrder(options, need, length)
   const value = displayedQuantity(need, unit, result.batch)
 
   function changeUnit(next: OrderUnit) {
+    if (unit === next) return
+    setStepStart(undefined)
     if (!result.valid) setNeed({ unit: next, raw: value })
     setUnit(next)
   }
+  function setLength(next: number) {
+    setStepStart(undefined)
+    selectLength(next)
+  }
   function changeValue(raw: string) {
+    setStepStart(undefined)
     setNeed({ unit, raw })
   }
   function step(direction: 1 | -1) {
     const next = steppedQuantity(value, unit, direction)
-    if (next !== value) changeValue(next)
+    if (next === value) return
+    // У Р43 один рельс весит 0,5593125 т. Возврат к показанным 0,559313 т
+    // восстанавливает исходную потребность, а явный ввод такой массы требует двух рельсов.
+    if (stepStart?.value === next) {
+      setNeed(stepStart.need)
+      setStepStart(undefined)
+      return
+    }
+    if (unit !== need.unit) setStepStart({ need, value })
+    setNeed({ unit, raw: next })
   }
   return { ...result, options, length, setLength, unit, need, value, changeUnit, changeValue, step }
 }
@@ -164,10 +181,10 @@ export function ProductOrder({ product, reference, order, onRequest, children }:
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="text-2xl font-bold text-primary sm:text-3xl">{price ? `от ${formatPrice(price)} ₽` : 'По запросу'}</span>
           {price && <span className="text-sm text-muted-foreground">{priceUnit || 'Единицу цены уточним при заказе'}</span>}
-          {!reference && priceUnit && <PriceNote variant="chip" />}
+          {!reference && <PriceNote variant="chip" />}
         </div>
       )}
-      {!reference && priceUnit && (
+      {!reference && (
         <VolumeTiers categorySlug={product.categorySlug} subcategorySlug={product.subcategorySlug}
           className="max-sm:p-3 max-sm:[&_ol]:grid-cols-2" onRequest={() => onRequest('price')} />
       )}

@@ -56,6 +56,17 @@ test('фильтры крепления и прокладки сохраняют
   assert.equal(craneClips('КР70').length, 15)
 })
 
+test('КР120 — сброс фильтра сохраняет прижим с прокладкой и позволяет убрать его одним нажатием', () => {
+  const clip = mount => craneClips('КР120', '', mount).find(item => item.name === 'BEKET K16/39/18')
+  const request = clipSelection('КР120', []).toggle(clip('with'))
+  const selected = clipSelection('КР120', request)
+  assert.equal(selected.includes(clip('')), true)
+  assert.deepEqual(request, ['Эластичный прижим BEKET K16/39/18 для КР120 (с прокладкой)'])
+  assert.deepEqual(selected.toggle(clip('')), [])
+  assert.equal(selected.includes(clip('without')), false)
+  assert.deepEqual(selected.toggle(clip('without')), ['Эластичный прижим BEKET K16/39/18 для КР120 (без прокладки)'])
+})
+
 test('конкретные эластичные прижимы заменяют запрос подбора, удаляются по одному и вместе, не затрагивая планку', () => {
   const plank = 'Планка (лапка) прижимная по чертежу заказчика (TM-0835)'
   const selection = rows => clipSelection('КР70', rows)

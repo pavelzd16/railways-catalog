@@ -62,6 +62,7 @@ function batchCost(price: number | null, amount: number) {
   if (kopecks <= 0) return null
   const millionths = BigInt(Math.round(amount * 1e6))
   const total = Number((BigInt(kopecks) * millionths + 500000n) / 1000000n)
+  if (total === 0) return null
   return Number.isSafeInteger(total) ? total / 100 : NaN
 }
 

@@ -33,8 +33,17 @@ function profileFacts(drawing: Drawing, rows: Fact[]): Fact[] {
   for (const [label, dimension] of [
     ['Высота', 'Высота рельса'], ['Головка', 'Ширина головки'], ['Подошва', 'Ширина подошвы'],
   ]) {
-    const value = measurement(drawing, dimension)
-    if (value !== '—') facts.push({ label, value: value + ' мм' })
+    const spec = rows.find(row => {
+      const name = row.label.replace(/, мм$/i, '')
+      return name === dimension || (dimension === 'Высота рельса' && name === 'Высота')
+    })
+    if (spec) {
+      const mm = /, мм$/i.test(spec.label) && !/мм$/i.test(spec.value)
+      facts.push({ label, value: spec.value + (mm ? ' мм' : '') })
+    } else {
+      const value = measurement(drawing, dimension)
+      if (value !== '—') facts.push({ label, value: value + ' мм' })
+    }
   }
   return facts
 }

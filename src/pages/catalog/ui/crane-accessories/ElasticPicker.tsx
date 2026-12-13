@@ -87,7 +87,9 @@ export function ElasticPicker({ code, selected, onChange }: {
                 </a>
                 <p className="mt-1 text-[13px] text-muted-foreground">{clip.type === 'bolted' ? 'Болтовой' : 'С приварным основанием'}</p>
               </div>
-              <span title={clip.sources.map(s => fitDocuments[s.doc].title).join(', ')}>{clipConditions(clip)}</span>
+              <span title={clip.sources.map(s => fitDocuments[s.doc].title).join(', ')}>
+                {selection.chosenCondition(clip) ?? clipConditions(clip)}
+              </span>
               <SelectionButton label={clip.name + ' в заявке'} active={selection.includes(clip)} onClick={() => onChange(selection.toggle(clip))} />
             </li>
           ))}

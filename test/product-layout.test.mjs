@@ -29,6 +29,20 @@ test('КР70 — размеры профиля под фото и первые 6
   ])
 })
 
+test('Для профилей ОР и РП ширина головки под фото берётся из характеристик товара', () => {
+  for (const [sku, title, width] of [
+    ['TM-0742', 'ОР65', '77,5'], ['TM-0743', 'ОР50', '74,0'],
+    ['TM-0445', 'РП50', 72], ['TM-0447', 'РП65', 75], ['TM-0105', 'РП75', 75],
+  ]) {
+    const { facts } = productDetails({
+      sku, title, condition: 'new', categorySlug: 'zheleznodorozhnye-relsy',
+      gost: title.startsWith('ОР') ? 'ГОСТ Р 55820-2013' : 'ГОСТ Р 51045-2014',
+      specs: [{ id: 'head', label: 'Ширина головки, мм', value: width }],
+    })
+    assert.equal(facts.find(fact => fact.label === 'Головка').value, width + ' мм', sku)
+  }
+})
+
 test('Для BEKET 101 без фото показываем параметры крепления без повторения маркировки', () => {
   const product = findCraneReferenceProduct('beket-beket-101')
   const { facts, hasDrawing, description } = productDetails(product)

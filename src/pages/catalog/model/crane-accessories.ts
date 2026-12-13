@@ -39,27 +39,35 @@ export function craneClips(code: string, type = '', mount = '') {
 
 type Clip = ReturnType<typeof craneClips>[number]
 
+function mountOptions(clip: Clip) {
+  return [...new Set(clip.sources.flatMap(s => s.conditions.map(fitConditionLabel)))]
+}
+
 export function clipConditions(clip: Clip) {
-  return [...new Set(clip.sources.flatMap(s => s.conditions.map(fitConditionLabel)))].join(' / ')
+  return mountOptions(clip).join(' / ')
 }
 
 export function clipSelection(code: string, selected: string[]) {
   const request = 'Подбор эластичного прижима для ' + code + ' с учётом условий монтажа'
   const prefix = 'Эластичный прижим '
   const name = (clip: Clip) => prefix + clip.name + ' для ' + code + ' ('
-  const line = (clip: Clip) => name(clip) + clipConditions(clip).toLowerCase() + ')'
+  const line = (clip: Clip, condition = clipConditions(clip)) => name(clip) + condition.toLowerCase() + ')'
+  function chosenCondition(clip: Clip) {
+    const options = mountOptions(clip)
+    return [options.join(' / '), ...options].find(option => selected.includes(line(clip, option)))
+  }
   const count = selected.filter(s => s.startsWith(prefix)).length
   const active = count > 0 || selected.includes(request)
   return {
-    active, count,
-    includes: (clip: Clip) => selected.includes(line(clip)),
+    active, count, chosenCondition,
+    includes: (clip: Clip) => Boolean(chosenCondition(clip)),
     toggle(clip?: Clip) {
       if (!clip) return active
         ? selected.filter(s => s !== request && !s.startsWith(prefix))
         : [...selected, request]
       // Новое условие монтажа для той же марки заменяет предыдущее.
       const rest = selected.filter(s => s !== request && !s.startsWith(name(clip)))
-      return selected.includes(line(clip)) ? rest : [...rest, line(clip)]
+      return chosenCondition(clip) ? rest : [...rest, line(clip)]
     },
   }
 }

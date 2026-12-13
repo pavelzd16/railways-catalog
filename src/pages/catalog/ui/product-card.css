@@ -11,6 +11,7 @@
 .product-page :is(a, button, input, select, summary) {
   scroll-margin-bottom: calc(var(--product-bar-height, 0px) + 1rem);
 }
+.product-page .model-nav { width: max-content; white-space: nowrap; }
 .product-breadcrumbs, .product-heading, .product-recap {
   display: flex;
   align-items: center;

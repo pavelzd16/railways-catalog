@@ -26,6 +26,17 @@ test('Короткий текст по образцу, без повторов �
   assert.match(request.message('   '), /Крановый рельс КР70 \(TM-0084\)/)
 })
 
+test('Вопрос о Gantrex 3226/85P не заменяет маркировку заказанного Gantrex 3226/85', () => {
+  const product = { title: 'Болтовой прижим Gantrex 3226/85', sku: '3226/85', specs: [{ id: 'brand', value: 'Gantrex' }] }
+  const request = productRequest(product, true, [], [])
+  const question = 'Чем отличается от Gantrex 3226/85P?'
+  assert.equal(request.message(question), 'Болтовой прижим Gantrex 3226/85.\n' + question)
+  const both = 'Сравните Gantrex 3226/85P и GANTREX 3226/85.'
+  assert.equal(request.message(both), both)
+  assert.equal(request.message(request.comment), request.comment)
+  assert.equal(request.productId, undefined)
+})
+
 test('Справочная маркировка и марка сохраняются при правке, без фиктивного productId', () => {
   const product = { id: 'draft2-beket-rp100', title: 'Подрельсовая прокладка', sku: 'RP100',
     specs: [{ id: 'brand', value: 'Beket' }] }
