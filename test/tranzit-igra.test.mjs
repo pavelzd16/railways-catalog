@@ -550,7 +550,7 @@ test('wings and shielding cannot skip the opening, a blocked lane needs a correc
   assert.ok(g.konec)
 })
 
-test('a passive run matches server replay v7', () => {
+test('a passive run matches server replay v8', () => {
   const g = novayaIgra(42)
   proehat(g, 6000)
   assert.deepEqual([g.kadr, g.zhizni, Math.floor(g.km), rezultat(g)], [1451, 0, 6608, 7908])
