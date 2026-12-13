@@ -1,4 +1,5 @@
 import { AtlasLink } from '@/features/fastenings/FasteningAtlas'
+import { Comments } from '@/features/comments/Comments'
 import { ProductGallery } from './ProductGallery'
 import { formatSpec, paragraphs, plainText } from '@/shared/lib/plain-text'
 import { useCart } from '@/entities/cart'
@@ -53,6 +54,14 @@ const specLabels: Record<string, string> = {
 const REQUEST_TEXT = {
   price: { title: 'Узнать цену', description: 'Укажите объём партии — менеджер назовёт цену' },
   specification: { title: 'Запросить спецификацию', description: 'Свяжемся и уточним параметры партии' },
+}
+
+function CommentLink() {
+  return (
+    <a href="#comments" className="inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-[#a03e06] hover:underline">
+      <FiMessageSquare aria-hidden /> Оставить комментарий
+    </a>
+  )
 }
 
 export function ProductPage() {
@@ -162,7 +171,10 @@ export function ProductPage() {
         <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-10">
           <Breadcrumbs items={breadcrumbs} />
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-            <h1 className="text-3xl font-black leading-tight tracking-tight text-foreground md:text-4xl">{product.title}</h1>
+            <div>
+              <h1 className="text-3xl font-black leading-tight tracking-tight text-foreground md:text-4xl">{product.title}</h1>
+              <CommentLink />
+            </div>
             <Button type="button" className="w-full sm:w-auto" onClick={() => setRequestFormOpen(true)}>
               <FiMessageSquare aria-hidden="true" />
               Запросить или подобрать крепление
@@ -191,6 +203,7 @@ export function ProductPage() {
               </p>
             </section>
           </div>
+          <Comments kind="product" id={product.id} />
         </div>
       </Layout>
     )
@@ -259,6 +272,7 @@ export function ProductPage() {
               <span className="text-sm text-muted-foreground">
                 Артикул: {product.sku}
               </span>
+              <CommentLink />
             </div>
 
             <h1 className="mb-4 text-3xl font-black leading-tight tracking-tight text-foreground md:text-4xl">
@@ -516,6 +530,7 @@ export function ProductPage() {
         )}
 
         <ProductFaq items={buildProductFaq(product)} />
+        <Comments kind="product" id={product.id} />
 
         {similarProducts.length > 0 && (
           <section className="border-t border-border pt-10">
