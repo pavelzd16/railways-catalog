@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { FiFlag, FiLock, FiPlay } from 'react-icons/fi'
-import { imyaIgroka, RAZGON } from './model/igra.ts'
+import { imyaIgroka } from './model/igra.ts'
 import { nachat, OshibkaVhoda, type Reys } from './rekordy'
 
 function opisanie(error: OshibkaVhoda) {
@@ -81,10 +81,7 @@ export function Vhod({ initialName, onStart }: { initialName: string; onStart: (
       <h3>
         РЕЙС <i>1500</i>
       </h3>
-      <p>
-        Проезжайте по 1 500 км в сутки. За {RAZGON} секунд скорость удвоится. Берите кофе по понедельникам и следите
-        за обгонами. Каждые 4 минуты ищите выход из пробки. После первой разгоняйтесь до ×8!
-      </p>
+      <p>Проезжайте по 1 500 км в сутки. Берите кофе по понедельникам и следите за обгонами.</p>
       <div className="reys-forma">
         <label htmlFor="reys-nick">
           Имя игрока
