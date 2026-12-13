@@ -12,6 +12,7 @@ import { productPath } from '@/shared/seo/route-data'
 import { fastenerTypes } from '../catalog/model/crane-fastener-series'
 import { connectionsFor } from '@/features/connections/options'
 import { ConnectionView } from '@/features/connections/ConnectionView'
+import { ConnectionResources, DrawingImages, RelatedKits, SimilarProfiles } from './EngineeringLinks'
 import './library.css'
 import { RailProfileMatches } from '../catalog/ui/RailProfileMatches'
 import { drawings } from '@/entities/drawings/data'
@@ -100,6 +101,7 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
               code={d.code} note={note} parts={d.parts} poster={thumbnail(sheet.id)}
               sizes={mainSizes(d, sheet)} rulers={modelSizes(d, sheet)} /> : <Viewer key={sheet.id} drawing={d} sheet={sheet} />}
             <p className="mt-3 text-xs leading-5 text-muted-foreground">{d.parts ? 'Схема для знакомства с узлом. Шпала и скрытые части крепежа опущены. Для монтажа используйте документацию изделия.' : 'Справочная схема без допусков. Для изготовления и приёмки используйте техническую документацию.'}</p>
+            <RelatedKits drawing={d} />
             </>}
           </div>
           <aside className="sheet-info">
@@ -145,6 +147,9 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
             </>}
           </aside>
         </div>
+        {example ? <ConnectionResources key={example.kind} example={example} slug={d.slug} /> :
+          hasModel(d) && <DrawingImages drawing={d} sheet={sheet} />}
+        {d.family && <SimilarProfiles drawing={d} />}
         {d.series && <section id="rail-fittings" className="mt-9 min-w-0 scroll-mt-24 rounded-xl border border-border p-4 sm:p-6">
           <h2 className="text-2xl font-bold">Крепления для {d.code}</h2>
           <RailProfileMatches drawing={d} />

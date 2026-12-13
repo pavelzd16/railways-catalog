@@ -1,0 +1,71 @@
+.kit-page { padding: 26px clamp(14px,2.4vw,36px) 76px; color: #17364b }
+.kit-head { padding: clamp(20px,3vw,42px); background: #151d25 url(/price-mark.svg) right center / auto 100% no-repeat; border-radius: 17px; color: white; isolation: isolate; position: relative; overflow:hidden }
+.kit-head::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#141e29 0 74%,transparent 94%); z-index:-1 }
+.kit-head h1 { font-size:clamp(25px,3vw,42px); font-weight:800; line-height:1.12; letter-spacing:-.03em; max-width:80% }
+.kit-head p { font-size:clamp(14px,1.3vw,17px); max-width:min(80%,790px); line-height:1.5; margin-top:12px; color:#dfebf5 }
+.kit-overview, .kit-related { display:flex; flex-wrap:wrap; gap:9px; align-items:center; font-size:14px; margin:18px 0 }
+.kit-overview a,.kit-related a,.kit-more,.kit-qa a,.kit-product a { display:inline-flex; align-items:center; gap:8px; color:#15557a; font-size:14px; font-weight:650 }
+.kit-overview a, .kit-related a { background:#edf4f8; padding:10px 13px; border-radius:9px }
+.kit-overview a:hover,.kit-related a:hover,.kit-more:hover,.kit-qa a:hover,.kit-product a:hover { color:#ab420b; text-decoration:underline }
+.kit-overview span { margin-right:6px }
+.kit-body,.kit-inside { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(355px,1fr); align-items:start; gap:clamp(16px,2vw,32px) }
+.kit-section { margin:32px 0; min-width:0; color:#17364b; scroll-margin-top:96px }
+.kit-section h2, .kit-calculator h2 { font-size:clamp(20px,2vw,25px); font-weight:750; line-height:1.25; margin-bottom:14px }
+.kit-section > p,.kit-qa p,.kit-notes p { line-height:1.6; font-size:15px; color:#465f70; margin:9px 0; max-width:900px }
+.kit-grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)) }
+.kit-grid a,.kit-similar a,.kit-pictures a,.kit-variants a { min-width:0; border-radius:14px; border:1px solid #d5e0e7; overflow:hidden; background:white; display:block; padding:0 0 15px; color:#14344b }
+.kit-grid a:hover,.kit-similar a:hover,.kit-pictures a:hover,.kit-variants a:hover,.kit-variants [aria-current] { border-color:#ef813c; box-shadow:0 4px 14px #15354c0d }
+.kit-grid strong,.kit-similar strong,.kit-variants strong { display:flex; align-items:center; justify-content:space-between; margin:12px 15px 3px; font-size:20px }
+.kit-grid span,.kit-similar span,.kit-pictures span,.kit-variants span { display:block; font-size:14px; margin:0 15px; color:#486073 }
+.kit-grid img,.kit-pictures img,.kit-product img { width:100%; height:auto; aspect-ratio:3/2 }
+.kit-pictures,.kit-similar,.kit-variants { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(244px,100%),1fr)); gap:14px; margin:16px 0 }
+.kit-pictures span { margin-top:10px; font-weight:600 }
+.kit-inside .kit-pictures { margin-top:0 }
+.kit-variants strong { font-size:15px; line-height:1.45 }
+.kit-variants img { width:100%; height:auto; aspect-ratio:3/2 }
+.kit-variants a[aria-current] { background:#fff6ee }
+.kit-variants { margin-bottom:32px }
+.kit-product { max-width:500px; margin-bottom:24px }
+.kit-product a { flex-wrap:wrap; gap:12px }
+.kit-product img { border-radius:13px }
+.kit-qa details,.kit-notes details { border-bottom:1px solid #d7e2e8; padding:13px 0 }
+.kit-qa summary,.kit-notes summary { cursor:pointer; font-weight:650; color:#19384e; line-height:1.45; font-size:16px }
+.kit-qa a { margin:6px 20px 6px 0 }
+.kit-calculator { min-width:0; padding:clamp(14px,1.5vw,24px); border:1px solid #d4e0e7; border-radius:15px; background:#f6fafc; color:#143047; scroll-margin-top:96px; container-type:inline-size }
+.kit-switch { display:flex; gap:5px; background:#e5eef4; padding:4px; border-radius:11px; margin-bottom:14px }
+.kit-switch button,.kit-actions button { padding:11px 8px; border-radius:8px; font-weight:650; font-size:14px; line-height:1.3; cursor:pointer }
+.kit-switch button { flex:1 }
+.kit-switch [aria-pressed=true],.kit-actions button { background:#15364d; color:white }
+.kit-calculator > label,.kit-fields label,.kit-select { display:block; font-size:13px; font-weight:600; min-width:0 }
+.kit-fields { display:grid; gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end }
+.kit-calculator input,.kit-select select { display:block; background:white; border:1px solid #bccfdb; border-radius:7px; padding:9px; font-size:16px; font-weight:500; margin-top:5px; width:100%; min-width:0 }
+.kit-select { max-width:470px }
+.kit-calculator p { font-size:13px; line-height:1.5; color:#475e70; margin:9px 0 }
+.kit-calculator .kit-selection { margin-top:16px; font-weight:700; font-size:16px; color:#163147 }
+.kit-calculator table { width:100%; font-size:14px; text-align:right; margin:14px 0; font-variant-numeric:tabular-nums }
+.kit-calculator th,.kit-calculator td { border-bottom:1px solid #d7e2e8; padding:7px 3px; line-height:1.35 }
+.kit-calculator th:first-child { text-align:left }
+.kit-calculator thead th { font-size:12px; color:#4c6575 }
+.kit-calculator tbody th { font-weight:450 }
+.kit-calculator td:last-child { font-weight:700 }
+.kit-actions { display:grid; gap:9px; margin-top:17px }
+.kit-actions button { display:flex; align-items:center; justify-content:center; gap:9px; min-height:44px }
+.kit-actions button+button { background:#ff823b; color:#162c39 }
+.kit-actions button:disabled { opacity:.55; cursor:default }
+.kit-actions button:enabled:hover { filter:brightness(1.09) }
+@container (max-width:290px) { .kit-fields { grid-template-columns:1fr } }
+@media (max-width:950px) {
+  .kit-body,.kit-inside { grid-template-columns:minmax(0,1fr) }
+  .kit-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .kit-head::before { background:linear-gradient(90deg,#141e29 0 76%,#141e29ee 86%,transparent 100%) }
+  .kit-head p,.kit-head h1 { max-width:90% }
+}
+@media (max-width:550px) {
+  .kit-grid,.kit-pictures { gap:9px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .kit-grid strong { font-size:17px; margin:9px 9px 3px }
+  .kit-grid span,.kit-pictures span { margin:5px 9px 0; font-size:13px }
+  .kit-grid a,.kit-pictures a { padding-bottom:10px }
+  .kit-head { padding:20px 14px }
+  .kit-overview { gap:6px; font-size:13px }
+  .kit-overview a,.kit-related a { font-size:13px; padding:10px }
+}

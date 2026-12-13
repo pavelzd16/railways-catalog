@@ -1,0 +1,41 @@
+import {test, expect} from '@playwright/test'
+
+test('КР70 · длина, исполнение, PDF и предварительный текст заявки',async({page})=>{
+  await page.goto('/chertezhi/krepleniya/kr70')
+  await page.getByRole('button',{name:'По длине пути'}).click()
+  const download=page.getByRole('button',{name:'Скачать спецификацию PDF'})
+  await expect(download).toBeDisabled()
+  await page.getByLabel('Длина нити, м').fill('12,5')
+  await page.getByLabel('Макс. шаг, мм').fill('600')
+  await page.getByLabel('Вариант соединения').selectOption({index:1})
+  await expect(page.locator('.kit-calculator')).toContainText('всего 44')
+  await expect(page.locator('.kit-calculator')).toContainText('Исполнение 2')
+  const file=page.waitForEvent('download')
+  await download.click()
+  expect((await file).suggestedFilename()).toBe('ProRels-planki-kr70-2-44.pdf')
+  await page.getByRole('button',{name:'Запросить стоимость комплекта'}).click()
+  await expect(page.locator('textarea:visible').first()).toHaveValue(/Упорная планка У1 — 88 шт/)
+})
+
+test('На телефоне доступны подбор и смена варианта без изменения canonical',async({page})=>{
+  await page.setViewportSize({width:360,height:800})
+  await page.goto('/chertezhi/krepleniya')
+  await page.getByLabel('Исходный профиль').selectOption('rels-qu70')
+  await expect(page.locator('.kit-similar a').first()).toHaveAttribute('href',/a=rels-qu70&b=rels-kr70&view=overlay/)
+  await page.locator('.kit-grid a[href$="/a120"]').click()
+  await page.getByRole('button',{name:'Sinchold',exact:true}).click()
+  await page.getByRole('button',{name:/3124\/15\/42/}).click()
+  await page.getByRole('button',{name:'С прокладкой',exact:true}).click()
+  await expect(page.locator('.kit-selection')).toContainText('3124/15/42 с прокладкой')
+  await expect(page.locator('.kit-inside img').first()).toHaveAttribute('src',/a120-pad-assembly/)
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',/krepleniya\/a120$/)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
+})
+
+test('Стык Р65 · для 2Р65 расчёт ведётся на пару накладок',async({page})=>{
+  await page.goto('/chertezhi/krepleniya/styk-r65?uzel=styk-r65-2r65')
+  await page.getByLabel('Количество стыков по всем нитям').fill('10')
+  await expect(page.locator('.kit-calculator tr').filter({hasText:'Болты'}).locator('td').last()).toHaveText('40')
+  await expect(page.locator('.kit-calculator tr').filter({hasText:'Накладки'}).locator('td').last()).toHaveText('20')
+  await expect(page.getByRole('button',{name:'По длине пути'})).toHaveCount(0)
+})

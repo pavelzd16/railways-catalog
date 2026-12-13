@@ -1,3 +1,4 @@
+import { guidePath, findGuide, picture, productExample } from '../../features/connections/guide.ts'
 import { fasteningAt } from '../../features/fastenings/registry.ts'
 import { libraryPath, comparePath, findDrawing, filePath, dimensions } from '../../entities/drawings/library.ts'
 import { newsPath, newsImage, newsUrl, findNews, archive } from '../../entities/news/archive.ts'
@@ -17,6 +18,7 @@ export type Metadata = { title: string; description: string; socialDescription: 
 // Title и description страниц, услуг, каталога и товаров — из таблицы мета-тегов (meta-traer.ts, meta-tovary.ts).
 // Ниже — запасные шаблоны в том же стиле: для корзины и для того, что появится на сайте позже таблицы.
 const pages: Record<string, MetaPair> = {
+  [guidePath]: ['Крепления рельсов и стыки в 3D — подбор и расчёт крепежа | ПроРельс', 'Подберите планки или эластичные прижимы по профилю рельса. Сравните стыки, рассчитайте количество крепежа и скачайте спецификацию узла в PDF.'],
   [productionPath]: ['Наше производство — изделия для железнодорожных и крановых путей | ПроРельс', 'Изготовление термостыков, упоров, планок, крюков, болтов и деталей по чертежам. Подготовка рельсов по размерам заказчика. Соберите заявку на расчёт партии.'],
   [R65_PATH]: ['Рельсы Р65 новые и старогодные — цены за тонну и штуку | ПроРельс', 'Сравните исполнения Р65 по состоянию, длине, цене и наличию. Рассчитайте число рельсов, массу и стоимость партии, посмотрите чертёж профиля и оба ГОСТа.'],
   [newsPath]: ['Новости #ПроРельсы | ПроРельс', 'Новости железнодорожной отрасли, трамвайных и крановых путей. Строительство, ремонт, производство рельсов и изменения нормативов с датами и источниками.'],
@@ -48,6 +50,17 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
   let image = `${data.siteUrl}/logo.png`
   if (path.startsWith('/admin')) [title, description] = ['Управление сайтом | ПроРельс', 'Вход в панель управления ПроРельс.']
   const drawing = findDrawing(path)
+  const guide = findGuide(path)
+  if (guide && data.status < 400) {
+    title = guide.title + ' — ' + guide.detail + ' | ПроРельс'
+    description = guide.summary
+    image = data.siteUrl + picture(guide.first.id,'assembly')
+    jsonLd.push({ '@context': 'https://schema.org', '@type': 'WebPage', name: guide.title, description,
+      url: data.siteUrl + path, publisher: company, primaryImageOfPage: { '@type':'ImageObject', contentUrl:image, width:1200, height:800 } })
+  } else if (path === guidePath && data.status < 400) {
+    image = data.siteUrl + picture('planki-kr70-1','assembly')
+    jsonLd.push({ '@context':'https://schema.org', '@type':'CollectionPage', name:title, description, image, url:data.siteUrl + path })
+  }
   const direction = findProduction(path)
   if (direction && data.status < 400) {
     title = direction.title + ' — производство на заказ | ПроРельс'
@@ -88,9 +101,9 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     title = drawing.heading + (!drawing.norm ? ' · ' : ' с размерами по ') + drawing.standard + ' | ПроРельс'
     description = drawing.parts ? drawing.heading + '. ' + drawing.subtitle + '. Схема состава и разборная 3D-модель. Скачать PDF, SVG или GLB.'
       : drawing.kind + ' ' + drawing.code + '. ' + drawing.subtitle + ', ' + dimensions(drawing) + '. Размеры в мм. Скачать чертёж в PDF или SVG.'
-    image = data.siteUrl + filePath(drawing.slug)
+    image = data.siteUrl + picture(drawing.slug,'iso')
     jsonLd.push({ '@context': 'https://schema.org', '@type': 'ImageObject', name: drawing.heading, description,
-      url: data.siteUrl + path, contentUrl: image, encodingFormat: 'image/svg+xml', publisher: company })
+      url: data.siteUrl + path, contentUrl: data.siteUrl + filePath(drawing.slug), thumbnailUrl: image, encodingFormat: 'image/svg+xml', publisher: company })
   }
   const fastening = fasteningAt(path)
   if (fastening && data.status < 400) {
@@ -158,6 +171,8 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     // descriptionTags — слова для поиска по сайту (ошибки, сленг, «р18» к «Р-18»); в мета-теги их не пускаем.
     canonicalPath = productPath(product)
     if (product.images[0]) image = new URL(product.images[0], data.siteUrl).href
+    const example = reference && productExample(product.slug)
+    if (example && !product.images[0]) image = data.siteUrl + picture(example.id,'assembly')
     // Хлебные крошки уже размечены microdata в Breadcrumbs — здесь только сам товар.
     const condition = { new: 'https://schema.org/NewCondition', used: 'https://schema.org/UsedCondition' }[product.condition as string]
     const properties = [...(product.gost ? [{ '@type': 'PropertyValue', name: 'ГОСТ', value: plainText(product.gost) }] : []), ...(product.specs ?? []).filter((spec) => !product.gost || plainText(spec.label).toLocaleLowerCase('ru') !== 'гост').map((spec) => ({ '@type': 'PropertyValue', name: plainText(spec.label), value: plainText(spec.value), ...(plainText(spec.unit) ? { unitText: plainText(spec.unit) } : {}) }))].filter((item) => item.name && item.value)

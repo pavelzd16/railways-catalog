@@ -23,6 +23,7 @@ import { productPath } from '@/shared/seo/route-data'
 import { FastenerProductTables } from './FastenerSelectionTables'
 import { findFastener } from '../model/crane-fastener-markings'
 import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
+import { ProductAssembly } from '@/pages/drawings/EngineeringLinks'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
@@ -175,6 +176,7 @@ export function ProductPage() {
           </div>
           <div className="grid items-start gap-8 lg:grid-cols-2">
             <section aria-labelledby="fastener-specs" className="min-w-0">
+              <ProductAssembly slug={product.slug} />
               <h2 id="fastener-specs" className="mb-4 text-2xl font-bold text-foreground">Характеристики</h2>
               <dl className="overflow-hidden rounded-lg border border-border bg-card">
                 {specRows.map((row) => (

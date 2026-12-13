@@ -5,6 +5,7 @@ import { Layout } from '@/widgets/Layout'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
 import { craneResult } from '@/features/connections/crane-options'
 import { craneShortcuts } from '@/entities/drawings/crane-mounts'
+import { guidePath } from '@/features/connections/guide'
 import { seriesNames } from '@/entities/drawings/international'
 import { drawings } from '@/entities/drawings/data'
 import { useBookmarks } from '@/entities/drawings/saved'
@@ -34,6 +35,7 @@ function Cover() {
       <div className="cover-links">
         <Link to="/chertezhi/uzel-kb65?vid=3d"><FiBox aria-hidden />Разобрать КБ-65</Link>
         <Link to={comparePath}><FiColumns aria-hidden />Сравнить профили</Link>
+        <Link to={guidePath}>Крепления и расчёт <FiArrowRight aria-hidden /></Link>
       </div>
     </div>
     <Link className="cover-image" tabIndex={-1} aria-hidden="true" to="/chertezhi/uzel-kb65?vid=3d">

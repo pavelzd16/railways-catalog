@@ -20,6 +20,7 @@ import { AdminPage } from './pages/admin'
 import { HomePage } from './pages/home/HomePage'
 import { PrivacyPage } from './pages/privacy/PrivacyPage'
 import { DrawingsPage, DrawingPage } from './pages/drawings/DrawingsPage'
+import { GuidesPage, GuidePage } from './pages/drawings/GuidesPage'
 import { FasteningAtlas } from './features/fastenings/FasteningAtlas'
 import { ComparisonPage } from './pages/drawings/ComparisonPage'
 import { CalculatorPage } from './pages/calculator/CalculatorPage'
@@ -81,6 +82,8 @@ export function App() {
         <Route path="/atlas" element={<FasteningAtlas />} />
         <Route path="/atlas/:type" element={<FasteningAtlas />} />
         <Route path="/chertezhi" element={<DrawingsPage />} />
+        <Route path="/chertezhi/krepleniya" element={<GuidesPage />} />
+        <Route path="/chertezhi/krepleniya/:profile" element={<GuidePage />} />
         <Route path="/chertezhi/sravnenie" element={<ComparisonPage />} />
         <Route path="/chertezhi/:slug" element={<DrawingPage />} />
         <Route path="/calculator" element={<CalculatorPage />} />
