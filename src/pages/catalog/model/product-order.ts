@@ -12,6 +12,14 @@ const saleUnits: Record<string, OrderUnit> = {
 }
 export const wholeUnits = (unit: OrderUnit) => unit === 'pc' || unit === 'kit' || unit === 'quantity'
 
+export function steppedQuantity(value: string, unit: OrderUnit, direction: 1 | -1) {
+  const current = Number(value.replace(',', '.'))
+  const increment = unit === 't' ? 0.1 : 1
+  if (direction < 0 && current > 0 && current <= increment) return value
+  const next = Math.round(((Number.isFinite(current) ? current : 0) + direction * increment) * 1e6) / 1e6
+  return String(next > 0 ? next : increment).replace('.', ',')
+}
+
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' })
 export const totalPrice = (cost: number | null) => cost === null ? 'По запросу' : 'от ' + money.format(cost)
 export const tons = (t: number) => t.toLocaleString('ru-RU', { maximumFractionDigits: t < 0.0001 ? 6 : 4 })
@@ -20,7 +28,8 @@ export function orderOptions(product: ProductDetailed, reference = false) {
   const rail = !reference && isRailProduct(product)
   // «Комплект или метр» нельзя умножать как цену комплекта. Саму ставку из каталога сохраняем.
   const statedUnit = plainText(product.specs?.find(s => /единица/i.test(s.label))?.value)
-  const priceUnit = reference || /\sили\s|\//i.test(statedUnit) ? '' : priceUnitLabel(product.specs)
+  const priceUnit = reference || /\sили\s|\//i.test(statedUnit) ? ''
+    : /^компл\.?$/i.test(statedUnit) ? 'за комплект' : priceUnitLabel(product.specs)
   const saleUnit = saleUnits[priceUnit] ?? 'quantity'
   const price = !reference && product.price && Number.isFinite(product.price) && product.price > 0 ? product.price : null
   const conversion = price && priceUnit ? productPriceConversion(product) : null
@@ -70,8 +79,18 @@ export function calculateOrder(options: ReturnType<typeof orderOptions>, need: N
   if (options.sizes.length) {
     const size = options.sizes.find(s => s.m === length)
     if (!size || !(size.m > 0) || !['m', 'pc', 't'].includes(unit)) return invalid('Уточните длину и единицу ввода.')
-    batch = railBatch({ m: size.m, price: null }, options.kgPerM, unit as Unit, raw)
+    // У Р43 длиной 12,5 м масса 559 312,5 г. Учёт в целых граммах до
+    // умножения завышает массу партии и может оставить заказ без одного рельса.
+    const mg = Math.round(size.m * options.kgPerM * 1e6)
+    if (!Number.isSafeInteger(mg) || mg <= 0) return invalid('Проверьте массу рельса.')
+    const requestedMg = unit === 't' ? Math.round(amount * 1e6) * 1000 : 0
+    const piece = { m: size.m, price: null }
+    batch = unit === 't'
+      ? railBatch(piece, options.kgPerM, 'pc', String(Math.ceil(requestedMg / mg)))
+      : railBatch(piece, options.kgPerM, unit as Unit, raw)
     if (!batch) return invalid('Проверьте объём партии.')
+    batch.t = batch.pc * mg / 1e9
+    if (unit === 't') batch.extra = (batch.pc * mg - requestedMg) / 1e9
     cost = batch.cost = batchCost(size.price, batch.pc)
     const warning = size.estimated ? ' Длина расчётная, уточните фактическую длину.' : ''
     lines.push(`Предварительный расчёт — ${numberRu(batch.pc)} шт. по ${numberRu(batch.length)} м, всего ${numberRu(batch.m)} м, около ${tons(batch.t)} т.${warning}`)

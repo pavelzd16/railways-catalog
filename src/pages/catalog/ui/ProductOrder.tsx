@@ -8,7 +8,7 @@ import { PriceNote } from '@/shared/ui/PriceNote'
 import { PriceSwitch } from '@/widgets/price-switch/PriceSwitch'
 import { VolumeTiers } from '@/widgets/volume-tiers/VolumeTiers'
 import {
-  calculateOrder, displayedQuantity, orderOptions, tons, totalPrice, unitLabels, wholeUnits,
+  calculateOrder, displayedQuantity, orderOptions, steppedQuantity, tons, totalPrice, unitLabels, wholeUnits,
   type Need, type OrderUnit,
 } from '../model/product-order'
 import { numberRu } from '../model/r65-selection'
@@ -29,10 +29,8 @@ export function useProductOrder(product: ProductDetailed, reference: boolean) {
     setNeed({ unit, raw })
   }
   function step(direction: 1 | -1) {
-    const current = Number(value.replace(',', '.'))
-    const increment = unit === 't' ? 0.1 : 1
-    const next = Math.round(((Number.isFinite(current) ? current : 0) + direction * increment) * 1e6) / 1e6
-    changeValue(String(Math.max(increment, next)).replace('.', ','))
+    const next = steppedQuantity(value, unit, direction)
+    if (next !== value) changeValue(next)
   }
   return { ...result, options, length, setLength, unit, need, value, changeUnit, changeValue, step }
 }

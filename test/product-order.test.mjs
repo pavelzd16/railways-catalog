@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { calculateOrder, displayedQuantity, orderOptions } from '../src/pages/catalog/model/product-order.ts'
+import { calculateOrder, displayedQuantity, orderOptions, steppedQuantity } from '../src/pages/catalog/model/product-order.ts'
 
 const by = value => ({ label: 'Единица измерения', value })
 const rail = {
@@ -41,6 +41,38 @@ test('Границы партии, обратимое отображение и 
   const expensive = orderOptions({ ...rail, price: 50000000 })
   assert.equal(calculateOrder(expensive, { raw: '9999999', unit: 'pc' }).valid, false)
   assert.equal(calculateOrder(options, need, 0).valid, false)
+})
+
+test('Р43 — массу 12,5 м не округляем до граммов до подбора целой партии', () => {
+  const options = orderOptions({
+    title: 'Рудничные рельсы Р43', categorySlug: 'zheleznodorozhnye-relsy', price: 144820.65,
+    specs: [by('тонна'), { label: 'Масса 1 м', value: '44,745 кг' }, { label: 'Мерная длина', value: '12,5 и 25 м' }],
+  })
+  const result = calculateOrder(options, { raw: '73,27', unit: 't' }, 12.5)
+  assert.equal(result.batch.pc, 132)
+  assert.equal(result.batch.t, 73.82925)
+  assert.equal(result.batch.extra, 0.55925)
+  assert.equal(result.cost, 10692000)
+  assert.equal(calculateOrder(options, { raw: '131', unit: 'pc' }, 12.5).batch.t, 73.2699375)
+  assert.equal(calculateOrder(options, { raw: '1,118625', unit: 't' }, 12.5).batch.pc, 2)
+})
+
+test('Минус не повышает допустимую дробную потребность меньше шага', () => {
+  assert.equal(steppedQuantity('0,05', 't', -1), '0,05')
+  assert.equal(steppedQuantity('0,2', 'm', -1), '0,2')
+  assert.equal(steppedQuantity('1,2', 'kg', -1), '0,2')
+  assert.equal(steppedQuantity('0,15', 't', -1), '0,05')
+  assert.equal(steppedQuantity('1', 'pc', -1), '1')
+})
+
+test('TM-1016 — сокращённая единица комплекта остаётся в расчёте и заявке без цены', () => {
+  for (const label of ['компл', 'компл.']) {
+    const options = orderOptions({ title: 'Ремкомплект РК1 для домкрата ДГП12-200', price: null, specs: [by(label)] })
+    const result = calculateOrder(options, { raw: '2', unit: options.unit })
+    assert.equal(result.summary, '2 компл. · По запросу')
+    assert.deepEqual(result.lines, ['Потребность — 2 компл.'])
+    assert.equal(calculateOrder(options, { raw: '1,5', unit: options.unit }).valid, false)
+  }
 })
 
 test('Длина исполнения, расчётная длина и единица продажи других товаров', () => {
