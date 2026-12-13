@@ -10,6 +10,7 @@ import {
   FiPause,
   FiPhoneCall,
   FiPlay,
+  FiShuffle,
   FiShield,
   FiVolume2,
   FiVolumeX,
@@ -21,6 +22,7 @@ import {
   NEDELYA,
   HZ,
   KREYSERSKAYA,
+  MASLO,
   PROEZD,
   ZVONOK,
   POVOROT,
@@ -31,6 +33,7 @@ import {
   RAZGON,
   SCHIT_KOFE,
   KOMANDY,
+  deystvie,
   imyaIgroka,
   mnozhitel,
   novayaIgra,
@@ -64,7 +67,6 @@ const klavishi: Record<string, Komanda> = {
 const znaki: Partial<Record<Signal, string>> = {
   kofe: `Кофе! Непробиваемый щит на ${SCHIT_KOFE} с`,
   udar: 'Удар! −1 жизнь',
-  maslo: 'Масло! Занос',
   obgon: 'Перелёт +120',
   schit: 'Щит включён',
   zashchita: 'Удар отражён',
@@ -74,13 +76,14 @@ const znaki: Partial<Record<Signal, string>> = {
   krylya: 'Полёт · 5 с',
   vyezd: 'Пробка позади!',
 }
-const klavishiPodpis = [
-  ['levo', '←', 'Влево'],
-  ['pravo', '→', 'Вправо'],
-  ['tormoz', '↓', 'Тормоз'],
-  ['gaz', '↑', 'Газ'],
-  ['pryzhok', 'Пробел', 'Прыжок'],
-] as const
+const pult = {
+  levo: ['←', 'Влево', FiArrowLeft],
+  pravo: ['→', 'Вправо', FiArrowRight],
+  tormoz: ['↓', 'Тормоз', FiShield],
+  gaz: ['↑', 'Газ', FiZap],
+  pryzhok: ['Пробел', 'Прыжок', FiChevronsUp],
+} as const
+const knopki = Object.keys(pult) as Komanda[]
 
 function pokazateli(g: Igra) {
   const speed = skorost(g)
@@ -111,6 +114,7 @@ function pokazateli(g: Igra) {
     trafik: g.kadr >= TRAFIK && g.kadr < TRAFIK + 3 * HZ,
     timer: Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0'),
     kofe: Math.ceil(g.kofe / HZ),
+    maslo: Math.ceil(g.maslo / HZ),
     schitKofe: Math.ceil(schitKofe(g) / HZ),
     seriya: mnozhitel(g),
     prolety: g.prolety,
@@ -404,11 +408,17 @@ export function DorogaIgra() {
         while (delta >= 1 / HZ && !g.konec) {
           delta -= 1 / HZ
           const byloKofe = g.kofe
+          const byloMaslo = g.maslo
           shag(g, signal)
           if (!g.konec && (g.kadr % (30 * HZ) === 0 || reys.current.inputs.length >= 400)) {
             zapomnit(reys.current, g.kadr)
           }
-          if (g.kadr % 5 === 0 || (byloKofe !== g.kofe && g.kofe % HZ === 0)) setSchet(pokazateli(g))
+          if (
+            g.kadr % 5 === 0 ||
+            (byloKofe !== g.kofe && g.kofe % HZ === 0) ||
+            (byloMaslo !== g.maslo && g.maslo % HZ === 0)
+          )
+            setSchet(pokazateli(g))
           if (g.kadr === doKadrov) setPodskazka('')
         }
         pokazat()
@@ -617,6 +627,13 @@ export function DorogaIgra() {
                     {soobshchenie(schet, podskazka, signalBonus)}
                   </div>
                   {zvonit && <Zvonok />}
+                  {!!schet.maslo && (
+                    <div className="reys-maslo" role="status">
+                      <FiShuffle aria-hidden />
+                      Масло! Руль наоборот
+                      <b>{schet.maslo} с</b>
+                    </div>
+                  )}
                   {schet.probka?.otkryto && <Proezd p={schet.probka} />}
                 </>
               )}
@@ -629,7 +646,7 @@ export function DorogaIgra() {
               <p>
                 {schet.probka
                   ? 'Найдите единственный въезд и пройдите четыре поворота по зелёным стрелкам. Работают только кнопки «Влево» и «Вправо».'
-                  : 'Объезжайте препятствия или прыгайте. Масло замедляет, удар отнимает жизнь.'}
+                  : `Объезжайте препятствия или прыгайте. Масло замедляет машину и меняет местами «Влево» и «Вправо» на ${MASLO} секунд. Удар отнимает жизнь.`}
               </p>
               <button type="button" className="reys-glavnaya" onClick={prodolzhit}>
                 <FiPlay />
@@ -670,34 +687,28 @@ export function DorogaIgra() {
         </div>
         {upravlenie ? (
           <div className="reys-pult">
-            {klavishiPodpis.map(([k, key, text]) => (
-              <button
-                type="button"
-                key={k}
-                className={'reys-' + k}
-                disabled={
-                  !edem ||
-                  (!!schet.probka && (!schet.probka.otkryto || (k !== 'levo' && k !== 'pravo'))) ||
-                  (k === 'pryzhok' && !!(schet.gotov || schet.krylya))
-                }
-                aria-label={text}
-                onClick={() => komandovat(k)}
-              >
-                {k === 'levo' ? (
-                  <FiArrowLeft />
-                ) : k === 'pravo' ? (
-                  <FiArrowRight />
-                ) : k === 'pryzhok' ? (
-                  <FiChevronsUp />
-                ) : k === 'gaz' ? (
-                  <FiZap />
-                ) : (
-                  <FiShield />
-                )}
-                <span>{k === 'pryzhok' && schet.gotov ? schet.gotov + ' с' : text}</span>
-                <kbd>{key}</kbd>
-              </button>
-            ))}
+            {knopki.map((k) => {
+              const action = deystvie(k, schet.maslo)
+              const [, text, Icon] = pult[action]
+              return (
+                <button
+                  type="button"
+                  key={k}
+                  className={'reys-' + k + (action !== k ? ' reys-naoborot' : '')}
+                  disabled={
+                    !edem ||
+                    (!!schet.probka && (!schet.probka.otkryto || (k !== 'levo' && k !== 'pravo'))) ||
+                    (k === 'pryzhok' && !!(schet.gotov || schet.krylya))
+                  }
+                  aria-label={text}
+                  onClick={() => komandovat(k)}
+                >
+                  <Icon aria-hidden />
+                  <span>{k === 'pryzhok' && schet.gotov ? schet.gotov + ' с' : text}</span>
+                  <kbd>{pult[k][0]}</kbd>
+                </button>
+              )
+            })}
           </div>
         ) : (
           <ul className="reys-bonusy">
