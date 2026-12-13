@@ -55,6 +55,49 @@ jobs:
           script: |
             set -e
             cd ${{ secrets.DEPLOY_PATH }}
+            # Только первый запуск после сбоя #49042732635. Список проверен в GHCR,
+            # две последние успешные сборки и образы с тегами не входят в очистку.
+            if [ '${{ github.event.before }}' = 'bcc8ae111d0371518c87a4b2341ffd88a801275b' ] && [ '${{ github.run_attempt }}' = '1' ]; then
+              available_kb() {
+                df -Pk /var/lib/containerd | awk 'NR == 2 {print $4}'
+              }
+              release_cache() {
+                free=$(available_kb)
+                [ -n "$free" ] && [ "$free" -lt 2097152 ] || return 0
+                for digest in "$@"; do
+                  image=sha256:$digest
+                  id=$(docker image inspect --format '{{.Id}}' "$image" 2>/dev/null) || continue
+                  [ "$id" = "$image" ] || continue
+                  tags=$(docker image inspect --format '{{len .RepoTags}}' "$image") || return 1
+                  [ "$tags" = 0 ] || return 0
+                  used=$(docker ps -aq --filter "ancestor=$image") || return 1
+                  [ -z "$used" ] || return 0
+                  docker image rm --no-prune "$image"
+                  return 0
+                done
+                return 0
+              }
+              echo "Available before (KiB): $(available_kb)"
+              # Frontend CD 49033733079
+              release_cache 2550c827be94679ca80299133f4d23de3ae781fdeadad5b396203b0855c07f5d 08fe62546ba576b4d3811b9e6d04ac6ce94a017c10d15e1bf6ee17c0ed815b61 6f5bda2dda69ead51f42b715d4cd4286699ccdd3b949be630dc1bcce9e1d442b
+              # Frontend CD 49034559529
+              release_cache 4a5e9b043782cfae3ac3ee56b5557d7e198969ac1f85f4c727e1b3d097c72bb8 685c349322f8aae7b9c10c105bdec2e0c057e703b8309a1975d22612d9a37faf e47c11d836f8122a4c5a46a6db3173af7b42d75dd08f1f231345b96958d04cc3
+              # Frontend CD 49035598431
+              release_cache 8a4524ec51c73ff35b863f4892f4598de37d54d2f7767d6b5982e4f8089c5d98 681dcccccdb31d4ee87ab3561b9556810f4a8ae118c6ffc7a7f5309bba507944 e0916ad9353b5fe757176d95f4083e060097fbfaacb0ed579aa009955df3e818
+              # Frontend CD 49036644042
+              release_cache f9291190dc25cc6644c6194de2eabc43778b6d6b306b79e57d90fcd870f982f7 d88a80fd267122e8097eb58f6692e6e11557ecb7c26a1946e73b856684e1b61f a4ce62ce9733cb6ec58c616900fb7c8798e9fa20d92762884065e0ccf67bb025
+              # Frontend CD 49037766110
+              release_cache f3c8372d02718b16f48445909c16b93f986059b2b084c885a10a77eb59187ca2 12471a8ea3fe3627a156edbab4f08ef3e9104bd6e53ea92917a4a91478823557 3e90d720a55cc753c0f68deaa99e6248ddaa70f9e5c3e95d66f39bc37bd812e7
+              # Frontend CD 49039470334
+              release_cache 2ef1f40ac11e1b218e564a576ae58fae91a0f4b4fadb96f2dcd9727182542e74 4055a63929dfcb625ba907578104b980749cd37d475d72000be7efd091426372 8ef7794966a68e62b7806cb21205f13100a63b642fe404eea28cf29bf80daaae
+              # Frontend CD 49039787510
+              release_cache 6a3bf032f01cb7516e7fae1413127057baeaa378bee2b1bb651c36d1600b20d9 0ae72d3044d30bdd5891125fcfdc71f3cc8c37efdad5c4a822d20d7f574e140a fb87f99bea0b161f9ec6350d75dc6b7bc3730b6db98d02b75227a6b643ef53e5
+              # Frontend CD 49040411657
+              release_cache 1b9fe6c2782b492c4621d6c69d27f16628916e2891cda57ed3eb9cd1b8c5ccfb 018a3e68cb229a90e8cb78a0b2e930e2418fdec15a9b376a3e731f0981e9ccaa 5e23f79e1d6759234f495ef3ee92e5c474cb7746e88ec44817dc0a9bf7bf0137
+              # Frontend CD 49040645603
+              release_cache 1ef29d388a1b97108c25258704b6a7333813b9bd174eb4cb463a61bcf875643c be135a44d3e2374aaf48b75cc988a25763d932c3616d90bfdc080d19febc7a65 8893875e360fd300159bc06da9378b00b0b58afbb2e0eb389259cd3dc5261541
+              echo "Available after (KiB): $(available_kb)"
+            fi
             # Тянем только образ фронтенда. Раньше здесь стоял `docker compose pull`,
             # который заодно тянул postgres с Docker Hub. Тот упирался в лимит
             # обращений (429) и обрывал загрузку до того, как скачивался нужный
