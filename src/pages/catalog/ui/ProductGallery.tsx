@@ -1,75 +1,76 @@
-import { useState } from 'react'
-import { productSheets } from '@/entities/drawings/bindings'
-import { filePath } from '@/entities/drawings/library'
+import { lazy, Suspense, useState } from 'react'
+import { FiBox, FiImage, FiPenTool } from 'react-icons/fi'
+import { productSheets, type ProductSheet } from '@/entities/drawings/bindings'
+import { hasModel } from '@/entities/drawings/library'
 import { SheetTabs, Viewer } from '@/entities/drawings/Viewer'
 import type { Product } from '@/entities/product/model/types'
 import { getImageUrl } from '@/shared/lib/product-helpers'
-import { ProductImage } from '@/shared/ui/ProductImage'
+import { PhotoViewer } from './product-media/PhotoViewer'
+
+const ProductModel = lazy(() => import('./product-media/ProductModel').catch(() => ({
+  default: () => <p role="status">Не удалось загрузить модель. Откройте чертёж или обновите страницу.</p>,
+})))
+
+const modes = [
+  { id: 'photo', label: 'Фото', Icon: FiImage },
+  { id: 'drawing', label: 'Чертёж', Icon: FiPenTool },
+  { id: 'model', label: '3D-модель', Icon: FiBox },
+] as const
+
+function Drawings({ views, index, select }: {
+  views: ProductSheet[]
+  index: number
+  select: (next: number) => void
+}) {
+  const { drawing, sheet, hint } = views[index]
+  return (
+    <div className="flex min-w-0 flex-col [&_.sheet-canvas]:mb-0!">
+      {views.length > 1 && <SheetTabs labels={views.map(view => view.label)} index={index} select={select} />}
+      <Viewer key={sheet.id} drawing={drawing} sheet={sheet} compact />
+      {hint && <p className="mt-2 text-sm text-muted-foreground">{hint}</p>}
+    </div>
+  )
+}
+
+export function ProductDrawingPreview({ product }: { product: Product }) {
+  const views = productSheets(product)
+  const [index, setIndex] = useState(0)
+  if (!views.length) return null
+  return (
+    <div role="group" aria-label="Чертёж товара">
+      <Drawings views={views} index={index} select={setIndex} />
+    </div>
+  )
+}
 
 export function ProductGallery({ product }: { product: Product }) {
-  const { images, title } = product
+  const images = [...new Set(product.images.map(getImageUrl).filter(Boolean))]
   const views = productSheets(product)
-  const main = views[0]
-  const tabs = views.map(v => v.label)
-  if (images.length) tabs.unshift('Фотографии')
   const [photo, setPhoto] = useState(0)
-  const [view, setView] = useState(0)
-  const current = views[images.length ? view - 1 : view]
+  const [index, setIndex] = useState(0)
+  const [mode, setMode] = useState<typeof modes[number]['id']>(images.length || !views.length ? 'photo' : 'drawing')
+  const view = views[index]
+  const available = modes.filter(({ id }) => id === 'photo' ? images.length > 0 : view && (id === 'drawing' || hasModel(view.drawing)))
 
   return (
-    <div className="flex flex-col" role="group" aria-label="Галерея товара">
-      {current ? (
-        <Viewer key={current.sheet.id} drawing={current.drawing} sheet={current.sheet} compact />
-      ) : (
-        <div className="mb-4 aspect-4/3 overflow-hidden rounded-xl border border-border bg-white">
-          <ProductImage
-            src={getImageUrl(images[photo] || images[0] || '')}
-            alt={title}
-            sizes="(min-width: 1024px) 600px, calc(100vw - 34px)"
-            className="h-full w-full object-contain"
-            fallbackClassName="h-full w-full"
-            iconClassName="h-24 w-24"
-          />
-        </div>
+    <div className="flex min-w-0 flex-col min-[781px]:grow" role="group" aria-label="Галерея товара">
+      {mode === 'photo' && <PhotoViewer product={product} images={images} index={photo} setIndex={setPhoto} />}
+      {mode === 'drawing' && <Drawings views={views} index={index} select={setIndex} />}
+      {mode === 'model' && (
+        <Suspense fallback={<p role="status" className="grid min-h-80 place-items-center">Загрузка модели…</p>}>
+          <ProductModel view={view} />
+        </Suspense>
       )}
-      {tabs.length > 1 && <SheetTabs labels={tabs} index={view} select={setView} />}
-      {(images.length > 1 || (main && images.length > 0)) && (
-        <div role="group" aria-label="Миниатюры" className={main
-          ? 'flex flex-wrap items-start gap-1 pb-1 sm:gap-2'
-          : 'flex gap-2 overflow-x-auto pb-1'}>
-          {images.map((image, index) => (
-            <button
-              key={`${image}-${index}`}
-              type="button"
-              onClick={() => { setPhoto(index); setView(0) }}
-              aria-pressed={!current && photo === index}
-              className={`${main ? 'aspect-square min-w-12 max-w-20 flex-1' : 'size-20 shrink-0'} overflow-hidden rounded-lg border-2 border-transparent bg-white transition-colors hover:border-primary aria-pressed:border-primary`}
-            >
-              <ProductImage
-                src={getImageUrl(image)}
-                alt={`${title}, фото ${index + 1}`}
-                sizes="80px"
-                className="h-full w-full object-contain"
-                fallbackClassName="h-full w-full"
-                iconClassName="h-8 w-8"
-              />
+      {available.length > 1 && (
+        <div className="mt-2.5 flex gap-1.5 sm:mt-3.5 sm:gap-2.5 print:hidden" role="group" aria-label="Вид товара">
+          {available.map(({ id, label, Icon }) => (
+            <button type="button" key={id} onClick={() => setMode(id)} aria-label={label} aria-pressed={mode === id}
+              className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-border text-xs font-semibold hover:border-accent aria-pressed:border-accent aria-pressed:bg-orange-50/70 aria-pressed:text-primary min-[500px]:min-h-11 min-[500px]:flex-row min-[500px]:gap-2 min-[500px]:text-sm">
+              <Icon aria-hidden size={17} />{label}
             </button>
           ))}
-          {main && (
-            <button
-              type="button"
-              onClick={() => setView(1)}
-              aria-pressed={!!current}
-              aria-label={`Чертёж — ${main.drawing.heading}`}
-              className="flex aspect-square min-w-14 max-w-20 flex-1 flex-col overflow-hidden rounded-lg border-2 border-border bg-white text-xs font-semibold text-primary transition-colors hover:border-primary aria-pressed:border-primary"
-            >
-              <img src={filePath(main.sheet.id)} alt={`${main.drawing.heading} · ${main.sheet.label}`} className="min-h-0 w-full flex-1 object-contain" />
-              <span className="bg-muted py-0.5">Чертёж</span>
-            </button>
-          )}
         </div>
       )}
-      {current?.hint && <p className="mt-2 text-sm text-muted-foreground">{current.hint}</p>}
     </div>
   )
 }

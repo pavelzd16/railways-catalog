@@ -1,0 +1,23 @@
+import type { ProductSheet } from '@/entities/drawings/bindings'
+import { mainSizes, modelSizes, thumbnail } from '@/entities/drawings/explore'
+import { filePath } from '@/entities/drawings/library'
+import { Model } from '@/entities/drawings/Model'
+
+export default function ProductModel({ view }: { view: ProductSheet }) {
+  const { drawing, sheet: selected } = view
+  // У вида подошвы и исполнения под сварку собственный PDF, но общая модель профиля.
+  const sheet = drawing.family ? drawing.sheets[0] : selected
+  const note = drawing.parts
+    ? 'Выберите деталь или её название. Ползунок раздвигает детали. Форма и расстояния условные.'
+    : drawing.family
+      ? 'Фрагмент без сверления. Длина выбрана для показа сечения. Скругления и переходы упрощены.'
+      : 'Модель показана упрощённо. Размеры и исполнение сверьте по чертежу.'
+
+  return (
+    <Model key={sheet.id} file={sheet.id} src={filePath(sheet.id, 'glb')}
+      pdf={filePath(selected.id, 'pdf')} pdfId={selected.id} poster={thumbnail(sheet.id)}
+      code={drawing.code} parts={drawing.parts} note={note}
+      sizes={mainSizes(drawing, sheet)} rulers={modelSizes(drawing, sheet)}
+    />
+  )
+}
