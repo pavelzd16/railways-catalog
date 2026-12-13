@@ -1,6 +1,6 @@
 // src/shared/ui/RequestFormModal.tsx
-import { useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { FiUpload, FiX } from 'react-icons/fi'
+import { useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
+import { FiSend, FiUpload, FiX } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 import { Dialog } from './Dialog'
 import { Input } from './Input'
@@ -34,6 +34,12 @@ interface RequestFormModalProps {
   submitLabel?: string
   attachments?: boolean
   fastenerRequest?: { marking: string; profile?: never } | { profile: string; marking?: never }
+  /** Заявка из карточки. Текст и его черновики принадлежат расчёту на странице товара. */
+  order?: {
+    message: string
+    editor: (disabled: boolean) => ReactNode
+    onSuccess: () => void
+  }
 }
 
 export function RequestFormModal({
@@ -49,6 +55,7 @@ export function RequestFormModal({
   submitLabel,
   attachments = true,
   fastenerRequest,
+  order,
 }: RequestFormModalProps) {
   const id = useId()
   const formRef = useRef<HTMLFormElement>(null)
@@ -66,6 +73,8 @@ export function RequestFormModal({
   const [requestFile, setRequestFile] = useState<UploadedFile | null>(null)
   const [partnerMapFile, setPartnerMapFile] = useState<UploadedFile | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const pending = useRef(false)
+  const nameRequired = !fastenerRequest && !order
 
   const handleFileChange = (
     e: ChangeEvent<HTMLInputElement>,
@@ -110,17 +119,19 @@ export function RequestFormModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    if (pending.current) return
 
-    const validation = validateRequestContact(formData, { nameRequired: !fastenerRequest })
+    const validation = validateRequestContact(formData, { nameRequired })
     setErrors(validation)
+    setSubmitError('')
     if (Object.keys(validation).length) {
-      if (validation.email) setDetailsOpen(true)
+      if (validation.email && !order) setDetailsOpen(true)
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
 
+    pending.current = true
     setIsSubmitting(true)
-    setSubmitError('')
 
     try {
       const dto: CreateRequestDto = {
@@ -139,7 +150,7 @@ export function RequestFormModal({
         fastenerRequest.marking && `Маркировка — ${fastenerRequest.marking}`,
         fastenerRequest.profile && `Профиль рельса — ${fastenerRequest.profile}`,
       ].filter(Boolean).join('\n')
-      const message = [requestContext, formData.comment.trim()].filter(Boolean).join('\n\n')
+      const message = order?.message ?? [requestContext, formData.comment.trim()].filter(Boolean).join('\n\n')
       if (message) {
         dto.comment = message
       }
@@ -165,6 +176,7 @@ export function RequestFormModal({
       }
       resetForm()
       setErrors({})
+      order?.onSuccess()
       onOpenChange(false)
     } catch (err: any) {
       const message =
@@ -174,16 +186,18 @@ export function RequestFormModal({
 
       const errors = Array.isArray(message) ? message : [message]
       setSubmitError(errors.join('. '))
+      if (order) requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[role="alert"]')?.focus())
       errors.forEach((error: string) => {
         toast.error(error)
       })
     } finally {
+      pending.current = false
       setIsSubmitting(false)
     }
   }
 
   const nameField = <FormField
-    label={fastenerRequest ? 'Имя' : 'Имя или организация *'}
+    label={nameRequired ? 'Имя или организация *' : 'Имя'}
     htmlFor={`${id}-name`}
     error={errors.name}
     messageId={`${id}-name-error`}
@@ -195,15 +209,15 @@ export function RequestFormModal({
       maxLength={120}
       aria-invalid={Boolean(errors.name)}
       aria-describedby={errors.name ? `${id}-name-error` : undefined}
-      placeholder="Как к вам обращаться"
+      placeholder={order ? 'Ваше имя' : 'Как к вам обращаться'}
       value={formData.name}
       onChange={event => setFormData({ ...formData, name: event.target.value })}
-      required={!fastenerRequest}
+      required={nameRequired}
       disabled={isSubmitting}
     />
   </FormField>
 
-  const emailField = <FormField label="Электронная почта" htmlFor={`${id}-email`} error={errors.email} messageId={`${id}-email-error`}>
+  const emailField = <FormField label={order ? 'Почта' : 'Электронная почта'} htmlFor={`${id}-email`} error={errors.email} messageId={`${id}-email-error`}>
     <Input
       id={`${id}-email`}
       name="email"
@@ -211,9 +225,23 @@ export function RequestFormModal({
       aria-invalid={Boolean(errors.email)}
       aria-describedby={errors.email ? `${id}-email-error` : undefined}
       type="email"
-      placeholder="Email"
+      placeholder={order ? 'mail@example.ru' : 'Email'}
       value={formData.email}
       onChange={event => setFormData({ ...formData, email: event.target.value })}
+      disabled={isSubmitting}
+    />
+  </FormField>
+
+  const phoneField = <FormField label={fastenerRequest ? 'Телефон (обязательно)' : 'Телефон *'} htmlFor={`${id}-phone`} error={errors.phone} messageId={`${id}-phone-error`}>
+    <PhoneInput
+      id={`${id}-phone`}
+      name="phone"
+      autoComplete="tel"
+      aria-invalid={Boolean(errors.phone)}
+      aria-describedby={errors.phone ? `${id}-phone-error` : undefined}
+      value={formData.phone}
+      onChange={(value) => setFormData({ ...formData, phone: value })}
+      required
       disabled={isSubmitting}
     />
   </FormField>
@@ -221,38 +249,29 @@ export function RequestFormModal({
   return (
     <Dialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={order && isSubmitting ? () => {} : onOpenChange}
       title={title}
       description={description}
-      className="max-w-lg"
+      className={order ? 'max-w-[646px]! [overflow-wrap:anywhere] [&_h2]:text-2xl! [&_h2]:font-bold!' : 'max-w-lg'}
     >
       <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
         {productName && <p className="rounded-lg bg-muted p-3 text-sm font-semibold">{productName}</p>}
-        {!fastenerRequest && <>
+        {order ? <>
+          {order.editor(isSubmitting)}
+          <div className="grid gap-3 sm:grid-cols-[1fr_1.16fr_1.16fr] [&>div]:min-w-0 [&_label]:block [&_input]:h-11 [&_input]:bg-background! [&_input]:px-3! [&_input]:text-base! [&_input[aria-invalid=true]]:border-primary">
+            {nameField}{phoneField}{emailField}
+          </div>
+        </> : fastenerRequest ? <>{phoneField}{nameField}{emailField}</> : <>
           <p className="text-xs text-muted-foreground">* Обязательные поля</p>
-          {nameField}
+          {nameField}{phoneField}
         </>}
 
-        <FormField label={fastenerRequest ? 'Телефон (обязательно)' : 'Телефон *'} htmlFor={`${id}-phone`} error={errors.phone} messageId={`${id}-phone-error`}>
-          <PhoneInput
-            id={`${id}-phone`}
-            name="phone"
-            autoComplete="tel"
-            aria-invalid={Boolean(errors.phone)}
-            aria-describedby={errors.phone ? `${id}-phone-error` : undefined}
-            value={formData.phone}
-            onChange={(value) => setFormData({ ...formData, phone: value })}
-            required
-            disabled={isSubmitting}
-          />
-        </FormField>
-
-        {fastenerRequest ? <>{nameField}{emailField}</> : <details open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)} className="rounded-lg border border-border p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-primary">{callback ? 'Добавить комментарий' : attachments ? 'Добавить почту, комментарий или документы' : 'Добавить почту или комментарий'} <span className="font-normal text-muted-foreground">(необязательно)</span></summary>
+        {!fastenerRequest && (!order || attachments) && <details open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)} className={order ? '' : 'rounded-lg border border-border p-3'}>
+          <summary className="cursor-pointer text-sm font-semibold text-primary">{order ? 'Прикрепить документы' : callback ? 'Добавить комментарий' : attachments ? 'Добавить почту, комментарий или документы' : 'Добавить почту или комментарий'} <span className="font-normal text-muted-foreground">(необязательно)</span></summary>
           <div className="mt-4 space-y-4">
-            {!callback && emailField}
+            {!order && !callback && emailField}
 
-            <FormField label="Комментарий" htmlFor={`${id}-comment`}>
+            {!order && <FormField label="Комментарий" htmlFor={`${id}-comment`}>
               <Textarea
                 id={`${id}-comment`}
                 name="comment"
@@ -266,7 +285,7 @@ export function RequestFormModal({
                 onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
                 disabled={isSubmitting}
               />
-            </FormField>
+            </FormField>}
 
             {!callback && attachments && (
             <div className="space-y-3">
@@ -359,13 +378,13 @@ export function RequestFormModal({
         </div>
         {errors.policyAccepted && <p id={`${id}-policy-error`} className="text-xs text-primary">{errors.policyAccepted}</p>}
         {Object.keys(errors).length > 0 && <p role="alert" className="text-sm text-primary">Проверьте отмеченные поля.</p>}
-        {submitError && <p role="alert" className="text-sm text-primary">{submitError}</p>}
+        {submitError && <p role="alert" tabIndex={-1} className="text-sm text-primary">{submitError}</p>}
 
         <Button
           type="submit"
           variant="primary"
           size="md"
-          className="w-full"
+          className={order ? 'flex! w-full sm:ml-auto sm:w-auto' : 'w-full'}
           disabled={isSubmitting}
         >
           {isSubmitting
@@ -373,6 +392,7 @@ export function RequestFormModal({
             : submitLabel ?? (callback
               ? 'Заказать звонок'
               : 'Отправить заявку')}
+          {order && <FiSend aria-hidden />}
         </Button>
       </form>
     </Dialog>
