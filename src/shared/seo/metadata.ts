@@ -17,6 +17,7 @@ export type Metadata = { title: string; description: string; socialDescription: 
 // Title и description страниц, услуг, каталога и товаров — из таблицы мета-тегов (meta-traer.ts, meta-tovary.ts).
 // Ниже — запасные шаблоны в том же стиле: для корзины и для того, что появится на сайте позже таблицы.
 const pages: Record<string, MetaPair> = {
+  '/postavki': ['Наши поставки — рельсы, шпалы и скрепления | ПроРельс', 'Фотографии отгрузок материалов для железнодорожных путей со складов ПроРельса в Зеленодольске и Екатеринбурге.'],
   [productionPath]: ['Наше производство — изделия для железнодорожных и крановых путей | ПроРельс', 'Изготовление термостыков, упоров, планок, крюков, болтов и деталей по чертежам. Подготовка рельсов по размерам заказчика. Соберите заявку на расчёт партии.'],
   [R65_PATH]: ['Рельсы Р65 новые и старогодные — цены за тонну и штуку | ПроРельс', 'Сравните исполнения Р65 по состоянию, длине, цене и наличию. Рассчитайте число рельсов, массу и стоимость партии, посмотрите чертёж профиля и оба ГОСТа.'],
   [newsPath]: ['Новости #ПроРельсы | ПроРельс', 'Новости железнодорожной отрасли, трамвайных и крановых путей. Строительство, ремонт, производство рельсов и изменения нормативов с датами и источниками.'],
@@ -46,6 +47,7 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
   let noindex = data.status >= 400 || path === '/cart' || path.startsWith('/admin') || !isKnownPath(path)
   const jsonLd: Record<string, unknown>[] = []
   let image = `${data.siteUrl}/logo.png`
+  if (path === '/postavki' && data.status === 200) image = `${data.siteUrl}/photo/warehouse/16.jpg`
   if (path.startsWith('/admin')) [title, description] = ['Управление сайтом | ПроРельс', 'Вход в панель управления ПроРельс.']
   const drawing = findDrawing(path)
   const direction = findProduction(path)

@@ -112,11 +112,16 @@ export function AboutPage() {
               </div>
             ))}
           </div>
-          <p className="mt-6 text-muted-foreground">
-            Мы также работаем с древесиной и её обработкой, в том числе с
-            продукцией, предназначенной для эксплуатации в условиях повышенных
-            нагрузок и воздействия окружающей среды.
-          </p>
+          <div className="mt-6 grid items-start justify-items-start gap-4 md:grid-cols-2">
+            <p className="text-muted-foreground">
+              Мы также работаем с древесиной и её обработкой, в том числе с
+              продукцией, предназначенной для эксплуатации в условиях повышенных
+              нагрузок и воздействия окружающей среды.
+            </p>
+            <Link to="/postavki" className="inline-flex rounded-lg border border-border px-4 py-3 font-semibold hover:border-primary">
+              Наши поставки →
+            </Link>
+          </div>
         </div>
 
         <TextSection title="Поставка без лишних сложностей" paragraphs={SUPPLY_PARAGRAPHS} />

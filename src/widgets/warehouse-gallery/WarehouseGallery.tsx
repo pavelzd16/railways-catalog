@@ -136,7 +136,7 @@ function PhotoGrid({ photos, onSelect }: {
   onSelect: (photo: GalleryPhoto) => void
 }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+    <ul className={`grid grid-cols-2 gap-3 ${photos.length === 4 ? '' : 'md:grid-cols-3'} lg:grid-cols-4`}>
       {photos.map((photo) => (
         <li key={photo.src} className="aspect-[4/3]">
           <button

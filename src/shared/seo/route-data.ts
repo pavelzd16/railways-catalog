@@ -131,5 +131,5 @@ export function isKnownPath(pathname: string): boolean {
   if (pathname === newsPath || findNews(pathname)) return true
   if (fasteningAt(pathname)) return true
   if (pathname === libraryPath || pathname === comparePath || findDrawing(pathname)) return true
-  return !!detailRoute(pathname) || !!catalogSelection(pathname) || ['/', '/catalog', '/prays', '/services', '/about', '/contacts', '/delivery', '/calculator', '/faq', '/stati', '/normativ', '/privacy', '/cart', '/admin'].includes(pathname) || pathname.startsWith('/admin/')
+  return !!detailRoute(pathname) || !!catalogSelection(pathname) || ['/', '/catalog', '/prays', '/services', '/about', '/postavki', '/contacts', '/delivery', '/calculator', '/faq', '/stati', '/normativ', '/privacy', '/cart', '/admin'].includes(pathname) || pathname.startsWith('/admin/')
 }
