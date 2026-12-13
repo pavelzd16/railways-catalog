@@ -158,6 +158,23 @@ test('coffee stacks with the ramp up to ×4, refreshes without stacking twice an
   assert.equal(skorost(g), 34)
 })
 
+test('one in three wing pickups remains across weeks, including the opening row', () => {
+  for (const seed of [0, 8, 42, 999, 0xffffffff]) {
+    const g = novayaIgra(seed)
+    let wings = 0
+    for (let week = 0; week < 20; week++) {
+      wings += g.plan.filter((p) => p.vid === 'krylya').length
+      assert.equal(wings, Math.floor(g.nomerKrylev / 3))
+      if (!week) assert.equal(g.plan.find((p) => p.km === 101 * KM_NA_EDINICU && p.polosa === 1).vid, 'moneta')
+      g.plan = []
+      g.kadr = week < 4 ? TRAFIK : VTOROY_RAZGON + HZ * 40
+      g.km = g.weeks * NEDELYA - SUTKI
+      shag(g)
+    }
+    assert.ok(wings > 10)
+  }
+})
+
 test('jumps need recharging, flight clears obstacles and shield absorbs one crash', () => {
   const g = novayaIgra(8)
   g.plan = []
@@ -204,10 +221,54 @@ test('braking cancels turbo, magnet reaches other lanes, steering stays within b
   assert.ok(g.tormoz > 0)
   for (let i = 0; i < 5; i++) upravlyat(g, 'levo')
   proehat(g, 20)
-  assert.equal(g.polosa, 0)
+  assert.equal(g.polosa, 2)
   for (let i = 0; i < 5; i++) upravlyat(g, 'pravo')
   proehat(g, 30)
-  assert.equal(g.polosa, 2)
+  assert.equal(g.polosa, 0)
+})
+
+test('oil reverses only steering for exactly five seconds of driving', () => {
+  const g = novayaIgra(8)
+  vzyat(g, 'maslo')
+  assert.equal(g.maslo, 5 * HZ)
+  upravlyat(g, 'levo')
+  assert.equal(g.cel, 2)
+  upravlyat(g, 'gaz')
+  assert.ok(g.gaz)
+  upravlyat(g, 'tormoz')
+  assert.ok(g.tormoz && !g.gaz)
+  upravlyat(g, 'pryzhok')
+  assert.ok(g.pryzhok)
+  proehat(g, 5 * HZ - 1)
+  assert.equal(g.maslo, 1)
+  upravlyat(g, 'pravo')
+  assert.equal(g.cel, 1)
+  shag(g)
+  assert.equal(g.maslo, 0)
+  upravlyat(g, 'pravo')
+  assert.equal(g.cel, 2)
+  upravlyat(g, 'levo')
+  assert.equal(g.cel, 1)
+})
+
+test('shield and flight avoid oil, a new unprotected skid restarts the timer', () => {
+  for (const vid of ['schit', 'kofe', 'krylya', 'pryzhok']) {
+    const g = novayaIgra(8)
+    if (vid === 'pryzhok') {
+      upravlyat(g, 'pryzhok')
+      proehat(g, 28)
+    } else vzyat(g, vid)
+    vzyat(g, 'maslo')
+    assert.equal(g.maslo, 0)
+  }
+  const g = novayaIgra(8)
+  vzyat(g, 'maslo')
+  proehat(g, 3 * HZ)
+  vzyat(g, 'maslo')
+  assert.equal(g.maslo, 5 * HZ)
+  upravlyat(g, 'levo')
+  assert.equal(g.cel, 2)
+  assert.equal(g.zhizni, 3)
 })
 
 test('display names are short, no HTML, links or phone numbers', () => {
@@ -489,8 +550,8 @@ test('wings and shielding cannot skip the opening, a blocked lane needs a correc
   assert.ok(g.konec)
 })
 
-test('a passive run matches server replay v6', () => {
+test('a passive run matches server replay v7', () => {
   const g = novayaIgra(42)
   proehat(g, 6000)
-  assert.deepEqual([g.kadr, g.zhizni, Math.floor(g.km), rezultat(g)], [1451, 0, 6608, 7983])
+  assert.deepEqual([g.kadr, g.zhizni, Math.floor(g.km), rezultat(g)], [1451, 0, 6608, 7908])
 })

@@ -142,6 +142,15 @@
 }
 .reys-pult button:hover { filter: brightness(1.2); }
 .reys-pult button:active { transform: translateY(2px); }
+.reys-maslo {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; padding: 4px 5px 4px 12px;
+  background: #101e2cf5; color: #ffda80; border: 1px solid #ffc151; border-radius: 20px;
+  font-size: clamp(12px, 1.15vw, 16px); font-weight: 700; white-space: nowrap; pointer-events: none;
+}
+.reys-maslo svg { font-size: 1.2em; }
+.reys-maslo b { padding: 2px 9px; border-radius: 15px; font-variant-numeric: tabular-nums; }
+.reys-maslo b, .reys-pult .reys-naoborot { background: #ffc151; color: #101e2c; border-color: #ffdf97; }
 .reys-pult .reys-gaz { color: #9ff7dc; }
 .reys-pult .reys-tormoz { color: #ffb4a4; }
 .reys-pult .reys-pryzhok { background: var(--mandarin); color: #13202e; border-color: #ffae67; }
