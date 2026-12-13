@@ -11,9 +11,10 @@ import { formatWait, getLoginError, readLoginCooldown, saveLoginCooldown, type L
 export function AdminLoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const from =
-    (location.state as { from?: { pathname: string } })?.from?.pathname ||
-    '/admin'
+  const previous = (location.state as { from?: { pathname: string; search?: string } })?.from
+  const from = previous?.pathname.startsWith('/admin/')
+    ? { pathname: previous.pathname, search: previous.search }
+    : '/admin'
 
   const [cooldown, setCooldown] = useState<LoginCooldown | null>(readLoginCooldown)
   const [now, setNow] = useState(Date.now)

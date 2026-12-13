@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { FiBarChart2, FiBookOpen, FiBox, FiMenu, FiShoppingCart, FiTool, FiInbox, FiSettings, FiX } from 'react-icons/fi'
+import { FiBarChart2, FiBookOpen, FiBox, FiMenu, FiMessageSquare, FiShoppingCart, FiTool, FiInbox, FiSettings, FiX } from 'react-icons/fi'
 import { cn } from '@/shared/lib/cn'
 
 export function AdminSidebar() {
@@ -14,6 +14,7 @@ export function AdminSidebar() {
     { to: '/admin/articles', label: 'Статьи', icon: FiBookOpen },
     { to: '/admin/requests', label: 'Заявки', icon: FiInbox },
     { to: '/admin/chats', label: 'Чаты', icon: FiInbox },
+    { to: '/admin/news-comments', label: 'Комментарии', icon: FiMessageSquare },
     { to: '/admin/orders', label: 'Заказы', icon: FiShoppingCart },
     { to: '/admin/settings', label: 'Настройки', icon: FiSettings },
   ]
