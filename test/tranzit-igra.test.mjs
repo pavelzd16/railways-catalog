@@ -7,6 +7,8 @@ import {
   HZ,
   KM_NA_EDINICU,
   MAKS_SKOROST,
+  MAKS_GAZ,
+  KREYSERSKAYA,
   OBGON,
   PROBKA,
   PROEZD,
@@ -158,11 +160,14 @@ test('coffee stacks with the ramp up to ×4, refreshes without stacking twice an
   assert.equal(skorost(g), 34)
 })
 
-test('one in three wing pickups remains across weeks, including the opening row', () => {
+test('one in three shield and wing pickups remains across weeks, including the opening row', () => {
   for (const seed of [0, 8, 42, 999, 0xffffffff]) {
     const g = novayaIgra(seed)
-    let wings = 0
+    let wings = 0,
+      shields = 0
     for (let week = 0; week < 20; week++) {
+      shields += g.plan.filter((p) => p.vid === 'schit').length
+      assert.equal(shields, Math.floor(g.nomerSchitov / 3))
       wings += g.plan.filter((p) => p.vid === 'krylya').length
       assert.equal(wings, Math.floor(g.nomerKrylev / 3))
       if (!week) assert.equal(g.plan.find((p) => p.km === 101 * KM_NA_EDINICU && p.polosa === 1).vid, 'moneta')
@@ -171,7 +176,7 @@ test('one in three wing pickups remains across weeks, including the opening row'
       g.km = g.weeks * NEDELYA - SUTKI
       shag(g)
     }
-    assert.ok(wings > 10)
+    assert.ok(wings > 10 && shields > 10)
   }
 })
 
@@ -286,7 +291,7 @@ test('display names are short, no HTML, links or phone numbers', () => {
     assert.equal(imyaIgroka(name), '')
 })
 
-test('coffee, turbo and gas share a hard ×4 ceiling, with no delay when braking', () => {
+test('without manual throttle coffee and turbo share a hard ×4 ceiling, with no delay when braking', () => {
   const g = novayaIgra(2)
   g.kadr = 40 * HZ
   g.plan = []
@@ -295,7 +300,6 @@ test('coffee, turbo and gas share a hard ×4 ceiling, with no delay when braking
   vzyat(g, 'kofe')
   assert.equal(MAKS_SKOROST, 68)
   assert.equal(skorost(g), MAKS_SKOROST)
-  upravlyat(g, 'gaz')
   vzyat(g, 'nitro')
   for (let i = 0; i < 2 * HZ; i++) {
     const km = g.km
@@ -435,7 +439,6 @@ test('the 4:00 ramp raises cruising speed and the hard cap smoothly, once, over 
   }
   assert.equal(skorost(g), 136)
   g.nitro = 180
-  upravlyat(g, 'gaz')
   proehat(g, 2 * HZ)
   assert.equal(skorost(g), 136)
   upravlyat(g, 'tormoz')
@@ -550,8 +553,120 @@ test('wings and shielding cannot skip the opening, a blocked lane needs a correc
   assert.ok(g.konec)
 })
 
-test('a passive run matches server replay v8', () => {
+test('a passive run matches server replay v9', () => {
   const g = novayaIgra(42)
   proehat(g, 6000)
-  assert.deepEqual([g.kadr, g.zhizni, Math.floor(g.km), rezultat(g)], [1451, 0, 6608, 7908])
+  assert.deepEqual([g.kadr, g.zhizni, Math.floor(g.km), rezultat(g)], [1290, 0, 5616, 6841])
+})
+
+test('holding forward reaches ×15, coasts for 30 s from any speed and never stacks past the limit', () => {
+  for (const hold of [2, 15, 20]) {
+    const g = novayaIgra(1)
+    Object.assign(g, { kadr: 45 * HZ, baza: 17, plan: [], weeks: 100 })
+    upravlyat(g, 'gaz')
+    proehat(g, hold * HZ)
+    const peak = skorost(g)
+    assert.ok(peak > 34)
+    assert.equal(peak === 15 * KREYSERSKAYA, hold >= 15)
+    if (hold >= 15) {
+      vzyat(g, 'kofe')
+      vzyat(g, 'nitro')
+      assert.equal(skorost(g), MAKS_GAZ)
+      g.kofe = g.nitro = 0
+    }
+    upravlyat(g, 'otpustit')
+    assert.equal(skorost(g), peak)
+    for (let i = 1; i <= 30 * HZ; i++) {
+      const before = skorost(g)
+      shag(g)
+      assert.ok(skorost(g) < before)
+      assert.ok(Math.abs(skorost(g) - (34 + (peak - 34) * (1 - i / (30 * HZ)))) < 1e-8)
+    }
+    assert.equal(g.nakat, 0)
+    assert.equal(skorost(g), 34)
+  }
+})
+
+test('coasting can be interrupted by another press, brake, unprotected hit or jam', () => {
+  const g = novayaIgra(21)
+  Object.assign(g, { kadr: 50 * HZ, plan: [], weeks: 100 })
+  upravlyat(g, 'gaz')
+  proehat(g, 6 * HZ)
+  upravlyat(g, 'otpustit')
+  proehat(g, 2 * HZ)
+  const v = skorost(g)
+  upravlyat(g, 'gaz')
+  shag(g)
+  assert.ok(skorost(g) > v && g.nakat === 0)
+  upravlyat(g, 'tormoz')
+  assert.equal(g.pedal, 0)
+  upravlyat(g, 'gaz')
+  proehat(g, HZ)
+  vzyat(g, 'avto')
+  assert.equal(g.pedal, 0)
+  proehat(g, 3 * HZ)
+  assert.ok(g.pedal > 0)
+  g.kadr = PROBKA - 1
+  shag(g)
+  assert.ok(g.probka && !g.gaz && !g.pedal)
+})
+
+test('at ×15 rows leave at least 600 ms to steer even with moving traffic', () => {
+  for (const seed of [1, 2, 42, 123456]) {
+    const g = novayaIgra(seed)
+    Object.assign(g, { kadr: 181 * HZ, pedal: 15 * HZ, gaz: 1 })
+    let last = -100,
+      row = -1,
+      count = 0
+    for (let n = 0; n < 40 * HZ; n++) {
+      g.zashchita = 200
+      const near = g.plan.filter((p) => pregrada(p.vid) && Math.abs(poziciya(g, p) - g.km) < 6 * KM_NA_EDINICU)
+      shag(g)
+      assert.equal(skorost(g), 255)
+      for (const p of near) {
+        if (g.plan.includes(p) || p.km === row) continue
+        assert.ok(g.kadr - last >= 0.6 * HZ)
+        last = g.kadr
+        row = p.km
+        count++
+      }
+    }
+    assert.ok(count >= 35)
+  }
+})
+
+test('right lane charges once per sign regardless of shield, three consecutive detours pay 300', () => {
+  const g = novayaIgra(9)
+  Object.assign(g, { plan: [], weeks: 500, schit: true })
+  const cross = (time, lane, amount, streak) => {
+    proehat(g, (time - 3) * HZ - g.kadr)
+    assert.equal(g.punkt.proezd, time * HZ)
+    const before = g.ochki
+    g.polosa = g.cel = lane
+    proehat(g, 3 * HZ - 1)
+    assert.equal(g.ochki, before)
+    shag(g)
+    assert.equal(g.ochki, before + amount)
+    assert.equal(g.punkt.itog, amount)
+    assert.equal(g.obezdy, streak)
+    proehat(g, 2 * HZ)
+    assert.equal(g.ochki, before + amount)
+    assert.equal(g.punkt, null)
+  }
+  cross(20, 2, -200, 0)
+  cross(44, 2, -100, 0)
+  cross(68, 2, -100, 0)
+  cross(92, 1, 0, 1)
+  cross(116, 2, -100, 0)
+  // Пропускаем легковушку под защитой, не меняя полосу.
+  g.zashchita = 10 * HZ
+  cross(140, 0, 0, 1)
+  cross(164, 1, 0, 2)
+  cross(188, 1, 300, 0)
+  assert.equal(g.rashody, 500)
+  assert.equal(g.ochki, -200)
+  assert.equal(g.zhizni, 3)
+  assert.equal(g.schit, true)
+  proehat(g, 234 * HZ - g.kadr)
+  assert.ok(g.manevr && !g.punkt)
 })

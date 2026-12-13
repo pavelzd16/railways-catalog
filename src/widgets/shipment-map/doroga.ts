@@ -1,5 +1,6 @@
 import {
   KM_NA_EDINICU,
+  PREDUPREZHDENIE,
   HZ,
   PROEZD,
   ZVONOK,
@@ -13,7 +14,7 @@ import {
   type Igra,
   type Predmet,
 } from './model/igra.ts'
-import { gruzovik, krug, kupe, pereliv, poligon, predmet, ten } from './risunok'
+import { gruzovik, krug, kupe, pereliv, poligon, predmet, ten, post } from './risunok'
 
 type C = CanvasRenderingContext2D
 const fon = [
@@ -288,6 +289,8 @@ export function risovat(c: C, g: Igra, w: number, h: number, vhod = false, spoko
   const t = (d: number) => 27 / (27 + d)
   const size = Math.min(half * 0.0039, h * 0.00216)
   const p = palitry[g.den]
+  // На большой скорости видим дальше по трассе, оставляя время на перестроение.
+  const masshtab = !g.probka && g.pedal ? Math.max(1, skorost(g) / 86) : 1
   const put = g.km / KM_NA_EDINICU
   c.save()
   if (g.udar && !spokoyno) c.translate(g.udar * 0.09 * Math.cos(ts * 2), 0)
@@ -377,13 +380,29 @@ export function risovat(c: C, g: Igra, w: number, h: number, vhod = false, spoko
       c.fillRect(xx - r, Y - 8 * r, 2 * r, 2 * r)
     }
   }
+  if (g.punkt && g.kadr <= g.punkt.proezd) {
+    const dolya = (g.punkt.proezd - g.kadr) / PREDUPREZHDENIE
+    const v = 0.18 + 0.82 * (1 - dolya) ** 1.6
+    const opasno = Math.round(g.polosa) === 2
+    band(0.35, 0.94, v, 1.3, opasno ? '#ff542938' : '#ffb32127')
+    band(0.35, 0.94, v, v + 0.026, opasno ? '#ff5a37' : '#ffbb43')
+    for (let j = 0; j < 4; j++) {
+      const l = 0.36 + j * 0.15
+      band(l, l + 0.071, v, v + 0.026, '#fff2c6')
+    }
+    c.save()
+    c.translate(x(v) + half * v * 1.25, y(v))
+    c.scale(v * size * 1.45, v * size * 1.45)
+    post(c, g.punkt.tip)
+    c.restore()
+  }
   const items = vhod ? demo : g.probka ? [] : g.plan
   if (g.probka) zator(c, g, half, size, x, y, t)
   const obgon = legkovaya(g)
   for (let i = items.length - 1; i >= 0; i--) {
     const item = items[i]
     if (dorogaSvobodna(g) && item.vid !== 'kofe') continue
-    const d = vhod ? item.km : (poziciya(g, item) - g.km) / KM_NA_EDINICU
+    const d = vhod ? item.km : (poziciya(g, item) - g.km) / KM_NA_EDINICU / masshtab
     if (d > 155 || d < 0) continue
     const v = t(d)
     c.save()

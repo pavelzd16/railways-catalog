@@ -154,6 +154,70 @@ export const bonusInfo = {
   remont: ['#23c891', 'Ремонт', 'Вернёт одну жизнь'],
 } as const
 
+// Обочина трассы. Ориентир виден и без текста над дорогой.
+export function post(c: C, tip: number) {
+  const dark = '#13253c',
+    white = '#fdf7df'
+  ten(c, 0, 0, 60, 10)
+  if (tip === 0) {
+    // Инспектор в светоотражающем жилете.
+    for (const x of [-15, 4]) {
+      blok(c, dark, x, -45, 12, 44, 4)
+      blok(c, '#09131d', x - 4, -9, 16, 10, 3)
+    }
+    blok(c, '#21508a', -24, -85, 50, 45, 9)
+    blok(c, '#d4f743', -19, -86, 38, 43, 5)
+    blok(c, white, -19, -59, 38, 6)
+    blok(c, white, -19, -71, 38, 4)
+    poligon(c, dark, -11, -87, 0, -66, 12, -87)
+    krug(c, '#ffb881', 0, -99, 16)
+    blok(c, dark, -17, -103, 34, 6, 2)
+    blok(c, '#244674', -23, -121, 46, 16, 5)
+    blok(c, white, -21, -113, 42, 4)
+    blok(c, dark, -21, -108, 38, 5, 3)
+    krug(c, '#ffcc42', -2, -112, 5)
+    poligon(c, '#21508a', -18, -83, -48, -74, -46, -62, -16, -69)
+    blok(c, white, -51, -102, 6, 40, 2)
+    krug(c, white, -48, -103, 17)
+    krug(c, '#e84435', -48, -103, 12)
+    krug(c, '#ffbd91', -47, -70, 7)
+    return
+  }
+  const color = tip === 1 ? '#207bde' : '#f36428'
+  blok(c, dark, -68, -92, 136, 92, 4)
+  blok(c, '#b3c5cd', -61, -67, 122, 67)
+  blok(c, '#415468', -51, -60, 102, 60)
+  for (let i = 1; i <= 5; i++) blok(c, '#7896a8', -51, -60 + 5 * i, 102, 2)
+  blok(c, dark, -51, -32, 102, 32)
+  blok(c, color, -74, -103, 148, 34, 4)
+  blok(c, white, -74, -72, 148, 4)
+  c.fillStyle = white
+  c.font = '900 22px Arial'
+  c.textAlign = 'center'
+  c.fillText(tip === 1 ? 'СЕРВИС' : 'ШИНКА', 0, -79)
+  if (tip === 1) {
+    blok(c, '#ffb225', -34, -37, 68, 31, 9)
+    blok(c, '#16364c', -28, -33, 56, 13, 4)
+    blok(c, '#ff8b25', -40, -22, 80, 18, 4)
+    for (const x of [-30, 30]) {
+      krug(c, white, x, -14, 5)
+      blok(c, dark, x - 6, -6, 12, 7, 2)
+    }
+  } else {
+    for (let i = 0; i < 3; i++) {
+      blok(c, '#172335', -45, -16 - i * 15, 60, 16, 5)
+      blok(c, '#42556b', -42, -15 - i * 15, 54, 3, 2)
+    }
+    for (const [r, col] of [
+      [27, '#0e1b2b'],
+      [17, '#dadfe2'],
+      [12, '#637784'],
+      [5, white],
+    ] as const)
+      krug(c, col, 22, -26, r)
+  }
+}
+
 function stopOgni(c: C) {
   c.save()
   c.shadowBlur = 14

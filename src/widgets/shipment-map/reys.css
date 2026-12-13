@@ -155,7 +155,30 @@
 .reys-maslo svg { font-size: 1.2em; }
 .reys-maslo b { padding: 2px 9px; border-radius: 15px; font-variant-numeric: tabular-nums; }
 .reys-maslo b, .reys-pult .reys-naoborot { background: #ffc151; color: #101e2c; border-color: #ffdf97; }
-.reys-pult .reys-gaz { color: #9ff7dc; }
+.reys-pult .reys-gaz {
+  color: #9ff7dc; position: relative; overflow: hidden; touch-action: none;
+  white-space: nowrap; -webkit-touch-callout: none;
+}
+.reys-pult .reys-gaz[aria-pressed=true] { border-color: #73ffc5; background: #126050; color: white; }
+.reys-gaz i { position: absolute; bottom: 0; left: 0; height: 4px; background: #73ffc5; }
+.reys-punkt {
+  position: absolute; top: 89px; right: 16px; pointer-events: none;
+  display: grid; align-items: center; gap: 1px 9px; padding: 8px 13px;
+  background: #0a1c30f5; color: #85ffcd; border: 1px solid currentColor;
+  border-radius: 12px; box-shadow: 0 4px 12px #06132550;
+  font: 700 15px/1.26 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums;
+}
+.reys-punkt svg { grid-area: 1 / 1 / 3 / 2; font-size: 23px; }
+.reys-punkt svg ~ * { grid-column: 2; }
+.reys-punkt span { color: #fff; font-size: .9em; }
+.reys-platno { color: #ffc383; background: #531d0bf5; }
+@media(max-width:900px) {
+  .reys-punkt { right: 8px; top: 83px; font-size: 13px; padding: 5px 9px; }
+}
+@media(max-width:649px) {
+  .reys-punkt { top: 97px; font-size: 12px; padding: 4px 8px; gap: 0 6px; border-radius: 9px; }
+  .reys-punkt svg { font-size: 17px; }
+}
 .reys-pult .reys-tormoz { color: #ffb4a4; }
 .reys-pult .reys-pryzhok { background: var(--mandarin); color: #13202e; border-color: #ffae67; }
 .reys-pult svg { font-size: 20px; stroke-width: 2.4; }
@@ -252,6 +275,10 @@
   .reys-servis { right: 3px; gap: 2px; }
   .reys-servis button { width: 33px; height: 33px; }
   .reys-hud b small { font-size: 8px; }
+}
+@media(max-height:650px) {
+  .reys-itog { gap: 6px; padding: 8px 12px; overflow-y: auto; justify-content: safe center; }
+  .reys-itog p { font-size: 13px; line-height: 1.3; }
 }
 @media(min-width:650px) and (max-width:760px) {
   .reys-vhod { background: #152534; display: block; }
