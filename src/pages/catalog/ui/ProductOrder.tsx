@@ -18,14 +18,16 @@ export function useProductOrder(product: ProductDetailed, reference: boolean) {
   const [length, selectLength] = useState(options.sizes[0]?.m)
   const [unit, setUnit] = useState<OrderUnit>(options.unit)
   const [need, setNeed] = useState<Need>({ unit, raw: options.sizes.length ? '111' : '1' })
-  const [stepStart, setStepStart] = useState<{ need: Need; value: string }>()
+  const [stepStart, setStepStart] = useState<{ need: Need; unit: OrderUnit; value: string }>()
   const result = calculateOrder(options, need, length)
   const value = displayedQuantity(need, unit, result.batch)
 
   function changeUnit(next: OrderUnit) {
     if (unit === next) return
-    setStepStart(undefined)
-    if (!result.valid) setNeed({ unit: next, raw: value })
+    if (!result.valid) {
+      setStepStart(undefined)
+      setNeed({ unit: next, raw: value })
+    }
     setUnit(next)
   }
   function setLength(next: number) {
@@ -41,12 +43,12 @@ export function useProductOrder(product: ProductDetailed, reference: boolean) {
     if (next === value) return
     // У Р43 один рельс весит 0,5593125 т. Возврат к показанным 0,559313 т
     // восстанавливает исходную потребность, а явный ввод такой массы требует двух рельсов.
-    if (stepStart?.value === next) {
+    if (stepStart?.unit === unit && stepStart.value === next) {
       setNeed(stepStart.need)
       setStepStart(undefined)
       return
     }
-    if (unit !== need.unit) setStepStart({ need, value })
+    if (unit !== need.unit) setStepStart({ need, unit, value })
     setNeed({ unit, raw: next })
   }
   return { ...result, options, length, setLength, unit, need, value, changeUnit, changeValue, step }
