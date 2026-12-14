@@ -19,12 +19,13 @@ const sections = ['', 'Профили', 'Подкладки', 'Узлы', 'На�
 const collections = [
   { id: 'Профили', title: 'Российские профили рельсов' },
   ...Object.entries(seriesNames).map(([id, name]) => ({ id, title: name + ' · ' + id })),
-  { id: 'S', title: 'Европейские рельсы серии S' },
+  { id: 'S', title: 'Европейские рельсы S и UIC' },
   { id: 'ASCE', title: 'Лёгкие рельсы ASCE' },
   { id: 'Special', title: 'Крановые рельсы MRS125 и CR100' },
   ...sections.slice(2).map(id => ({ id, title: id === 'Отверстия' ? 'Болтовые отверстия' : id === 'Узлы' ? 'Узлы скреплений' : id })),
 ]
-const filters = [['', 'Все профили'], ['gost', 'Российские'], ['world', 'Зарубежные'], ['A', 'A · Европа'], ['CR', 'CR · США'], ['QU', 'QU · Китай'], ['S', 'S · Европа'], ['ASCE', 'ASCE'], ['Special', 'MRS125 и CR100']]
+const filters = [['', 'Все профили'], ['gost', 'Российские'], ['world', 'Зарубежные'], ['A', 'A · Европа'], ['CR', 'CR · США'], ['QU', 'QU · Китай'], ['S', 'S и UIC · Европа'], ['ASCE', 'ASCE'], ['Special', 'MRS125 и CR100']]
+const collection = (d: Drawing) => d.series === 'UIC' ? 'S' : d.series ?? d.group
 const subscribe = () => () => {}
 const clearSizes = { h: '', b: '', k: '', tol: '' }
 
@@ -116,7 +117,7 @@ export function DrawingsPage() {
   }
   const pool = searchDrawings(query, '').filter(d => !bookmarks || saved.has(d.slug))
   const matches = pool.filter(d => (!section || d.group === section) && matchesSize(d, params) &&
-    (!series || (series === 'gost' ? !d.series : series === 'world' ? Boolean(d.series) : d.series === series)))
+    (!series || (series === 'gost' ? !d.series : series === 'world' ? Boolean(d.series) : collection(d) === series)))
   return <Layout>
     <div className="drawing-library container mx-auto px-4 pt-5 pb-20 lg:px-8">
       <Breadcrumbs items={trail} />
@@ -176,7 +177,7 @@ export function DrawingsPage() {
           sizing ? 'Увеличьте допустимое расхождение или оставьте один размер.' : 'Попробуйте другую марку или снимите фильтры.'}</p>
       </div>}
       {collections.map(({id,title}) => {
-        const items = matches.filter(d => (d.series ?? d.group) === id)
+        const items = matches.filter(d => collection(d) === id)
         if (!items.length) return null
         return <section key={id} className="drawing-block">
           <h2>{title} <small>{items.length}</small></h2>

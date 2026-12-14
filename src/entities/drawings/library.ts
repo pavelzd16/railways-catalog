@@ -43,7 +43,7 @@ export function searchDrawings(query: string, group: string) {
   return drawings.filter(d => {
     if (group && d.group !== group) return false
     // В запросе «S 20» части марки не должны по отдельности совпадать с годом или адресом.
-    if (/^(s\d+[a-z]?|\d+e\d+)$/.test(q)) return [d.code, ...(d.aliases ?? [])].some(label => normalize(label).startsWith(q))
+    if (/^((s|uic)\d+[a-z]?|\d+e\d+)$/.test(q)) return [d.code, ...(d.aliases ?? [])].some(label => normalize(label).startsWith(q))
     if (/^(?:у|п)[1-3]$/.test(q)) return craneKeywords(d.slug).some(name => normalize(name).endsWith(q))
     const values = [d.code, d.slug.replace(/^[^-]+-/, ''), ...(d.aliases ?? []), ...(d.series === 'CR' ? [d.code.slice(2) + ' CR'] : []), d.heading, d.standard, d.kind + d.code, d.group, d.family ?? '', d.subtitle, ...d.sheets.map(s => s.label), ...craneKeywords(d.slug)]
       .map(normalize)
@@ -77,7 +77,7 @@ export function catalogLink(d: Drawing) {
 }
 
 export function relatedDrawings(d: Drawing) {
-  if (d.series === 'S') return profiles.filter(p => p.series === 'S' && p !== d)
+  if (d.series === 'S' || d.series === 'UIC') return profiles.filter(p => (p.series === 'S' || p.series === 'UIC') && p !== d)
   if (d.parts) return drawings.filter(item => item !== d && (item.parts || item.slug === 'rels-r65' || (d.code === 'КБ-65' && item.slug === 'podkladka-kb65')))
   return drawings.filter(item => item !== d && (item.code === d.code ||
     (d.family ? item.family === d.family && item.series === d.series : item.group === d.group)))
@@ -85,9 +85,8 @@ export function relatedDrawings(d: Drawing) {
 
 export function comparisonLink(first: Drawing, second?: Drawing) {
   // У S41A и S49 совпадают ширина головки и подошвы, но различаются высота и шейка.
-  if (!second && (first.code === 'S41A' || first.code === 'S49')) {
-    second = profiles.find(p => p.code === (first.code === 'S49' ? 'S41A' : 'S49'))
-  }
+  const pairs: Record<string, string> = { S41A: 'S49', S49: 'S41A', S31: 'S30', UIC54: 'S49' }
+  if (!second && pairs[first.code]) second = profiles.find(p => p.code === pairs[first.code])
   const other = second ?? profiles.find(p => p !== first && p.family === first.family && p.series === first.series) ?? profiles.find(p => p !== first && p.family === first.family) ?? profiles[0]
   return comparePath + '?a=' + first.slug + '&b=' + other.slug
 }

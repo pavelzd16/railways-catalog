@@ -37,7 +37,7 @@ function arc(o, a, b) {
   })
 }
 
-// Серия S. Правая половина от поверхности катания до середины основания.
+// S и UIC. Правая половина от поверхности катания до середины основания.
 // Выноски привязываются к тем же дугам, по которым построены SVG и 3D.
 export function sSection(p, marks = {}) {
   const { code, k, b, s, h, depth, foot, top, fillet, crown, lip, toe, bottom, upper, lower, edge } = p
@@ -45,19 +45,19 @@ export function sSection(p, marks = {}) {
   const mid = part => part[Math.floor(part.length / 2)]
   const end = line(1, 0, b / 2)
   const side = line(1, 0, s / 2)
-  // У 49E1 ширина 67 задана на 14 мм ниже верха, боковые грани имеют наклон.
-  const tilt = code === 'S49' ? 1/17.2 : 0
-  const flank = line(1, tilt, k / 2 + tilt * (h - 14))
+  // У 49E1 и 54E1 ширина задана на определённом уровне наклонной грани.
+  const tilt = p.tilt ? 1/p.tilt : 0
+  const flank = line(1, tilt, k / 2 + tilt * (h - (p.topDepth ?? 0)))
   const under = line(code === 'S24' ? (depth - p.sideDepth) / (k / 2) : slope, -1, depth - h)
   const shelf = line(slope, 1, foot)
   let center = [0, h - crown], radius = crown
   const points = [[0, h]]
-  if (code === 'S49') {
+  if (p.shoulder) {
     const x = p.chord / 2
     const start = [x, center[1] + Math.sqrt(crown ** 2 - x ** 2)]
     points.push(...arc(center, points[0], start).slice(1))
     marks.crown = mid(points)
-    radius = 80
+    radius = p.shoulder
     center = along(start, center, radius)
   }
   const cap = circleLine(center, radius - top, offset(flank, top), 1)
@@ -65,24 +65,42 @@ export function sSection(p, marks = {}) {
   const rim = arc(cap, joint, contact(cap, flank, top))
   const face = arc(center, points.at(-1), joint)
   const cornerLip = corner(flank, under, lip)
-  marks[code === 'S49' ? 'shoulder' : 'crown'] = mid(face)
+  marks[p.shoulder ? 'shoulder' : 'crown'] = mid(face)
+  marks.joint = joint
   marks.rim = mid(rim)
   marks.lip = mid(cornerLip)
   points.push(...face.slice(1), ...rim.slice(1), ...cornerLip)
 
   // Закругление R у головки/подошвы касается дуги шейки изнутри.
-  function transition([r, y], face, direction) {
+  function transition([r, y], face, direction, rounding) {
     const o = [s / 2 + r, y]
-    const c = circleLine(o, r - fillet, offset(face, -fillet), direction)
+    const c = circleLine(o, r - rounding, offset(face, -rounding), direction)
     const touch = along(o, c, r)
-    const blend = arc(c, contact(c, face, -fillet), touch)
+    const blend = arc(c, contact(c, face, -rounding), touch)
     const web = arc(o, touch, [s / 2, y])
     marks[direction < 0 ? 'neck' : 'base'] = mid(blend)
     marks[direction < 0 ? 'upper' : 'lower'] = mid(web)
     return [...blend, ...web.slice(1)]
   }
-  const neck = upper ? transition(upper, under, -1) : corner(under, side, -fillet)
-  const base = lower ? transition(lower, shelf, 1).reverse() : corner(side, shelf, -fillet)
+  // 54E1. Две последовательно сопряжённые дуги R8 и R22 перед R508.
+  function doubleTransition([r, y], [second, rise]) {
+    const o = [s / 2 + r, y]
+    const c2 = [o[0] - Math.sqrt((r - second) ** 2 - rise ** 2), y + rise]
+    const c1 = circleLine(c2, second - fillet, offset(under, -fillet), -1)
+    const a = along(c2, c1, second)
+    const b = along(o, c2, r)
+    const small = arc(c1, contact(c1, under, -fillet), a)
+    const large = arc(c2, a, b)
+    const web = arc(o, b, [s / 2, y])
+    marks.neck = mid(small)
+    marks.secondary = mid(large)
+    marks.upper = mid(web)
+    return [...small, ...large.slice(1), ...web.slice(1)]
+  }
+  const neck = p.secondary ? doubleTransition(upper, p.secondary)
+    : upper ? transition(upper, under, -1, fillet) : corner(under, side, -fillet)
+  const baseRadius = p.baseRadius ?? fillet
+  const base = lower ? transition(lower, shelf, 1, baseRadius).reverse() : corner(side, shelf, -baseRadius)
   if (!upper) marks.neck = mid(neck)
   if (!lower) marks.base = mid(base)
   const halfway = (a,b) => add(a, add(b,a,-1), .5)
@@ -96,7 +114,7 @@ export function sSection(p, marks = {}) {
   } else if (p.outer) {
     const outer = 1 / p.outer
     shelfEnd = line(outer, 1, edge + outer * b / 2)
-    const blend = corner(shelf, shelfEnd, -40)
+    const blend = corner(shelf, shelfEnd, -(p.blend ?? 40))
     marks.blend = mid(blend)
     points.push(...blend)
   }

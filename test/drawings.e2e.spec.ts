@@ -47,7 +47,7 @@ test('на узком экране доступен справочник и вс
 
 test('серия CR, прокладки и возврат из карточки крепления к чертежу', async ({ page }) => {
   await page.goto('/chertezhi?series=world')
-  await expect(page.locator('.drawing-card')).toHaveCount(27)
+  await expect(page.locator('.drawing-card')).toHaveCount(29)
   await page.getByRole('button', { name: 'CR · США' }).click()
   await expect(page.locator('.drawing-card')).toHaveCount(5)
   await page.getByLabel('Поиск по чертежам').fill('MRS 51')
@@ -70,8 +70,8 @@ test('серия CR, прокладки и возврат из карточки 
 test('серия S на телефоне — поиск, размеры, крепления и сравнение', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/chertezhi?series=world')
-  await page.getByRole('button', { name: 'S · Европа', exact: true }).click()
-  await expect(page.locator('.drawing-card')).toHaveCount(6)
+  await page.getByRole('button', { name: 'S и UIC · Европа', exact: true }).click()
+  await expect(page.locator('.drawing-card')).toHaveCount(8)
   await page.getByLabel('Поиск по чертежам').fill('S41 A')
   await page.locator('.drawing-card').click()
   await expect(page.locator('h1')).toContainText('S41A')
@@ -91,6 +91,20 @@ test('серия S на телефоне — поиск, размеры, кре�
   await page.getByText('Сравнить профили', { exact: true }).click()
   await expect(page.getByLabel('Второй рельс')).toHaveValue('rels-s49')
   await expect(page.locator('.sheet-comparison')).toContainText('49,39')
+})
+
+test('детали шейки S31 и 54E1 открываются по обозначению профиля', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  for (const [q,code,value] of [['S 31','S31','32,8'],['54E1','UIC54','25,4']]) {
+    await page.goto('/chertezhi?series=S')
+    await page.getByLabel('Поиск по чертежам').fill(q)
+    await page.locator('.drawing-card').click()
+    await expect(page.locator('h1')).toContainText(code)
+    await page.getByRole('button', {name:'Шейка',exact:true}).click()
+    await expect(page.locator('.sheet-info')).toContainText(value)
+    await expect(page.locator('.sheet-tools .sheet-download')).toHaveAttribute('href','/drawings/rels-'+code.toLowerCase()+'-sheyka.pdf')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  }
 })
 
 test('на телефоне можно выбрать QU и проверить его условия монтажа', async ({ page }) => {

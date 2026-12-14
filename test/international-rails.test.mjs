@@ -51,30 +51,46 @@ test('сечения без обратных участков, габариты,
   }
 })
 
-test('серия S — номинальные размеры, масса, поиск по маркировке и профиль сечения', () => {
+const europeanProfiles = profiles.filter(p => p.series === 'S' || p.series === 'UIC')
+
+test('S и UIC — номинальные размеры, масса, поиск по маркировке и профиль сечения', () => {
   const expected = [
     ['S20', 'S 20', 100, 44, 82, 10, 19.84],
     ['S24', 'S-24', 115, 53, 90, 10, 24.43],
     ['S30', '30E1', 108, 60.3, 108, 12.3, 30.03],
+    ['S31', 'S 31', 125, 56, 106, 12, 31.57],
     ['S33', '33 Е1', 134, 58, 105, 11, 33.47],
     ['S41A', 'S41 A', 138, 67, 125, 12, 41.24],
     ['S49', '49E1', 149, 67, 125, 14, 49.39],
+    ['UIC54', '54 Е1', 159, 70, 140, 16, 54.77],
   ]
-  assert.deepEqual(profiles.filter(p => p.series === 'S').map(p => p.code), expected.map(([code]) => code))
+  assert.deepEqual(europeanProfiles.map(p => p.code), expected.map(([code]) => code))
   for (const [code, query, h, k, b, s, mass] of expected) {
     const d = railDrawing(code)
     assert.deepEqual(searchDrawings(query, 'Профили'), [d])
     assert.equal(d.mass, mass)
     assert.deepEqual(d.sheets[0].rows.slice(0, 4).map(([,v]) => v), [h,k,b,s].map(mm))
     const spec = specialSpecs.find(p => p.code === code)
-    const points = sSection(spec)
+    const marks = {}
+    const points = sSection(spec, marks)
+    if (spec.span) assert.equal((marks.joint[0]*2).toFixed(1), String(spec.span))
     let area = 0
+    let moment = 0
     for (let i = 1; i < points.length; i++) {
       const [x,y] = points[i-1], [u,v] = points[i]
       assert.ok(v <= y + 1e-6 && u >= -1e-6 && u <= b / 2 + 1e-6, code)
       area += u*y - x*v
+      moment += (y+v)*(u*y - x*v)/3
     }
-    assert.ok(Math.abs(area * .00785 / mass - 1) < .005, code)
+    if (code === 'S31') {
+      // Контроль опубликованной массы и расхождения с реконструкцией по номинальным размерам.
+      assert.equal((area * .00785).toFixed(2), '31.29')
+      assert.match(d.sheets[0].note, /31,57.*31,29/)
+      assert.match(d.sheets[3].note, /62,1 мм.*62 мм/)
+    } else {
+      assert.ok(Math.abs(area * .00785 / mass - 1) < .005, code)
+      if (spec.neutral) assert.ok(Math.abs(moment / area - spec.neutral) < .02, code)
+    }
     const svg = readFileSync('public/drawings/' + d.slug + '.svg', 'utf8')
     assert.doesNotMatch(svg, /NaN|Infinity|Wirth|voestalpine|ArcelorMittal/)
     for (const v of [h,k,b,s,spec.depth,spec.foot]) assert.ok(svg.includes('>' + mm(v) + '</text>'))
@@ -83,11 +99,19 @@ test('серия S — номинальные размеры, масса, пои
   assert.equal(railDrawing('41E1 (S41A/10)').code, 'S41A')
   assert.equal(railDrawing('S41'), undefined)
   assert.equal(railDrawing('40E1 (S41-R14)'), undefined)
+  assert.equal(railDrawing('54E1 (UIC54)'), railDrawing('UIC54'))
+  assert.deepEqual(searchDrawings('UIC 54', 'Профили'), [railDrawing('UIC54')])
+  for (const other of ['S54','54E2','54E3','UIC54 E']) {
+    assert.equal(railDrawing(other), undefined)
+    assert.deepEqual(searchDrawings(other, 'Профили'), [])
+  }
 })
 
-test('серия S — выноски на профиле, головке и подошве соответствуют таблицам', () => {
-  for (const d of profiles.filter(p => p.series === 'S')) {
-    assert.deepEqual(d.sheets.map(s => s.id), [d.slug, d.slug+'-golovka', d.slug+'-podoshva'])
+test('S и UIC — выноски на профиле, головке, подошве и шейке соответствуют таблицам', () => {
+  for (const d of europeanProfiles) {
+    const ids = [d.slug, d.slug+'-golovka', d.slug+'-podoshva']
+    if (!['S20','S24'].includes(d.code)) ids.push(d.slug+'-sheyka')
+    assert.deepEqual(d.sheets.map(s => s.id), ids)
     const [main,head,foot] = d.sheets
     const [h,k,b,s,depth,base,gap] = main.rows.map(([,v]) => Number(v.replace(',','.')))
     assert.ok(Math.abs(h-depth-base-gap) < 1e-6)
@@ -105,14 +129,18 @@ test('серия S — выноски на профиле, головке и п�
     }
   }
   const values = (code,i) => railDrawing(code).sheets[i].rows.map(([,v]) => v)
+  assert.deepEqual(values('S31',3), ['12','62,1','7','10','32,8','52,5'])
+  assert.deepEqual(values('UIC54',3), ['16','75,13','8','16','22','508','508','76,2','25,4','46','69,9'])
+  assert.ok(values('UIC54',1).includes('20,024') && values('UIC54',1).includes('1:20'))
+  assert.ok(values('S31',1).includes('60') && values('S31',2).includes('20'))
   assert.ok(values('S49',1).includes('15,267') && values('S49',1).includes('1:17,2'))
   assert.ok(values('S41A',2).includes('1:11,32') && values('S33',2).includes('1:13,67'))
   assert.ok(values('S24',2).includes('8,5') && values('S24',2).includes('13'))
   assert.ok(!railDrawing('S20').sheets[2].rows.some(([key]) => key.startsWith('Высота у края')))
 })
 
-test('52 точные маркировки связаны с 394 прижимами и 21 прокладкой без потери условий', () => {
-  assert.equal(railFitProfiles.filter(p => railDrawing(p.label)).length, 52)
+test('55 точных маркировок связаны с 395 прижимами и 21 прокладкой без потери условий', () => {
+  assert.equal(railFitProfiles.filter(p => railDrawing(p.label)).length, 55)
   for (const label of ['MRS87', 'MRS87A', 'MRS87A (PRI85R)', 'BS 105 A']) assert.equal(railDrawing(label), undefined)
   const items = new Set()
   for (const d of profiles.filter(p => p.series)) {
@@ -129,6 +157,6 @@ test('52 точные маркировки связаны с 394 прижима�
       }
     }
   }
-  assert.equal([...items].filter(i => i.type !== 'pad').length, 394)
+  assert.equal([...items].filter(i => i.type !== 'pad').length, 395)
   assert.equal([...items].filter(i => i.type === 'pad').length, 21)
 })

@@ -25,7 +25,7 @@ test('основные размеры всех моделей соответст
       }
     }
   }
-  assert.equal(count, 85)
+  assert.equal(count, 87)
   const sizes = id => {
     const d = drawings.find(item => item.slug === id)
     return mainSizes(d, d.sheets[0]).rows
@@ -51,7 +51,7 @@ test('поиск по размерам различает точное совп�
 
 test('на каждое исполнение есть превью и лист, у сечений единый масштаб', () => {
   const assets = drawings.flatMap(d => d.family ? [d.slug] : d.sheets.map(s => s.id))
-  assert.equal(modelCount(drawings),85)
+  assert.equal(modelCount(drawings),87)
   for(const id of [...assets,'hero']) {
     const file = readFileSync('public'+thumbnail(id))
     assert.equal(file.toString('ascii',8,12),'WEBP')
@@ -66,7 +66,7 @@ test('на каждое исполнение есть превью и лист, 
     assert.equal(size.horizontal,d.sheets[0].rows[2][1])
   }
   const variants = drawings.map(weldedSheet).filter(Boolean)
-  assert.equal(drawings.flatMap(d=>d.sheets).length + variants.length,124)
+  assert.equal(drawings.flatMap(d=>d.sheets).length + variants.length,136)
   for (const sheet of variants) {
     assert.ok(sheet.more.every(([label])=>!label.includes('отверсти')))
     assert.doesNotMatch(readFileSync('public/drawings/'+sheet.id+'.svg','utf8'),/data-layer="holes"/)
