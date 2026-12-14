@@ -8,6 +8,12 @@ import { railFitProfiles } from './crane-fastener-profile-fit.ts'
 const index = new Map<string, Drawing>()
 for (const d of [...internationalDrawings, ...specialDrawings.filter(p => p.series)]) {
   const labels = [d.code]
+  if (d.series === 'S' && d.aliases?.length) {
+    const [en] = d.aliases
+    labels.push(en, en + d.code)
+    // У S41A скругление R10. Маркировки S41 без индекса и S41-R14 сюда не относятся.
+    if (d.code === 'S41A') labels.push('41E1 (S41-R10)', '41E1 (S41A/10)')
+  }
   if (d.series === 'CR') {
     const number = d.code.slice(2)
     const mrs = d.aliases![0]

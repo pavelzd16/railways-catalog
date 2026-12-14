@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { section } from './rail-section.mjs'
+import { section, sSection } from './rail-section.mjs'
 
 // Координаты в мм от левой грани подошвы, высота от плоскости опирания.
 // Ненормируемые сопряжения упрощены. Контур служит только для визуализации.
@@ -38,12 +38,12 @@ export async function shapeFor(p) {
     const svg = await readFile('public/drawings/rels-' + p.id.replace('rp','r') + '.svg','utf8')
     return railPoints(svg, h, b)
   }
-  if (p.type === 'foreign' && p.code !== 'CR100') {
+  if (p.type === 'european' || (p.type === 'foreign' && p.code !== 'CR100')) {
     const heavy = p.code === 'MRS125'
-    const { points } = section({ ...p, series: 'CR', crown: heavy ? 0 : 304.8,
+    const points = p.type === 'european' ? sSection(p) : section({ ...p, series: 'CR', crown: heavy ? 0 : 304.8,
       width: k, h2: p.depth, f1: p.foot, slope: Math.tan(p.angle * Math.PI / 180),
       top: heavy ? 6 : 7.94, lip: heavy ? 10 : 1.59, web: heavy ? 0 : 304.8,
-      upper: heavy ? 32 : 6.35, lower: heavy ? 20 : 6.35, toe: heavy ? 10 : 1.59, bottom: heavy ? 2 : 1.59 })
+      upper: heavy ? 32 : 6.35, lower: heavy ? 20 : 6.35, toe: heavy ? 10 : 1.59, bottom: heavy ? 2 : 1.59 }).points
     return [...points, ...points.slice(1,-1).reverse().map(([x,y])=>[-x,y])].map(([x,y])=>[x+b/2,y])
   }
   if (p.type === 'switch') {

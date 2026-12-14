@@ -47,7 +47,7 @@ test('на узком экране доступен справочник и вс
 
 test('серия CR, прокладки и возврат из карточки крепления к чертежу', async ({ page }) => {
   await page.goto('/chertezhi?series=world')
-  await expect(page.locator('.drawing-card')).toHaveCount(21)
+  await expect(page.locator('.drawing-card')).toHaveCount(27)
   await page.getByRole('button', { name: 'CR · США' }).click()
   await expect(page.locator('.drawing-card')).toHaveCount(5)
   await page.getByLabel('Поиск по чертежам').fill('MRS 51')
@@ -65,6 +65,25 @@ test('серия CR, прокладки и возврат из карточки 
   await page.getByLabel('Второй рельс').selectOption('rels-kr100')
   await expect(page.locator('.sheet-comparison')).toContainText('52,04')
   await expect(page.locator('.sheet-comparison')).toContainText('89,05')
+})
+
+test('серия S на телефоне — поиск, размеры, крепления и сравнение', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/chertezhi?series=world')
+  await page.getByRole('button', { name: 'S · Европа', exact: true }).click()
+  await expect(page.locator('.drawing-card')).toHaveCount(6)
+  await page.getByLabel('Поиск по чертежам').fill('S41 A')
+  await page.locator('.drawing-card').click()
+  await expect(page.locator('h1')).toContainText('S41A')
+  await expect(page.locator('.sheet-tools .sheet-download')).toHaveAttribute('href', '/drawings/rels-s41a.pdf')
+  await expect(page.locator('#rail-fittings li').first()).toBeVisible()
+  await page.locator('.drawing-mode').getByText('3D-модель').click()
+  await expect(page.locator('.model-object canvas')).toBeVisible()
+  await expect(page.locator('.model-sizes dd')).toHaveText(['138 мм','125 мм','67 мм','12 мм'])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  await page.getByText('Сравнить профили', { exact: true }).click()
+  await expect(page.getByLabel('Второй рельс')).toHaveValue('rels-s49')
+  await expect(page.locator('.sheet-comparison')).toContainText('49,39')
 })
 
 test('на телефоне можно выбрать QU и проверить его условия монтажа', async ({ page }) => {

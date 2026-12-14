@@ -19,11 +19,12 @@ const sections = ['', 'Профили', 'Подкладки', 'Узлы', 'На�
 const collections = [
   { id: 'Профили', title: 'Российские профили рельсов' },
   ...Object.entries(seriesNames).map(([id, name]) => ({ id, title: name + ' · ' + id })),
+  { id: 'S', title: 'Европейские рельсы серии S' },
   { id: 'ASCE', title: 'Лёгкие рельсы ASCE' },
   { id: 'Special', title: 'Крановые рельсы MRS125 и CR100' },
   ...sections.slice(2).map(id => ({ id, title: id === 'Отверстия' ? 'Болтовые отверстия' : id === 'Узлы' ? 'Узлы скреплений' : id })),
 ]
-const filters = [['', 'Все профили'], ['gost', 'Российские'], ['world', 'Зарубежные'], ['A', 'A · Европа'], ['CR', 'CR · США'], ['QU', 'QU · Китай'], ['ASCE', 'ASCE'], ['Special', 'MRS125 и CR100']]
+const filters = [['', 'Все профили'], ['gost', 'Российские'], ['world', 'Зарубежные'], ['A', 'A · Европа'], ['CR', 'CR · США'], ['QU', 'QU · Китай'], ['S', 'S · Европа'], ['ASCE', 'ASCE'], ['Special', 'MRS125 и CR100']]
 const subscribe = () => () => {}
 const clearSizes = { h: '', b: '', k: '', tol: '' }
 

@@ -5,7 +5,8 @@ import { railSpecs, internationalDrawings, mm, toeHeight } from '../src/entities
 import { profiles, searchDrawings, catalogLink, comparisonLink, measurement } from '../src/entities/drawings/library.ts'
 import { railFitProfiles } from '../src/pages/catalog/model/crane-fastener-profile-fit.ts'
 import { railDrawing, drawingFittings } from '../src/pages/catalog/model/rail-drawings.ts'
-import { section } from '../scripts/rail-section.mjs'
+import { section, sSection } from '../scripts/rail-section.mjs'
+import { specialSpecs } from '../src/entities/drawings/special.ts'
 
 test('16 зарубежных профилей, поиск с разными алфавитами, серия сравнения и ссылки', () => {
   assert.equal(internationalDrawings.length, 16)
@@ -50,8 +51,42 @@ test('сечения без обратных участков, габариты,
   }
 })
 
-test('39 точных маркировок связаны с 387 прижимами и 18 прокладками без потери условий', () => {
-  assert.equal(railFitProfiles.filter(p => railDrawing(p.label)).length, 39)
+test('серия S — номинальные размеры, масса, поиск по маркировке и профиль сечения', () => {
+  const expected = [
+    ['S20', 'S 20', 100, 44, 82, 10, 19.84],
+    ['S24', 'S-24', 115, 53, 90, 10, 24.43],
+    ['S30', '30E1', 108, 60.3, 108, 12.3, 30.03],
+    ['S33', '33 Е1', 134, 58, 105, 11, 33.47],
+    ['S41A', 'S41 A', 138, 67, 125, 12, 41.24],
+    ['S49', '49E1', 149, 67, 125, 14, 49.39],
+  ]
+  assert.deepEqual(profiles.filter(p => p.series === 'S').map(p => p.code), expected.map(([code]) => code))
+  for (const [code, query, h, k, b, s, mass] of expected) {
+    const d = railDrawing(code)
+    assert.deepEqual(searchDrawings(query, 'Профили'), [d])
+    assert.equal(d.mass, mass)
+    assert.deepEqual(d.sheets[0].rows.slice(0, 4).map(([,v]) => v), [h,k,b,s].map(mm))
+    const spec = specialSpecs.find(p => p.code === code)
+    const points = sSection(spec)
+    let area = 0
+    for (let i = 1; i < points.length; i++) {
+      const [x,y] = points[i-1], [u,v] = points[i]
+      assert.ok(v <= y + 1e-6 && u >= -1e-6 && u <= b / 2 + 1e-6, code)
+      area += u*y - x*v
+    }
+    assert.ok(Math.abs(area * .00785 / mass - 1) < .005, code)
+    const svg = readFileSync('public/drawings/' + d.slug + '.svg', 'utf8')
+    assert.doesNotMatch(svg, /NaN|Infinity|Wirth|voestalpine|ArcelorMittal/)
+    for (const v of [h,k,b,s,spec.depth,spec.foot]) assert.ok(svg.includes('>' + mm(v) + '</text>'))
+  }
+  assert.equal(railDrawing('41E1 (S41-R10)').code, 'S41A')
+  assert.equal(railDrawing('41E1 (S41A/10)').code, 'S41A')
+  assert.equal(railDrawing('S41'), undefined)
+  assert.equal(railDrawing('40E1 (S41-R14)'), undefined)
+})
+
+test('52 точные маркировки связаны с 394 прижимами и 21 прокладкой без потери условий', () => {
+  assert.equal(railFitProfiles.filter(p => railDrawing(p.label)).length, 52)
   for (const label of ['MRS87', 'MRS87A', 'MRS87A (PRI85R)', 'BS 105 A']) assert.equal(railDrawing(label), undefined)
   const items = new Set()
   for (const d of profiles.filter(p => p.series)) {
@@ -68,6 +103,6 @@ test('39 точных маркировок связаны с 387 прижима�
       }
     }
   }
-  assert.equal([...items].filter(i => i.type !== 'pad').length, 387)
-  assert.equal([...items].filter(i => i.type === 'pad').length, 18)
+  assert.equal([...items].filter(i => i.type !== 'pad').length, 394)
+  assert.equal([...items].filter(i => i.type === 'pad').length, 21)
 })

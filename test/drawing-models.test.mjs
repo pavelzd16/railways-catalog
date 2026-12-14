@@ -14,7 +14,7 @@ const close = (x, y, id) => assert.ok(Math.abs(x-y) < .02, id + ' ' + x + ' ≠ 
 test('варианты подкладок и ссылки на точные маркировки изделий', () => {
   assert.equal(plateDrawings.length,14)
   assert.equal(plates.length,16)
-  assert.equal(profiles.length,48)
+  assert.equal(profiles.length,54)
   assert.deepEqual(searchDrawings('Д-43','Подкладки'),[])
   const kb = plateDrawings.find(d => d.code==='КБ-65')
   assert.deepEqual(kb.sheets.map(s => s.rows[1][1]),['140','138'])
@@ -87,5 +87,5 @@ test('каждый GLB автономен и открывается, прове�
       } else if(d.parts)assert.deepEqual(parts,new Set(d.parts.map(([id])=>id)))
     }
   }
-  assert.equal(keys.size,79)
+  assert.equal(keys.size,85)
 })
