@@ -139,11 +139,11 @@ test('S и UIC — выноски на профиле, головке, подо�
   assert.ok(!railDrawing('S20').sheets[2].rows.some(([key]) => key.startsWith('Высота у края')))
 })
 
-test('55 точных маркировок связаны с 395 прижимами и 21 прокладкой без потери условий', () => {
-  assert.equal(railFitProfiles.filter(p => railDrawing(p.label)).length, 55)
+test('65 обозначений связаны с 399 прижимами и 22 прокладками без потери условий', () => {
+  assert.equal(railFitProfiles.filter(p => railDrawing(p.label)).length, 65)
   for (const label of ['MRS87', 'MRS87A', 'MRS87A (PRI85R)', 'BS 105 A']) assert.equal(railDrawing(label), undefined)
   const items = new Set()
-  for (const d of profiles.filter(p => p.series)) {
+  for (const d of profiles.filter(p => railDrawing(p.code))) {
     const rows = drawingFittings(d)
     assert.ok(rows.length)
     assert.equal(new Set(rows.map(r => r.item)).size, rows.length)
@@ -157,6 +157,35 @@ test('55 точных маркировок связаны с 395 прижима�
       }
     }
   }
-  assert.equal([...items].filter(i => i.type !== 'pad').length, 395)
-  assert.equal([...items].filter(i => i.type === 'pad').length, 21)
+  assert.equal([...items].filter(i => i.type !== 'pad').length, 399)
+  assert.equal([...items].filter(i => i.type === 'pad').length, 22)
+})
+
+test('ссылки в таблицах и список у чертежа согласованы для каждой строки техлиста', () => {
+  const counts = { КР70:14, КР80:12, КР100:18, КР120:15, КР140:3, Р43:22 }
+  for (const [label, count] of Object.entries(counts)) {
+    const d = railDrawing(label)
+    assert.equal(d.code, label)
+    assert.equal(drawingFittings(d).length, count)
+  }
+  assert.equal(railDrawing('КР-70'), railDrawing('KP70'))
+  assert.notEqual(railDrawing('QU70'), railDrawing('KP70'))
+  assert.equal(railDrawing('GX40 (ASCE80)'), railDrawing('ASCE80'))
+  assert.equal(railDrawing('ASCE85 (GX42)'), railDrawing('ASCE85'))
+  for (const label of ['GX42','Р24','P38','P50','P65','P75','KP70A']) assert.equal(railDrawing(label), undefined)
+  const reverse = new Map(profiles.map(d => [d, drawingFittings(d)]))
+  let total = 0, disputed = 0
+  for (const { label, items } of railFitProfiles) {
+    const d = railDrawing(label)
+    if (!d) continue
+    for (const [item, docs] of items) {
+      const link = railDrawing(label, docs.keys())
+      const found = reverse.get(d).some(row => row.item === item && row.sources.some(s => s.label === label))
+      assert.equal(found, Boolean(link), label + ' ' + item.code)
+      if (link) total++
+      else if (d.series) disputed++
+    }
+  }
+  assert.equal(total, 1962)
+  assert.equal(disputed, 29)
 })

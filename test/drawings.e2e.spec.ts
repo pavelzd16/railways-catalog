@@ -107,6 +107,26 @@ test('детали шейки S31 и 54E1 открываются по обозн
   }
 })
 
+test('КР70 в карточке и на чертеже учитывает конкретный техлист', async ({ page }) => {
+  const path = '/catalog/elastichnye-krepleniya-podkranovyh-relsov/privarnye-prizhimy/product/beket-beket-'
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto(path+'105-36-13')
+  const row = page.getByRole('row', {name:/^KP70\b/})
+  await expect(row.locator('a')).toHaveCount(0)
+  await expect(row).toContainText('72 мм')
+  await expect(page.locator('th a[href="/chertezhi/rels-r43"]')).toHaveCount(1)
+  await page.goto(path+'205-35-12')
+  await row.getByRole('link').click()
+  await expect(page.locator('h1')).toContainText('КР70')
+  await expect(page.getByText('Перейти в каталог', {exact:true})).toBeVisible()
+  const list = page.locator('#rail-fittings [aria-label="Результаты подбора"]')
+  await expect(list.locator(':scope > li')).toHaveCount(14)
+  await expect(list).not.toContainText('105/36/13')
+  await expect(list).toContainText('MK6-RF-120')
+  await expect(list).toContainText('205/35/12')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+})
+
 test('на телефоне можно выбрать QU и проверить его условия монтажа', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/chertezhi?series=QU')

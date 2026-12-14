@@ -181,6 +181,9 @@ export function DrawingsPage() {
         if (!items.length) return null
         return <section key={id} className="drawing-block">
           <h2>{title} <small>{items.length}</small></h2>
+          {id === 'S' && <a className="atlas-guide" href="/drawings/album-s-uic54.pdf" download>
+            <FiDownload aria-hidden /> Скачать альбом всех 8 профилей · PDF, 32 страницы
+          </a>}
           {id === 'Узлы' && <Link className="atlas-guide" to="/atlas">Атлас скреплений <FiArrowRight /></Link>}
           <div className={'drawing-entries' + (compact ? ' as-list' : '')}>
             {items.map(d => <Entry key={d.slug} d={d} query={query} saved={saved.has(d.slug)} />)}

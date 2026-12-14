@@ -4,6 +4,7 @@ import { clipFor } from '@/features/connections/crane-options'
 import { drawingPath, modelPath } from '@/entities/drawings/library'
 import type { Drawing } from '@/entities/drawings/types'
 import { drawingFittings, fittingsFor, railDrawing } from '../model/rail-drawings'
+import { drawingCaution } from '../model/rail-drawing-checks'
 import { productPath } from '@/shared/seo/route-data'
 import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
 import { Button } from '@/shared/ui/Button'
@@ -37,7 +38,6 @@ export function RailProfileMatches({ drawing }: { drawing?: Drawing } = {}) {
   const key = searchKey(query)
   const profiles = railFitProfiles.filter(profile => profile.key.includes(key))
   const profile = profiles.find(option => option.key === (selection || key))
-  const linked = profile && railDrawing(profile.key)
   const items = drawing ? drawingFittings(drawing) : fittingsFor(profile ? [profile] : [])
   const brands = [...new Set(items.map(({ item }) => item.brand))].sort(compareFastenerLabels)
   const pads = items.filter(({ item }) => item.type === 'pad').length
@@ -54,11 +54,13 @@ export function RailProfileMatches({ drawing }: { drawing?: Drawing } = {}) {
     .filter(({ sources }) => sources.length)
     .sort((a, b) => compareFastenerLabels(a.item.brand, b.item.brand) || compareFastenerLabels(a.item.code, b.item.code))
 
+  const linked = profile && rows.length ? railDrawing(profile.key, rows.flatMap(row => row.sources.map(s => s.doc))) : undefined
   return (
     <div className="mt-4">
       {drawing && <p className="mb-4 text-sm leading-6">
         Прижимов — {items.length - pads}. {pads ? 'Подрельсовых прокладок — ' + pads + '.' : 'В таблицах нет отдельных марок прокладок для этого профиля.'}
         {' '}Для каждой позиции приведены условия из её техлиста. Перед заказом сверьте исполнение рельса и узла крепления с проектом.
+        {!drawing.series && ' Для сравнения использованы обозначение и основные размеры профиля либо прямое указание в технической документации.'}
       </p>}
       <div className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
         {drawing ? <>
@@ -122,7 +124,7 @@ export function RailProfileMatches({ drawing }: { drawing?: Drawing } = {}) {
               {rows.map(({ item, sources }) => {
                 const type = fastenerTypes[item.type]
                 const marking = item.code.toLowerCase().startsWith(item.brand.toLowerCase() + ' ') ? item.code : `${item.brand} ${item.code}`
-                const rail = drawing ?? linked
+                const rail = drawing ?? (profile && railDrawing(profile.key, sources.map(s => s.doc)))
                 const scene = rail && clipFor(rail.slug, item.slug, mount)
                 const href = productPath({ categorySlug: craneFastenerNativeSlug, subcategorySlug: type.slug, slug: item.slug })
                 return (
@@ -130,6 +132,8 @@ export function RailProfileMatches({ drawing }: { drawing?: Drawing } = {}) {
                     <div className="min-w-0">
                       <Link className="font-semibold text-primary underline-offset-2 hover:underline" to={href}>{marking}</Link>
                       <p className="mt-1 text-xs text-muted-foreground">{type.label}</p>
+                      {!drawing && !linked && rail && <Link className="mt-2 inline-flex font-semibold text-primary hover:underline"
+                        to={drawingPath(rail)}>Чертёж {rail.code} →</Link>}
                       {rail && scene && <Link className="mt-2 inline-flex font-semibold text-primary hover:underline"
                         to={modelPath(rail, rail.slug, 'kreplenie') + '&uzel=' + scene.id}>Крепление в 3D →</Link>}
                     </div>
@@ -138,6 +142,7 @@ export function RailProfileMatches({ drawing }: { drawing?: Drawing } = {}) {
                         <li key={label + '|' + doc}>
                           <p>{conditions.sort(compareFastenerLabels).map(fitConditionLabel).join('; ')}</p>
                           <p className="mt-0.5 text-xs text-muted-foreground">{drawing && <b>{label} · </b>}{fitDocuments[doc].title}</p>
+                          {!drawing && <p className="text-xs leading-5 text-amber-900">{drawingCaution(label, doc)}</p>}
                         </li>
                       ))}
                     </ul>
