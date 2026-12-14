@@ -5,6 +5,7 @@ import { plates, plateSlug } from '../src/entities/drawings/plates.ts'
 import { mm } from '../src/entities/drawings/international.ts'
 import { assemblyDrawings } from '../src/entities/drawings/assemblies.ts'
 import { shapeFor, railPoints } from './special-section.mjs'
+import { drawSeriesS } from './series-s.mjs'
 
 const n = v => +v.toFixed(3)
 function page(title, standard, units=true) {
@@ -47,6 +48,10 @@ function page(title, standard, units=true) {
 
 for (const p of specialSpecs) {
   const { h,b,k,s,type } = p
+  if (type === 'european') {
+    await drawSeriesS(p, page)
+    continue
+  }
   const { elements,line,text,horizontal,vertical,finish } = page(p.code+' · Поперечное сечение',p.standard)
   const scale = Math.min(530/b,461/h)
   const X = v => n(496+(v-b/2)*scale)
@@ -73,8 +78,7 @@ for (const p of specialSpecs) {
   line(X(center),Y(h)-30,X(center),Y(0)+22,'axis')
   vertical(110,Y(h),Y(0),X(center),X(0),h)
   horizontal(X(0),X(b),739,Y(0),Y(0),b)
-  const headY = Y(h - (p.code === 'S49' ? 14 : 18))
-  horizontal(X(head),X(head+k),Y(h)-46,headY,headY,k)
+  horizontal(X(head),X(head+k),Y(h)-46,Y(h-18),Y(h-18),k)
   const y=Y(webHeight)
   line(X(web),y,X(web+s),y,'dim')
   text(X(web+s/2),y-9,mm(s))
@@ -99,26 +103,6 @@ for (const p of specialSpecs) {
     vertical(855,Y(p.toe),Y(0),X(b),X(b),p.toe)
     text(1035,415,'Площадь сечения','sub','end')
     text(1035,449,mm(p.area)+' см²','','end')
-  } else if(type==='european') {
-    // Размеры до пересечения наклонных граней с осью.
-    vertical(896,Y(h),Y(h-p.depth),X(center),X(center),p.depth)
-    vertical(896,Y(p.foot),Y(0),X(center),X(b),p.foot)
-    const alias = p.alias ? ' · ' + p.alias : ''
-    text(1050,421,'Масса 1 м','sub','end')
-    text(1050,457,mm(p.mass)+' кг','','end')
-    // Находим касательные с уклоном 45° на скруглении головки и у подошвы.
-    const left = pts.filter(([x]) => x < center)
-    const cap = left.filter(([,v]) => v > h-p.depth).reduce((a,c) => c[1]-c[0]>a[1]-a[0]?c:a)
-    const root = left.filter(([,v]) => v < .45*h && v > p.foot/2).reduce((a,c) => c[1]-c[0]<a[1]-a[0]?c:a)
-    function radius([x,v], r, y) {
-      text(190,y-8,'R'+mm(r),'','start')
-      line(190,y,255,y)
-      elements.push('<path d="M255,'+y+'L'+X(x)+','+Y(v)+'" class="ext" marker-end="url(#tip)"/>')
-    }
-    radius(cap,p.top,147)
-    radius(root,p.fillet,480)
-    await finish('rels-'+p.id, p.code+alias+' · Справочное сечение', 'Сопряжения показаны условно')
-    continue
   } else if(type==='foreign') {
     vertical(880,Y(h),Y(h-p.depth),X(center),X(center),p.depth)
     vertical(880,Y(p.foot),Y(0),X(center),X(b),p.foot)

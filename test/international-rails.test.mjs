@@ -85,6 +85,32 @@ test('серия S — номинальные размеры, масса, пои
   assert.equal(railDrawing('40E1 (S41-R14)'), undefined)
 })
 
+test('серия S — выноски на профиле, головке и подошве соответствуют таблицам', () => {
+  for (const d of profiles.filter(p => p.series === 'S')) {
+    assert.deepEqual(d.sheets.map(s => s.id), [d.slug, d.slug+'-golovka', d.slug+'-podoshva'])
+    const [main,head,foot] = d.sheets
+    const [h,k,b,s,depth,base,gap] = main.rows.map(([,v]) => Number(v.replace(',','.')))
+    assert.ok(Math.abs(h-depth-base-gap) < 1e-6)
+    assert.deepEqual(foot.rows.slice(0,5).map(([,v])=>v), [b,base,b/2,s/2,(b-s)/2].map(mm))
+    assert.deepEqual(head.rows.slice(0,2).map(([,v])=>v), [k,depth].map(mm))
+    for (const sheet of d.sheets) {
+      const svg = readFileSync('public/drawings/' + sheet.id + '.svg', 'utf8')
+      assert.doesNotMatch(svg, /NaN|Infinity|Wirth|voestalpine|ArcelorMittal/)
+      const labels = Array.from(svg.matchAll(/<text [^>]+>([^<]+)<\/text>/g), m => m[1].replace(/^R|^B = |\*$/g,''))
+      for (const [name,value] of [...sheet.rows,...(sheet.more ?? [])]) {
+        const index = labels.indexOf(value)
+        assert.ok(index >= 0, sheet.id + ' ' + name + ' ' + value)
+        labels.splice(index,1)
+      }
+    }
+  }
+  const values = (code,i) => railDrawing(code).sheets[i].rows.map(([,v]) => v)
+  assert.ok(values('S49',1).includes('15,267') && values('S49',1).includes('1:17,2'))
+  assert.ok(values('S41A',2).includes('1:11,32') && values('S33',2).includes('1:13,67'))
+  assert.ok(values('S24',2).includes('8,5') && values('S24',2).includes('13'))
+  assert.ok(!railDrawing('S20').sheets[2].rows.some(([key]) => key.startsWith('Высота у края')))
+})
+
 test('52 точные маркировки связаны с 394 прижимами и 21 прокладкой без потери условий', () => {
   assert.equal(railFitProfiles.filter(p => railDrawing(p.label)).length, 52)
   for (const label of ['MRS87', 'MRS87A', 'MRS87A (PRI85R)', 'BS 105 A']) assert.equal(railDrawing(label), undefined)

@@ -1,5 +1,6 @@
 import type { Drawing, Dimension } from './types.ts'
 import { mm } from './international.ts'
+import { european, seriesSheets } from './series-s.ts'
 
 // Размеры в миллиметрах, масса в кг/м. Таблицы приведены с действующими изменениями.
 const tram = [
@@ -76,22 +77,6 @@ const foreign = [
   }
 })
 
-// Wirth Rail, Rail Catalogue, January 2023, с. 59, 65–69, 89 и 91.
-// Масса по каталогу, а не по округлённым размерам или индексу марки.
-const european = [
-  { code: 'S20', h: 100, k: 44, b: 82, s: 10, mass: 19.84, depth: 27, foot: 16.2, top: 9, fillet: 7, page: 65 },
-  { code: 'S24', h: 115, k: 53, b: 90, s: 10, mass: 24.43, depth: 30.5, foot: 16.5, top: 10, fillet: 6, page: 66 },
-  { code: 'S30', h: 108, k: 60.3, b: 108, s: 12.3, mass: 30.03, depth: 31, foot: 19.5, top: 8, fillet: 6.4, page: 67, alias: '30E1' },
-  { code: 'S33', h: 134, k: 58, b: 105, s: 11, mass: 33.47, depth: 39, foot: 19, top: 14, fillet: 6, page: 68, alias: '33E1' },
-  { code: 'S41A', h: 138, k: 67, b: 125, s: 12, mass: 41.24, depth: 43, foot: 24, top: 10, fillet: 7, page: 69, alias: '41E1' },
-  { code: 'S49', h: 149, k: 67, b: 125, s: 14, mass: 49.39, depth: 51.5, foot: 27.5, top: 13, fillet: 7, page: 91, alias: '49E1' },
-].map(p => ({
-  ...p, id: p.code.toLowerCase(), type: 'european' as const, series: 'S' as const,
-  family: p.code === 'S49' ? 'Магистральные' as const : 'Лёгкие' as const,
-  standard: p.code === 'S49' ? 'EN 13674-1' : p.code === 'S33' || p.code === 'S41A' ? 'EN 13674-4' : 'DIN 5901',
-  norm: '', point: 'Размеры и масса по каталогу Wirth Rail, 2023 г., с. ' + p.page + '.',
-}))
-
 export const specialSpecs = [...industrial, ...tram, ...switches, ...guard, mine, ...foreign, ...european]
 export const specialDrawings: Drawing[] = specialSpecs.map(p => {
   const { code, standard, family, norm, point, mass } = p
@@ -113,11 +98,9 @@ export const specialDrawings: Drawing[] = specialSpecs.map(p => {
     note = 'Площадь сечения — ' + mm(p.area) + ' см². Верхний размер дан от вертикальной грани головки до продолжения внешней стороны шейки.'
     rows[1][0] = 'Ширина головки с выносом'
   } else if (p.type === 'european') {
-    rows.push(['Глубина головки по оси', mm(p.depth)], ['Высота подошвы по оси', mm(p.foot)],
-      ['Радиус скругления головки', mm(p.top)], ['Радиус перехода от шейки к подошве', mm(p.fillet)])
-    note = 'Глубина головки и высота подошвы даны до пересечения продолжений наклонных граней с осью рельса.'
-    if (code === 'S30') note += ' Для 30E1 в каталоге voestalpine указана масса 30,13 кг/м. При расчёте партии сверьте массу с паспортом рельса.'
-    if (code === 'S41A') note += ' Для подбора креплений используйте маркировку S41A или 41E1 (S41-R10).'
+    return { slug, group: 'Профили', kind: 'Рельс', code, family, mass, standard, norm, series: p.series,
+      aliases: p.alias ? [p.alias] : undefined, heading: 'Чертёж рельса ' + code, subtitle: family + ' рельсы',
+      sheets: seriesSheets(p, slug, rows) }
   } else if (p.type === 'foreign') {
     rows.push(['Глубина головки по оси', mm(p.depth)], ['Высота подошвы по оси', mm(p.foot)], ['Наклон полки', p.angle ? mm(p.angle) + '°' : '1:4'])
     note = 'Размеры по оси указаны до пересечения продолжений наклонных граней.' + (code === 'ASCE80' ? ' Для шейки использована сводная таблица производителя.' : '')
@@ -127,7 +110,6 @@ export const specialDrawings: Drawing[] = specialSpecs.map(p => {
   }
   return { slug, group: 'Профили', kind: 'Рельс', code, family, mass, estimatedMass: p.type === 'guard',
     standard, norm, series: 'series' in p ? p.series : undefined,
-    aliases: p.type === 'european' && p.alias ? [p.alias] : undefined,
     heading: 'Чертёж рельса ' + code, subtitle: family + ' рельсы',
     sheets: [{ id: slug, label: 'Профиль', point, note, rows }] }
 })

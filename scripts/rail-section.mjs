@@ -38,62 +38,78 @@ function arc(o, a, b) {
 }
 
 // Серия S. Правая половина от поверхности катания до середины основания.
-// Дополнительные параметры сопряжений — по чертежам ArcelorMittal (с. 63, 64, 66, 10)
-// и voestalpine (VI-1200, VI-1600). Радиусы на справочных схемах упрощены.
-const shapes = {
-  // Скругления, наклоны и центры верхней и нижней дуг шейки [радиус, высота].
-  S20:  { crown: 200, lip: 3.5, slope: 1/4, toe: 4, bottom: 0 },
-  S24:  { crown: 225, lip: 2, slope: 1/4, toe: 3, bottom: 2, upper: [578,47], lower: [578,47] },
-  S30:  { crown: 305, lip: 1.6, slope: 1/4.33, toe: 1.6, bottom: 1.6, upper: [305,48.25], lower: [305,48.25] },
-  S33:  { crown: 225, lip: 2, slope: 1/4, toe: 3, bottom: 2, upper: [100,77], lower: [160,47], edge: 9.5, outer: 1/13.67 },
-  S41A: { crown: 400, lip: 2, slope: 1/3, toe: 3, bottom: 1.5, upper: [100,78.53], lower: [140,48.53], edge: 9.48, outer: 1/11.32 },
-  S49:  { crown: 300, lip: 2, slope: 1/3, toe: 3, bottom: 1.5, upper: [80,82], lower: [120,52], edge: 10.5, outer: 1/7.81 },
-}
-
-export function sSection({ code, k, b, s, h, depth, foot, top, fillet }) {
-  const { crown, lip, slope, toe, bottom, upper, lower, edge, outer } = shapes[code]
+// Выноски привязываются к тем же дугам, по которым построены SVG и 3D.
+export function sSection(p, marks = {}) {
+  const { code, k, b, s, h, depth, foot, top, fillet, crown, lip, toe, bottom, upper, lower, edge } = p
+  const slope = 1 / p.slope
+  const mid = part => part[Math.floor(part.length / 2)]
   const end = line(1, 0, b / 2)
   const side = line(1, 0, s / 2)
   // У 49E1 ширина 67 задана на 14 мм ниже верха, боковые грани имеют наклон.
   const tilt = code === 'S49' ? 1/17.2 : 0
   const flank = line(1, tilt, k / 2 + tilt * (h - 14))
-  const under = line(code === 'S24' ? (depth - 23) / (k / 2) : slope, -1, depth - h)
+  const under = line(code === 'S24' ? (depth - p.sideDepth) / (k / 2) : slope, -1, depth - h)
   const shelf = line(slope, 1, foot)
   let center = [0, h - crown], radius = crown
   const points = [[0, h]]
   if (code === 'S49') {
-    const x = 15.267 / 2
+    const x = p.chord / 2
     const start = [x, center[1] + Math.sqrt(crown ** 2 - x ** 2)]
     points.push(...arc(center, points[0], start).slice(1))
+    marks.crown = mid(points)
     radius = 80
     center = along(start, center, radius)
   }
   const cap = circleLine(center, radius - top, offset(flank, top), 1)
   const joint = along(center, cap, radius)
   const rim = arc(cap, joint, contact(cap, flank, top))
-  points.push(...arc(center, points.at(-1), joint).slice(1), ...rim.slice(1), ...corner(flank, under, lip))
+  const face = arc(center, points.at(-1), joint)
+  const cornerLip = corner(flank, under, lip)
+  marks[code === 'S49' ? 'shoulder' : 'crown'] = mid(face)
+  marks.rim = mid(rim)
+  marks.lip = mid(cornerLip)
+  points.push(...face.slice(1), ...rim.slice(1), ...cornerLip)
 
   // Закругление R у головки/подошвы касается дуги шейки изнутри.
   function transition([r, y], face, direction) {
     const o = [s / 2 + r, y]
     const c = circleLine(o, r - fillet, offset(face, -fillet), direction)
     const touch = along(o, c, r)
-    return [...arc(c, contact(c, face, -fillet), touch), ...arc(o, touch, [s / 2, y]).slice(1)]
+    const blend = arc(c, contact(c, face, -fillet), touch)
+    const web = arc(o, touch, [s / 2, y])
+    marks[direction < 0 ? 'neck' : 'base'] = mid(blend)
+    marks[direction < 0 ? 'upper' : 'lower'] = mid(web)
+    return [...blend, ...web.slice(1)]
   }
   const neck = upper ? transition(upper, under, -1) : corner(under, side, -fillet)
   const base = lower ? transition(lower, shelf, 1).reverse() : corner(side, shelf, -fillet)
+  if (!upper) marks.neck = mid(neck)
+  if (!lower) marks.base = mid(base)
+  const halfway = (a,b) => add(a, add(b,a,-1), .5)
+  marks.under = halfway(cornerLip.at(-1),neck[0])
   points.push(...neck, ...base)
+  const shelfIndex = points.length
   let shelfEnd = shelf
   if (code === 'S24') {
     points.push([32, 8.5])
     shelfEnd = line(1.5 / 13, 1, 7 + 45 * 1.5 / 13)
-  } else if (outer) {
+  } else if (p.outer) {
+    const outer = 1 / p.outer
     shelfEnd = line(outer, 1, edge + outer * b / 2)
-    points.push(...corner(shelf, shelfEnd, -40))
+    const blend = corner(shelf, shelfEnd, -40)
+    marks.blend = mid(blend)
+    points.push(...blend)
   }
-  points.push(...corner(shelfEnd, end, toe))
-  if (bottom) points.push(...corner(end, line(0, -1, 0), bottom))
-  else points.push([b / 2, 0])
+  const tip = corner(shelfEnd, end, toe)
+  marks.slope = halfway(base.at(-1), points[shelfIndex] ?? tip[0])
+  marks.outer = halfway(points.at(-1),tip[0])
+  marks.toe = mid(tip)
+  points.push(...tip)
+  if (bottom) {
+    const heel = corner(end, line(0, -1, 0), bottom)
+    marks.bottom = mid(heel)
+    points.push(...heel)
+  } else points.push([b / 2, 0])
   points.push([0, 0])
   return points
 }

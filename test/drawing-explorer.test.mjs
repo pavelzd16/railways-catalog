@@ -66,7 +66,7 @@ test('на каждое исполнение есть превью и лист, 
     assert.equal(size.horizontal,d.sheets[0].rows[2][1])
   }
   const variants = drawings.map(weldedSheet).filter(Boolean)
-  assert.equal(drawings.flatMap(d=>d.sheets).length + variants.length,112)
+  assert.equal(drawings.flatMap(d=>d.sheets).length + variants.length,124)
   for (const sheet of variants) {
     assert.ok(sheet.more.every(([label])=>!label.includes('отверсти')))
     assert.doesNotMatch(readFileSync('public/drawings/'+sheet.id+'.svg','utf8'),/data-layer="holes"/)
