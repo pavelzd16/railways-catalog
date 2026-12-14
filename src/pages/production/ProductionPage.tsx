@@ -33,6 +33,11 @@ const documents = [
   },
 ]
 
+function coverStyle(item: Direction) {
+  if (item.drawingAlt) return ' pf-drawing'
+  return item.photo ? ' pf-photo' : ''
+}
+
 function Picture({ image, alt, sizes, lazy }: { image: string; alt: string; sizes: string; lazy?: boolean }) {
   const [failed, setFailed] = useState(false)
   if (failed) return <span className="pf-empty"><FiFileText /> {alt}</span>
@@ -94,8 +99,8 @@ function Overview({ selected, toggle, order }: Actions) {
           const chosen = selected.includes(item)
           return <article key={item.key} className={chosen ? 'pf-card pf-selected' : 'pf-card'}>
             <Link to={productionUrl(item)} aria-label={item.title}>
-              <div className={'pf-image' + (item.photo ? ' pf-photo' : '')}>
-                <Picture image={item.image} alt={item.title} sizes="(max-width: 590px) 91vw, (max-width: 1120px) 46vw, (max-width: 1530px) 30vw, 455px" />
+              <div className={'pf-image' + coverStyle(item)}>
+                <Picture image={item.image} alt={item.drawingAlt ?? item.title} sizes="(max-width: 590px) 91vw, (max-width: 1120px) 46vw, (max-width: 1530px) 30vw, 455px" />
               </div>
               <h3>{item.title}</h3>
               <p>{item.caption}</p>
@@ -119,9 +124,9 @@ function Details({ item, order, selected, toggle }: Actions & { item: Direction 
   const chosen = selected.includes(item)
   return <>
     <section className="pf-detail">
-      <button type="button" className={'pf-image pf-zoom' + (item.photo ? ' pf-photo' : '')}
+      <button type="button" className={'pf-image pf-zoom' + coverStyle(item)}
         aria-label="Увеличить изображение" onClick={() => setZoom(true)}>
-        <Picture image={item.image} alt={item.title} sizes="(max-width: 840px) 95vw, 620px" />
+        <Picture image={item.image} alt={item.drawingAlt ?? item.title} sizes="(max-width: 840px) 95vw, 620px" />
         <span><FiMaximize2 /></span>
       </button>
       <div className="pf-intro">
@@ -163,7 +168,7 @@ function Details({ item, order, selected, toggle }: Actions & { item: Direction 
     {zoom && <div className="svc">
       <ServiceDialog id="zoom" title={item.title} close={() => setZoom(false)}>
         <button className="zoom-out" type="button" aria-label="Свернуть изображение" onClick={() => setZoom(false)}>
-          <Picture image={item.image} alt={item.title} sizes="100vw" />
+          <Picture image={item.image} alt={item.drawingAlt ?? item.title} sizes="100vw" />
         </button>
       </ServiceDialog>
     </div>}
