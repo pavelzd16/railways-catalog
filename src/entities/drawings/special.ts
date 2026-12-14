@@ -1,5 +1,6 @@
 import type { Drawing, Dimension } from './types.ts'
 import { mm } from './international.ts'
+import { european, seriesSheets } from './series-s.ts'
 
 // Размеры в миллиметрах, масса в кг/м. Таблицы приведены с действующими изменениями.
 const tram = [
@@ -76,7 +77,7 @@ const foreign = [
   }
 })
 
-export const specialSpecs = [...industrial, ...tram, ...switches, ...guard, mine, ...foreign]
+export const specialSpecs = [...industrial, ...tram, ...switches, ...guard, mine, ...foreign, ...european]
 export const specialDrawings: Drawing[] = specialSpecs.map(p => {
   const { code, standard, family, norm, point, mass } = p
   const slug = 'rels-' + p.id
@@ -96,6 +97,10 @@ export const specialDrawings: Drawing[] = specialSpecs.map(p => {
     rows.push(['Смещение грани шейки', mm(p.offset)], ['Высота правого пера', mm(p.toe)])
     note = 'Площадь сечения — ' + mm(p.area) + ' см². Верхний размер дан от вертикальной грани головки до продолжения внешней стороны шейки.'
     rows[1][0] = 'Ширина головки с выносом'
+  } else if (p.type === 'european') {
+    return { slug, group: 'Профили', kind: 'Рельс', code, family, mass, standard, norm, series: p.series,
+      aliases: p.alias ? [p.alias] : undefined, heading: 'Чертёж рельса ' + code, subtitle: family + ' рельсы',
+      sheets: seriesSheets(p, slug, rows) }
   } else if (p.type === 'foreign') {
     rows.push(['Глубина головки по оси', mm(p.depth)], ['Высота подошвы по оси', mm(p.foot)], ['Наклон полки', p.angle ? mm(p.angle) + '°' : '1:4'])
     note = 'Размеры по оси указаны до пересечения продолжений наклонных граней.' + (code === 'ASCE80' ? ' Для шейки использована сводная таблица производителя.' : '')
@@ -104,7 +109,7 @@ export const specialDrawings: Drawing[] = specialSpecs.map(p => {
     if (p.type === 'industrial') note = 'Показано промышленное исполнение. Проверяйте обозначение РП и редакцию стандарта в документах партии.'
   }
   return { slug, group: 'Профили', kind: 'Рельс', code, family, mass, estimatedMass: p.type === 'guard',
-    standard, norm, series: p.type === 'foreign' ? p.series : undefined,
+    standard, norm, series: 'series' in p ? p.series : undefined,
     heading: 'Чертёж рельса ' + code, subtitle: family + ' рельсы',
     sheets: [{ id: slug, label: 'Профиль', point, note, rows }] }
 })

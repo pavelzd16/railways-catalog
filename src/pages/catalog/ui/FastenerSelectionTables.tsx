@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { drawingPath } from '@/entities/drawings/library'
 import { railDrawing } from '../model/rail-drawings'
+import { drawingCaution } from '../model/rail-drawing-checks'
 import { fitDocuments, type FastenerItem } from '../model/crane-fastener-markings'
 import { compareFastenerLabels, fitConditionLabel, itemRailProfiles } from '../model/crane-fastener-profile-fit'
 import { RailProfileMatches } from './RailProfileMatches'
@@ -17,10 +18,10 @@ export function FastenerSelectionTables() {
   )
 }
 
-function ProfileName({ label }: { label: string }) {
-  const d = railDrawing(label)
+function ProfileName({ label, sources }: { label: string; sources: Map<number, Set<string>> }) {
+  const d = railDrawing(label, sources.keys())
   return d ? <Link className="text-primary underline underline-offset-2" to={drawingPath(d)}
-    title={'Чертёж ' + d.code}>{label}</Link> : label
+    title={'Чертёж ' + d.code + ' · ' + d.standard}>{label}</Link> : label
 }
 
 export function FastenerProductTables({ item }: { item: FastenerItem }) {
@@ -42,7 +43,7 @@ export function FastenerProductTables({ item }: { item: FastenerItem }) {
               <tbody>
                 {profiles.map(({ key, label, sources }) => (
                   <tr key={key} className="border-t border-border align-top">
-                    <th scope="row" className="p-3 font-semibold"><ProfileName label={label} /></th>
+                    <th scope="row" className="p-3 font-semibold"><ProfileName label={label} sources={sources} /></th>
                     <td className="p-3">
                       {[...sources].map(([doc, conditions]) => (
                         <p key={doc} className="mb-2 last:mb-0">
@@ -50,6 +51,8 @@ export function FastenerProductTables({ item }: { item: FastenerItem }) {
                           {sources.size > 1 && <span className="block text-xs text-muted-foreground">{fitDocuments[doc].title}</span>}
                         </p>
                       ))}
+                      {[...new Set([...sources.keys()].map(doc => drawingCaution(label, doc)))].map(note =>
+                        note && <p key={note} className="mt-1 text-xs leading-5 text-amber-900">{note}</p>)}
                     </td>
                   </tr>
                 ))}

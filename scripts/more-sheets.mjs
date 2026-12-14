@@ -5,6 +5,7 @@ import { plates, plateSlug } from '../src/entities/drawings/plates.ts'
 import { mm } from '../src/entities/drawings/international.ts'
 import { assemblyDrawings } from '../src/entities/drawings/assemblies.ts'
 import { shapeFor, railPoints } from './special-section.mjs'
+import { drawSeriesS } from './series-s.mjs'
 
 const n = v => +v.toFixed(3)
 function page(title, standard, units=true) {
@@ -47,6 +48,10 @@ function page(title, standard, units=true) {
 
 for (const p of specialSpecs) {
   const { h,b,k,s,type } = p
+  if (type === 'european') {
+    await drawSeriesS(p, page)
+    continue
+  }
   const { elements,line,text,horizontal,vertical,finish } = page(p.code+' · Поперечное сечение',p.standard)
   const scale = Math.min(530/b,461/h)
   const X = v => n(496+(v-b/2)*scale)

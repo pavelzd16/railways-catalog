@@ -20,7 +20,7 @@ export interface Drawing {
   subtitle: string
   heading: string
   family?: 'Магистральные' | 'Крановые' | 'Рудничные' | 'Узкоколейные' | 'Трамвайные' | 'Остряковые' | 'Контррельсовые' | 'Промышленные' | 'Лёгкие'
-  series?: 'A' | 'CR' | 'QU' | 'Special' | 'ASCE'
+  series?: 'A' | 'CR' | 'QU' | 'Special' | 'ASCE' | 'S' | 'UIC'
   estimatedMass?: boolean
   aliases?: string[]
   mass?: number

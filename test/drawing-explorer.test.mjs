@@ -5,7 +5,7 @@ import { drawings } from '../src/entities/drawings/data.ts'
 import { profiles, searchDrawings, weldedSheet } from '../src/entities/drawings/library.ts'
 import { mainSizes, modelCount, thumbnail, matchesSize, modelSizes, railMass } from '../src/entities/drawings/explore.ts'
 
-test('основные размеры всех 79 моделей соответствуют таблицам выбранного исполнения', () => {
+test('основные размеры всех моделей соответствуют таблицам выбранного исполнения', () => {
   const rail = drawings.find(d => d.slug === 'rels-r65')
   let count = 0
   for (const d of drawings) {
@@ -25,7 +25,7 @@ test('основные размеры всех 79 моделей соответ�
       }
     }
   }
-  assert.equal(count, 79)
+  assert.equal(count, 87)
   const sizes = id => {
     const d = drawings.find(item => item.slug === id)
     return mainSizes(d, d.sheets[0]).rows
@@ -51,7 +51,7 @@ test('поиск по размерам различает точное совп�
 
 test('на каждое исполнение есть превью и лист, у сечений единый масштаб', () => {
   const assets = drawings.flatMap(d => d.family ? [d.slug] : d.sheets.map(s => s.id))
-  assert.equal(modelCount(drawings),79)
+  assert.equal(modelCount(drawings),87)
   for(const id of [...assets,'hero']) {
     const file = readFileSync('public'+thumbnail(id))
     assert.equal(file.toString('ascii',8,12),'WEBP')
@@ -66,7 +66,7 @@ test('на каждое исполнение есть превью и лист, 
     assert.equal(size.horizontal,d.sheets[0].rows[2][1])
   }
   const variants = drawings.map(weldedSheet).filter(Boolean)
-  assert.equal(drawings.flatMap(d=>d.sheets).length + variants.length,106)
+  assert.equal(drawings.flatMap(d=>d.sheets).length + variants.length,136)
   for (const sheet of variants) {
     assert.ok(sheet.more.every(([label])=>!label.includes('отверсти')))
     assert.doesNotMatch(readFileSync('public/drawings/'+sheet.id+'.svg','utf8'),/data-layer="holes"/)

@@ -7,7 +7,8 @@ import { Bookmark, ShareLink } from '@/entities/drawings/Bookmarks'
 import { displayMass, thumbnail, modelSizes, mainSizes } from '@/entities/drawings/explore'
 import { atlasPath, fastenings } from '@/features/fastenings/registry'
 import { clipSlug, craneShortcuts } from '@/entities/drawings/crane-mounts'
-import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
+import { craneFastenerNativePath, craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
+import { hasDomesticReference } from '../catalog/model/rail-drawing-checks'
 import { productPath } from '@/shared/seo/route-data'
 import { fastenerTypes } from '../catalog/model/crane-fastener-series'
 import { connectionsFor } from '@/features/connections/options'
@@ -34,6 +35,7 @@ function Dimensions({ rows }: { rows: Dimension[] }) {
 function Detail({ drawing: d }: { drawing: Drawing }) {
   const [params, setParams] = useSearchParams()
   const bookmarks = useBookmarks()
+  const hasFittings = d.series || (d.family && hasDomesticReference(d.code))
   const atlas = (d.parts || d.group === 'Подкладки') && fastenings.find(f => f.name === d.code)
   const three = hasModel(d) && params.get('vid') === '3d'
   const connecting = params.get('vid') === 'kreplenie'
@@ -62,7 +64,7 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
             {d.family && displayMass(d) !== '—' && <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
               <strong>{displayMass(d)} кг/м</strong>
               {!!d.aliases?.length && <span>Другие обозначения — {d.aliases.join(', ')}</span>}
-              {d.series && <a className="font-bold text-primary hover:underline" href="#rail-fittings">Крепления ↓</a>}
+              {hasFittings && <a className="font-bold text-primary hover:underline" href="#rail-fittings">Крепления ↓</a>}
             </div>}
           </div>
           <div className="doc-actions">
@@ -141,8 +143,8 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
               </Link>}
             <p className="mt-1 text-xs text-muted-foreground">{sheet.point}</p>
             <p className="mt-3 text-sm leading-6">{sheet.note}</p>
-            {d.series ? <a href="#rail-fittings" className="sheet-compare mt-5 w-full">Подобрать крепление <FiArrowRight aria-hidden /></a>
-              : <Link to={catalogLink(d)} className="sheet-compare mt-5 w-full">{d.parts ? 'Комплект в каталоге' : 'Перейти в каталог'} <FiArrowRight aria-hidden /></Link>}
+            {hasFittings && <a href="#rail-fittings" className="sheet-compare mt-5 w-full">Подобрать крепление <FiArrowRight aria-hidden /></a>}
+            {!d.series && <Link to={catalogLink(d)} className="sheet-compare mt-5 w-full">{d.parts ? 'Комплект в каталоге' : 'Перейти в каталог'} <FiArrowRight aria-hidden /></Link>}
             {atlas && <Link className="atlas-guide" to={atlasPath(atlas)}>Узел {atlas.name} в атласе скреплений <FiArrowRight /></Link>}
             </>}
           </aside>
@@ -150,10 +152,10 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
         {example ? <ConnectionResources key={example.kind} example={example} slug={d.slug} /> :
           hasModel(d) && <DrawingImages drawing={d} sheet={sheet} />}
         {d.family && <SimilarProfiles drawing={d} />}
-        {d.series && <section id="rail-fittings" className="mt-9 min-w-0 scroll-mt-24 rounded-xl border border-border p-4 sm:p-6">
+        {hasFittings && <section id="rail-fittings" className="mt-9 min-w-0 scroll-mt-24 rounded-xl border border-border p-4 sm:p-6">
           <h2 className="text-2xl font-bold">Крепления для {d.code}</h2>
           <RailProfileMatches drawing={d} />
-          <Link className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" to={catalogLink(d)}>
+          <Link className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" to={craneFastenerNativePath + '#rail-tables'}>
             Все профили в подборе креплений <FiArrowRight aria-hidden />
           </Link>
         </section>}
