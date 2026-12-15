@@ -2,6 +2,7 @@ import { useId, useRef, useState, type TouchEvent } from 'react'
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi'
 import { Button } from '@/shared/ui/Button'
 import { Dialog } from '@/shared/ui/Dialog'
+import { UploadImg } from '@/shared/ui/UploadImg'
 import { GALLERY_PHOTOS, type GalleryPhoto } from './photos'
 
 const PAGE_PHOTO_COUNT = 12
@@ -12,9 +13,11 @@ const ARROW_CLASS = 'absolute top-1/2 flex size-11 -translate-y-1/2 cursor-point
 export function WarehouseGallery({
   photos = GALLERY_PHOTOS,
   title = 'Фотографии наших отгрузок и склада',
+  compact = false,
 }: {
   photos?: GalleryPhoto[]
   title?: string
+  compact?: boolean
 }) {
   const titleId = useId()
   const [showRemaining, setShowRemaining] = useState(false)
@@ -47,11 +50,17 @@ export function WarehouseGallery({
   }
 
   return (
-    <section className="mb-12" aria-labelledby={titleId}>
-      <h2 id={titleId} className="mb-6 text-2xl font-bold text-foreground">
-        {title}
-      </h2>
-      <PhotoGrid photos={pagePhotos} onSelect={selectPhoto} />
+    <section
+      className={compact ? undefined : 'mb-12'}
+      aria-label={compact ? title : undefined}
+      aria-labelledby={compact ? undefined : titleId}
+    >
+      {!compact && (
+        <h2 id={titleId} className="mb-6 text-2xl font-bold text-foreground">
+          {title}
+        </h2>
+      )}
+      <PhotoGrid photos={pagePhotos} onSelect={selectPhoto} compact={compact} />
       {remainingPhotos.length > 0 && (
         <Button
           type="button"
@@ -98,8 +107,9 @@ export function WarehouseGallery({
             onTouchEnd={handleSwipeEnd}
             onTouchCancel={() => { touchStart.current = null }}
           >
-            <img
+            <UploadImg
               src={selectedPhoto.src}
+              sizes="(min-width: 1152px) 990px, (min-width: 640px) calc(100vw - 192px), calc(100vw - 64px)"
               alt={selectedPhoto.alt}
               className="block max-h-[70dvh] max-w-full object-contain"
             />
@@ -131,14 +141,22 @@ export function WarehouseGallery({
   )
 }
 
-function PhotoGrid({ photos, onSelect }: {
+function PhotoGrid({ photos, onSelect, compact = false }: {
   photos: GalleryPhoto[]
   onSelect: (photo: GalleryPhoto) => void
+  compact?: boolean
 }) {
+  const small = compact && photos.length <= 4
+  const columns = !small ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+    : photos.length === 1 ? 'grid-cols-1'
+      : photos.length === 4 ? 'grid-cols-2 sm:max-lg:grid-cols-4' : 'grid-cols-2'
+  const sizes = !small ? '(min-width: 1536px) 360px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw'
+    : photos.length === 1 ? '(min-width: 1536px) 662px, (min-width: 1024px) 45vw, 100vw'
+      : '(min-width: 1536px) 326px, (min-width: 1024px) 22vw, 50vw'
   return (
-    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+    <ul className={'grid gap-3 ' + columns}>
       {photos.map((photo) => (
-        <li key={photo.src} className="aspect-[4/3]">
+        <li key={photo.src} className={small && photos.length > 1 ? 'aspect-square xl:aspect-[6/5]' : 'aspect-[4/3]'}>
           <button
             type="button"
             aria-label={`Увеличить фото: ${photo.alt}`}
@@ -146,8 +164,9 @@ function PhotoGrid({ photos, onSelect }: {
             onClick={() => onSelect(photo)}
             className="block h-full w-full cursor-zoom-in overflow-hidden rounded-lg bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <img
+            <UploadImg
               src={photo.thumbnail ?? photo.src}
+              sizes={sizes}
               alt={photo.alt}
               loading="lazy"
               decoding="async"

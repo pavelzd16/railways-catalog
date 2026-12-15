@@ -82,6 +82,14 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
       }
     } catch { result.status = 503 }
   }
+  if (pathname === '/postavki') {
+    try {
+      const response = await fetchFromApi(apiOrigins, '/api/supplies', 8000)
+      const list = response.ok ? await response.json() : null
+      if (Array.isArray(list)) result.supplies = list
+      else result.status = 503
+    } catch { result.status = 503 }
+  }
   // Список статей: нет ответа сервера — 503, страница за концом списка — 404 (мусор в ?page= даёт первую).
   if (pathname === '/stati') {
     const page = articlesPage(url.searchParams)
