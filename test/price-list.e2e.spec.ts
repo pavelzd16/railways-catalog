@@ -19,8 +19,20 @@ test('Каталог цен, мобильная вёрстка, Excel и зап�
   const response = await page.goto('/prays')
   expect(response?.status()).toBe(200)
   const rows = page.locator('.pl-section tbody tr')
+  // Сервер отдаёт первые разделы, остальные догружаются и рисуются при прокрутке: пролистываем до конца.
+  const renderAll = async () => {
+    await expect(page.getByRole('button', { name: 'Скачать Excel' })).toBeEnabled()
+    await expect.poll(() => page.evaluate(async () => {
+      window.scrollTo(0, document.documentElement.scrollHeight)
+      await new Promise(r => setTimeout(r, 100))
+      return document.querySelectorAll('.pl-pending').length
+    }), { timeout: 30000 }).toBe(0)
+    await page.evaluate(() => window.scrollTo(0, 0))
+  }
+  await renderAll()
   const count = await rows.count()
   expect(count).toBeGreaterThan(0)
+  expect(String(count)).toBe(await page.locator('.pl-summary [role=status] b').innerText())
   const cookie = page.getByRole('button', { name: 'Понятно', exact: true })
   await cookie.click({ timeout: 3500 }).catch(() => {})
   const first = await rows.first().locator('.pl-name span').first().innerText()
@@ -53,6 +65,8 @@ test('Каталог цен, мобильная вёрстка, Excel и зап�
   await expect(page.getByText('Ничего не найдено', { exact: true })).toBeVisible()
   await expect(excel).toBeDisabled()
   await page.getByText('Показать весь прайс', { exact: true }).click()
+  // После перезагрузки с ?q= таблицы ниже экрана ещё не рисовались.
+  await renderAll()
   await expect(rows).toHaveCount(count)
   await page.getByRole('button', { name: 'Запросить КП', exact: true }).click()
   await expect(page.getByRole('dialog')).not.toContainText(first)

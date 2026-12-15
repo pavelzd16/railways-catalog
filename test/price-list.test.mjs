@@ -78,3 +78,13 @@ test('Прайс доступен на сервере, фильтры не по�
   assert.match(variant.robots, /noindex/)
   assert.equal(variant.canonical, 'https://prorelsa.ru/prays')
 })
+
+test('server preview keeps the first sections whole and only counts for the rest', async () => {
+  const { previewPrices, sectionCount } = await import('../src/pages/price-list/model.ts')
+  const rows = (n) => Array.from({ length: n }, (_, i) => ({ id: String(i) }))
+  const sections = [['a', 60], ['b', 30], ['c', 20], ['d', 5]].map(([slug, n]) => ({ slug, name: slug.toUpperCase(), rows: rows(n) }))
+  const preview = previewPrices(sections, 100)
+  assert.deepEqual(preview.map((s) => [s.slug, s.rows.length, s.count]), [['a', 60, undefined], ['b', 30, undefined], ['c', 0, 20], ['d', 0, 5]], 'after the first deferred section everything is deferred')
+  assert.deepEqual(preview.map(sectionCount), [60, 30, 20, 5])
+  assert.equal(previewPrices([{ slug: 'big', name: 'Big', rows: rows(500) }], 100)[0].rows.length, 500, 'the first section is always whole')
+})

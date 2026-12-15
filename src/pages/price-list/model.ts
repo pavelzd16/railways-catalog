@@ -21,7 +21,27 @@ export type PriceRow = {
   unit: string
 }
 
-export type PriceSection = { slug: string; name: string; rows: PriceRow[] }
+/** count задан у раздела, строки которого сервер не передал (rows пустой): их догружает браузер. */
+export type PriceSection = { slug: string; name: string; rows: PriceRow[]; count?: number }
+
+/** Число позиций раздела — и для загруженного, и для отложенного. */
+export const sectionCount = (section: PriceSection) => section.count ?? section.rows.length
+
+/**
+ * Первые разделы целиком, у остальных — только название и число позиций. Сервер рендерит прайс так,
+ * чтобы HTML не разрастался (аудит 15.12.2026: 965 КБ), остальные строки браузер берёт с /prays/positions.
+ */
+export function previewPrices(sections: PriceSection[], budget = 100): PriceSection[] {
+  let rows = 0
+  return sections.map((section, index) => {
+    if (index === 0 || rows + section.rows.length <= budget) {
+      rows += section.rows.length
+      return section
+    }
+    rows = Infinity
+    return { slug: section.slug, name: section.name, rows: [], count: section.rows.length }
+  })
+}
 
 export function toPriceRow(product: Product): PriceRow {
   const rail = primaryRailPrice(product)
