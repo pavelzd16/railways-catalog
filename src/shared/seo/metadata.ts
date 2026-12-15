@@ -1,5 +1,5 @@
 import { guidePath, findGuide, picture, productExample } from '../../features/connections/guide.ts'
-import { fasteningAt } from '../../features/fastenings/registry.ts'
+import { fasteningAt, fastenings, atlasPath } from '../../features/fastenings/registry.ts'
 import { libraryPath, comparePath, findDrawing, filePath, dimensions } from '../../entities/drawings/library.ts'
 import { newsPath, newsImage, newsUrl, findNews, archive } from '../../entities/news/archive.ts'
 import { plainText } from '../lib/plain-text.ts'
@@ -12,7 +12,7 @@ import { SITE_FAQ } from '../lib/site-faq.ts'
 import { splitArticleBody } from '../../entities/article/lib/article-body.ts'
 import { articlesPage, catalogPath, catalogSelection, detailRoute, isKnownPath, productPath, type PageData } from './route-data.ts'
 import { catalogMeta, pageMeta, type MetaPair } from './meta-traer.ts'
-import { craneFastenerDescription, craneFastenerNativeSlug } from './crane-fastener-draft.ts'
+import { craneFastenerDescription, craneFastenerNativeSlug, craneFastenerSectionMeta } from './crane-fastener-draft.ts'
 
 export type Metadata = { title: string; description: string; socialDescription: string; canonical: string | null; robots: string; image: string; jsonLd: Record<string, unknown>[] }
 // Title и description страниц, услуг, каталога и товаров — из таблицы мета-тегов (meta-traer.ts, meta-tovary.ts).
@@ -37,6 +37,14 @@ const notFound: MetaPair = ['Страница не найдена | ПроРел
 const company = { '@type': 'Organization', name: 'ИНВИА', legalName: 'ООО «ИНВИА»', taxID: '1648052000' }
 
 const faqPage = (faq: FaqItem[]) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) })
+
+/** Хлебные крошки в JSON-LD: пара [название, путь]; у последнего пункта путь можно не указывать. */
+const breadcrumbList = (siteUrl: string, items: [string, string?][]) => ({
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, path], index) => ({ '@type': 'ListItem', position: index + 1, name, ...(path ? { item: siteUrl + path } : {}) })),
+})
+
+const brandLabels = ['марка', 'бренд', 'производитель']
 
 const summary = (value: string) => { const text = plainText(value); return text.length <= 170 ? text : text.slice(0, 167).replace(/\s+\S*$/, '') + '…' }
 
@@ -111,6 +119,16 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     title = path === '/atlas' ? 'Атлас рельсовых скреплений в 3D — КБ-65, КД, АРС, ЖБР | ПроРельс' : 'Рельсовое скрепление ' + fastening.name + ' в 3D — состав и детали | ПроРельс'
     description = 'Интерактивная модель ' + fastening.name + '. ' + fastening.description
     image = data.siteUrl + '/atlas/' + fastening.slug + '.webp'
+    if (data.status < 400) {
+      const atlasHome = atlasPath(fastenings[0])
+      jsonLd.push(breadcrumbList(data.siteUrl, path === atlasHome
+        ? [['Главная', '/'], ['Атлас скреплений', atlasHome]]
+        : [['Главная', '/'], ['Атлас скреплений', atlasHome], ['Скрепление ' + fastening.name, path]]))
+      jsonLd.push({ '@context': 'https://schema.org', '@type': 'ImageObject', name: 'Скрепление ' + fastening.name + ' — 3D-модель узла', description,
+        url: data.siteUrl + path, contentUrl: image, thumbnailUrl: image, encodingFormat: 'image/webp', publisher: company })
+      jsonLd.push({ '@context': 'https://schema.org', '@type': 'ImageObject', name: 'Скрепление ' + fastening.name + ' — схема деталей', description: fastening.description,
+        url: data.siteUrl + path, contentUrl: data.siteUrl + '/atlas/' + fastening.slug + '-parts.webp', encodingFormat: 'image/webp', publisher: company })
+    }
   }
   if (path === libraryPath && data.status < 400) {
     jsonLd.push({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: data.siteUrl + path, publisher: company })
@@ -123,7 +141,7 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     if (category) {
       const label = subcategory?.name ?? category.name
       ;[title, description] = category.slug === craneFastenerNativeSlug
-        ? [`${label} | ПроРельс`, craneFastenerDescription]
+        ? craneFastenerSectionMeta[subcategory?.slug ?? ''] ?? [`${label} | ПроРельс`, craneFastenerDescription]
         : catalogMeta[subcategory ? `${category.slug}/${subcategory.slug}` : category.slug] ?? [
         `${label}: купить, цена | ПроРельс`,
         subcategory ? `${label}: позиции каталога ПроРельс, ГОСТ и технические характеристики. Цена по запросу, доставка по России и СНГ.` : category.description,
@@ -141,6 +159,18 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     noindex ||= [...url.searchParams.keys()].some((key) => !['page', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].includes(key))
     noindex ||= (!!selection.categorySlug && !category) || (!!selection.subcategorySlug && !subcategory)
     if (data.status === 404) [title, description] = notFound
+    // Список товаров раздела в разметке: поисковик видит состав страницы и ссылки на каждую карточку.
+    const list = data.catalog?.response
+    if (data.status < 400 && list?.items.length) {
+      const offset = (list.pagination.page - 1) * list.pagination.limit
+      jsonLd.push({
+        '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: data.siteUrl + canonicalPath,
+        isPartOf: { '@type': 'WebSite', name: 'ПроРельс', url: data.siteUrl },
+        mainEntity: { '@type': 'ItemList', numberOfItems: list.pagination.total, itemListElement: list.items.map((item, index) => ({
+          '@type': 'ListItem', position: offset + index + 1, name: plainText(item.title), url: data.siteUrl + productPath(item),
+        })) },
+      })
+    }
   }
   if (path === '/stati') {
     // Список статей: пагинация как в каталоге, любые другие параметры (?sort=, ?search=…) — варианты списка, не страницы.
@@ -174,22 +204,25 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     if (product.images[0]) image = new URL(product.images[0], data.siteUrl).href
     const example = reference && productExample(product.slug)
     if (example && !product.images[0]) image = data.siteUrl + picture(example.id,'assembly')
-    // Хлебные крошки уже размечены microdata в Breadcrumbs — здесь только сам товар.
-    const condition = { new: 'https://schema.org/NewCondition', used: 'https://schema.org/UsedCondition' }[product.condition as string]
+    const condition = { new: 'https://schema.org/NewCondition', used: 'https://schema.org/UsedCondition' }[String(product.condition).toLowerCase()]
     const properties = [...(product.gost ? [{ '@type': 'PropertyValue', name: 'ГОСТ', value: plainText(product.gost) }] : []), ...(product.specs ?? []).filter((spec) => !product.gost || plainText(spec.label).toLocaleLowerCase('ru') !== 'гост').map((spec) => ({ '@type': 'PropertyValue', name: plainText(spec.label), value: plainText(spec.value), ...(plainText(spec.unit) ? { unitText: plainText(spec.unit) } : {}) }))].filter((item) => item.name && item.value)
-    // Product без offers/review/aggregateRating Яндекс Вебмастер и Google считают критической ошибкой, а Offer без цены — тоже ошибка.
-    // Отзывов и рейтинга у нас нет, поэтому товар без цены идёт без разметки Product (FAQ и крошки остаются).
+    const brand = plainText((product.specs ?? []).find((spec) => brandLabels.includes(plainText(spec.label).toLocaleLowerCase('ru')))?.value ?? '')
+    const images = product.images.length ? product.images.map((item) => new URL(item, data.siteUrl).href) : image.endsWith('/logo.png') ? [] : [image]
+    // Product выводится у каждой карточки, в том числе без цены: такой Offer несёт priceSpecification «Цена по запросу»
+    // (ТЗ SEO-проверки 15.12.2026; Яндекс принимает, Google покажет предупреждение об отсутствии price).
     const railPrice = primaryRailPrice(product)
-    if (product.price && product.price > 0) jsonLd.push({
-      '@context': 'https://schema.org', '@type': 'Product', name: productTitle, sku: product.sku, url: data.siteUrl + canonicalPath,
+    const priced = !!product.price && product.price > 0
+    jsonLd.push({
+      '@context': 'https://schema.org', '@type': 'Product', name: productTitle, sku: plainText(product.sku), url: data.siteUrl + canonicalPath,
+      ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}),
       ...(productText ? { description: productText } : {}),
-      ...(product.images.length ? { image: product.images.map((item) => new URL(item, data.siteUrl).href) } : {}),
-      ...(product.category?.name ? { category: [product.category.name, product.subcategory?.name].filter(Boolean).map(plainText).join(' / ') } : {}),
+      ...(images.length ? { image: images } : {}),
+      ...(product.category?.name ? { category: [product.category.name, product.subcategory?.name].filter(Boolean).map((item) => plainText(item as string)).join(' / ') } : {}),
       ...(condition ? { itemCondition: condition } : {}),
       ...(properties.length ? { additionalProperty: properties } : {}),
       offers: {
         '@type': 'Offer',
-        price: railPrice?.price ?? product.price,
+        ...(priced ? { price: railPrice?.price ?? product.price } : {}),
         priceCurrency: 'RUB',
         ...(railPrice ? {
           priceSpecification: {
@@ -198,6 +231,8 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
             priceCurrency: 'RUB',
             referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: railPrice.unit.replace(/^за /, '') },
           },
+        } : !priced ? {
+          priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'RUB', description: 'Цена по запросу' },
         } : {}),
         availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/BackOrder',
         url: data.siteUrl + canonicalPath,
@@ -208,6 +243,14 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     // Те же пары, что в блоке «Частые вопросы» карточки: одна функция на оба места, разойтись им негде.
     const faq = reference ? [] : buildProductFaq(product)
     if (faq.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) })
+    const categoryName = product.category?.name ? plainText(product.category.name) : ''
+    const subcategoryName = product.subcategorySlug && product.subcategory?.name ? plainText(product.subcategory.name) : ''
+    jsonLd.push(breadcrumbList(data.siteUrl, [
+      ['Главная', '/'], ['Каталог', '/catalog'],
+      ...(categoryName ? [[categoryName, catalogPath(product.categorySlug)] as [string, string]] : []),
+      ...(categoryName && subcategoryName ? [[subcategoryName, catalogPath(product.categorySlug, product.subcategorySlug)] as [string, string]] : []),
+      [productTitle, canonicalPath],
+    ]))
   } else if (route?.kind === 'service' && data.service?.slug === route.slug) {
     const service = data.service
     ;[title, description] = pageMeta[`/services/${service.slug}`] ?? [`${plainText(service.title)}: услуга и расчёт стоимости | ПроРельс`, `${plainText(service.title)}. ${plainText(service.description)} Отправьте заявку в ПроРельс для расчёта стоимости.`]

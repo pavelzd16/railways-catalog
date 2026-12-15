@@ -186,12 +186,19 @@ test('public pages are rendered on the server; cart and admin stay in the browse
   for (const path of ['/cart', '/admin', '/admin/login', '/admin/products']) assert.equal(rendersOnServer(path), false, path)
   assert.equal(rendersOnServer('/administration'), true)
 })
-test('product page carries Product markup only with a price: without offers Yandex and Google flag it as an error', () => {
+test('every product page carries Product markup: without a price the Offer says «Цена по запросу»', () => {
   const product = { sku: 'TM-0033', slug: 'bolt', title: 'Болт закладной М22х175', gost: 'ГОСТ 16017-79', condition: 'new', price: null, stock: 0, images: ['/uploads/bolt.jpg'], categorySlug: 'zhd-krepezh', subcategorySlug: 'bolty', category: { name: 'ЖД крепеж' }, subcategory: { name: 'Болты' }, description: 'Закладной болт крепит подкладку к шпале.', specs: [{ label: 'ГОСТ', value: '16017-79.' }, { label: 'Масса', value: '0,65', unit: 'кг' }, { label: 'Пусто', value: '' }] }
   const url = productPath(product)
   const markup = (value) => getMetadata(url, { url, siteUrl: 'https://traer.ru', status: 200, ssr: true, product: value }).jsonLd.find((item) => item['@type'] === 'Product')
-  assert.equal(markup(product), undefined, 'no price — no Product')
-  assert.equal(markup({ ...product, price: 0 }), undefined)
+  for (const value of [product, { ...product, price: 0 }]) {
+    const onRequest = markup(value)
+    assert.equal(onRequest.offers.price, undefined, 'no fake price')
+    assert.deepEqual(onRequest.offers.priceSpecification, { '@type': 'PriceSpecification', priceCurrency: 'RUB', description: 'Цена по запросу' })
+    assert.equal(onRequest.offers.priceCurrency, 'RUB')
+    assert.equal(onRequest.offers.availability, 'https://schema.org/BackOrder')
+  }
+  assert.deepEqual(markup({ ...product, specs: [{ label: 'Марка', value: 'Gantrex' }] }).brand, { '@type': 'Brand', name: 'Gantrex' })
+  assert.equal(markup(product).brand, undefined, 'no brand spec — no brand')
   const item = markup({ ...product, price: 1250, stock: 40 })
   assert.equal(item.name, 'Болт закладной М22х175')
   assert.equal(item.sku, 'TM-0033')
@@ -200,7 +207,12 @@ test('product page carries Product markup only with a price: without offers Yand
   assert.equal(item.category, 'ЖД крепеж / Болты')
   assert.equal(item.itemCondition, 'https://schema.org/NewCondition')
   assert.deepEqual(item.additionalProperty.map((property) => [property.name, property.value, property.unitText]), [['ГОСТ', 'ГОСТ 16017-79', undefined], ['Масса', '0,65', 'кг']])
-  assert.equal(getMetadata(url, { url, siteUrl: 'https://traer.ru', status: 200, ssr: true, product }).jsonLd.filter((entry) => entry['@type'] === 'BreadcrumbList').length, 0, 'breadcrumbs are already microdata in the page')
+  const crumbs = getMetadata(url, { url, siteUrl: 'https://traer.ru', status: 200, ssr: true, product }).jsonLd.filter((entry) => entry['@type'] === 'BreadcrumbList')
+  assert.equal(crumbs.length, 1)
+  assert.deepEqual(crumbs[0].itemListElement.map((entry) => [entry.position, entry.name, entry.item]), [
+    [1, 'Главная', 'https://traer.ru/'], [2, 'Каталог', 'https://traer.ru/catalog'], [3, 'ЖД крепеж', 'https://traer.ru/catalog/zhd-krepezh'],
+    [4, 'Болты', 'https://traer.ru/catalog/zhd-krepezh/bolty'], [5, 'Болт закладной М22х175', 'https://traer.ru/catalog/zhd-krepezh/bolty/product/bolt'],
+  ])
 
   const priced = markup({ ...product, price: 1250, stock: 40, images: [] })
   assert.deepEqual(priced.offers, { '@type': 'Offer', price: 1250, priceCurrency: 'RUB', availability: 'https://schema.org/InStock', url: item.url, itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'ИНВИА', legalName: 'ООО «ИНВИА»', taxID: '1648052000' } })
@@ -239,8 +251,8 @@ test('product page carries FAQPage with the same questions and answers as the vi
   const product = { slug: 'r65', title: 'Железнодорожные рельсы Р-65', gost: 'ГОСТ Р 51685-2013', price: 98000, stock: 0, condition: 'new', images: [], categorySlug: 'zheleznodorozhnye-relsy', sku: 'TM-0039', description: 'Рельс', specs: [{ label: 'Метров в тонне', value: '15,4', unit: 'м' }] }
   const url = productPath(product)
   const meta = getMetadata(url, { url, siteUrl: 'https://catalog.example', status: 200, ssr: true, product })
-  assert.deepEqual(meta.jsonLd.map((item) => item['@type']), ['Product', 'FAQPage'])
-  assert.deepEqual(getMetadata(url, { url, siteUrl: 'https://catalog.example', status: 200, ssr: true, product: { ...product, price: null } }).jsonLd.map((item) => item['@type']), ['FAQPage'], 'FAQ stays without a price')
+  assert.deepEqual(meta.jsonLd.map((item) => item['@type']), ['Product', 'FAQPage', 'BreadcrumbList'])
+  assert.deepEqual(getMetadata(url, { url, siteUrl: 'https://catalog.example', status: 200, ssr: true, product: { ...product, price: null } }).jsonLd.map((item) => item['@type']), ['Product', 'FAQPage', 'BreadcrumbList'], 'Product and FAQ stay without a price')
   const faq = meta.jsonLd[1]
   assert.equal(faq['@context'], 'https://schema.org')
   const visible = buildProductFaq(product)
@@ -341,4 +353,30 @@ test('home hero loads light WebP via <img>, not the 2048px JPEG as CSS backgroun
     assert.ok(hero.includes(`/${file}`), file)
     assert.ok(statSync(`public/${file}`).size < 150 * 1024, file)
   }
+})
+
+test('elastic fastener sections have their own title/description; catalog lists carry ItemList; atlas pages carry BreadcrumbList and ImageObject', () => {
+  const siteUrl = 'https://prorelsa.ru'
+  const category = { slug: 'elastichnye-krepleniya-podkranovyh-relsov', name: 'Эластичные крепления подкрановых рельсов', description: '', subcategories: [
+    { slug: 'privarnye-prizhimy', name: 'Приварные прижимы' }, { slug: 'boltovye-prizhimy', name: 'Болтовые прижимы' }, { slug: 'podrelsovye-prokladki', name: 'Подрельсовые прокладки' }] }
+  const metas = ['', '/privarnye-prizhimy', '/boltovye-prizhimy', '/podrelsovye-prokladki'].map((sub) => {
+    const url = '/catalog/' + category.slug + sub
+    return getMetadata(url, { url, siteUrl, status: 200, ssr: true, categories: [category] })
+  })
+  assert.equal(new Set(metas.map((meta) => meta.title)).size, 4)
+  assert.equal(new Set(metas.map((meta) => meta.description)).size, 4)
+  assert.ok(metas.every((meta) => /Gantrex/.test(meta.title) && meta.title.endsWith('| ПроРельс')))
+
+  const items = [{ title: 'Болтовой прижим BEKET 101', slug: 'beket-beket-101', categorySlug: category.slug, subcategorySlug: 'boltovye-prizhimy' }]
+  const url = '/catalog/' + category.slug + '?page=3'
+  const listMeta = getMetadata(url, { url, siteUrl, status: 200, ssr: true, categories: [category], catalog: { key: '', response: { items, pagination: { page: 3, limit: 24, total: 527, totalPages: 22 } } } })
+  const list = listMeta.jsonLd.find((entry) => entry['@type'] === 'CollectionPage').mainEntity
+  assert.equal(list.numberOfItems, 527)
+  assert.deepEqual(list.itemListElement[0], { '@type': 'ListItem', position: 49, name: 'Болтовой прижим BEKET 101', url: siteUrl + '/catalog/' + category.slug + '/boltovye-prizhimy/product/beket-beket-101' })
+
+  const atlas = getMetadata('/atlas/ars-4', { url: '/atlas/ars-4', siteUrl, status: 200, ssr: true })
+  const crumbs = atlas.jsonLd.find((entry) => entry['@type'] === 'BreadcrumbList')
+  assert.deepEqual(crumbs.itemListElement.map((entry) => entry.name), ['Главная', 'Атлас скреплений', 'Скрепление АРС-4'])
+  assert.deepEqual(atlas.jsonLd.filter((entry) => entry['@type'] === 'ImageObject').map((entry) => entry.contentUrl), [siteUrl + '/atlas/ars-4.webp', siteUrl + '/atlas/ars-4-parts.webp'])
+  assert.deepEqual(getMetadata('/atlas', { url: '/atlas', siteUrl, status: 200, ssr: true }).jsonLd.find((entry) => entry['@type'] === 'BreadcrumbList').itemListElement.length, 2)
 })

@@ -226,3 +226,9 @@
   .pl-section .pl-cost button { display: block; width: 100%; margin: 0; text-align: right; }
   .pl-section .sr-only { display: none; }
 }
+
+/* Раздел, таблица которого ещё не нарисована: место под неё, чтобы страница не прыгала при прокрутке. */
+.pl-pending { display: flex; align-items: flex-start; }
+.pl-pending p { margin: 0; padding: 1rem 0; color: hsl(var(--muted-foreground)); font-size: .875rem; }
+.pl-pending a { text-decoration: underline; }
+@media print { .pl-pending { display: none; } }

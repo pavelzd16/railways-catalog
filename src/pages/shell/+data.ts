@@ -3,6 +3,7 @@ import { redirect, render } from 'vike/abort'
 import { apiOrigins, siteUrl } from '@/renderer/server-config'
 import { fetchFromApi } from '@/renderer/api-fetch'
 import { getPriceList } from '@/renderer/price-list'
+import { previewPrices } from '@/pages/price-list/model'
 import { articlesPage, articleSlugRedirect, catalogSelection, detailRoute, isKnownPath, isUnknownCatalogSelection, legacyCatalogRedirect, normativRedirect, productPath, rendersOnServer, type PageData } from '@/shared/seo/route-data'
 import { movedProductSlug } from '@/shared/seo/product-slug-moves'
 import { catalogQuery, productQueryString } from '@/shared/lib/catalog-query'
@@ -124,7 +125,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     try {
       const { categories, sections } = await getPriceList()
       result.categories = withCraneReferenceCategory(categories)
-      result.priceList = sections
+      result.priceList = previewPrices(sections)
     } catch { result.status = 503 }
   }
   if (catalog && !result.categories) result.status = 503
