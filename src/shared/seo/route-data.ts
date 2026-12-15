@@ -5,6 +5,7 @@ import { newsPath, findNews } from '../../entities/news/archive.ts'
 import type { Category } from '@/entities/category/model/types'
 import type { ProductDetailed } from '@/entities/product/api/product.api'
 import type { Service } from '@/entities/service/model/types'
+import type { Supply } from '@/entities/supply/supplies'
 import type { ArticleFull, ArticleListItem } from '@/entities/article/model/types'
 import type { NormDocumentFull, NormListItem } from '@/entities/normativ/model/types'
 import type { PaginatedResponse } from '@/shared/api'
@@ -29,6 +30,7 @@ export type PageData = {
   service?: Pick<Service, 'slug' | 'title' | 'description' | 'fullDescription' | 'features' | 'image'> & { id?: string }
   article?: ArticleFull
   articles?: PaginatedResponse<ArticleListItem>
+  supplies?: Supply[]
   normativ?: NormDocumentFull
   /** Список документов раздела «ГОСТы и нормативы» (все опубликованные, без пагинации). */
   normativList?: NormListItem[]

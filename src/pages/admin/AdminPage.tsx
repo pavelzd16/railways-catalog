@@ -14,6 +14,7 @@ import { AdminSettingsPage } from './settings/AdminSettingsPage'
 import { AdminDashboardPage as Dashboard } from './dashboard/AdminDashboardPage'
 const AdminChatsPage = lazy(() => import('./chats/AdminChatsPage').then(module => ({ default: module.AdminChatsPage })))
 const AdminComments = lazy(() => import('./AdminComments'))
+const AdminSupplies = lazy(() => import('./AdminSupplies'))
 
 export function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
@@ -41,6 +42,7 @@ export function AdminPage() {
           <Route path="/orders" element={<AdminOrdersPage />} />
           <Route path="/services" element={<AdminServicesPage />} />
           <Route path="/articles" element={<AdminArticlesPage />} />
+          <Route path="/supplies" element={<Suspense fallback={<p className="p-8">Загружаем поставки…</p>}><AdminSupplies /></Suspense>} />
           <Route path="/articles/preview/:id" element={<ArticlePreviewPage />} />
           <Route path="/requests" element={<AdminRequestsPage />} />
           <Route path="/chats" element={<Suspense fallback={<p className="p-8">Загружаем чаты…</p>}><AdminChatsPage /></Suspense>} />
