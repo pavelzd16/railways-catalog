@@ -14,14 +14,8 @@ export interface Tablica {
 export interface Reys {
   id: string
   seed: number
-  name: string
 }
 export type Komandy = [number, number][]
-
-export class OshibkaVhoda extends Error {
-  remaining?: number
-  retryAt?: number
-}
 
 async function zapros<T>(put: string, dannye?: object): Promise<T> {
   const r = await fetch('/api/delivery-game/' + put, {
@@ -30,13 +24,6 @@ async function zapros<T>(put: string, dannye?: object): Promise<T> {
     ...(dannye && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dannye) }),
     signal: AbortSignal.timeout(put === 'start' ? 15000 : 6000),
   })
-  if (!r.ok && put === 'start' && r.status < 500) {
-    const data = await r.json().catch(() => null)
-    const error = new OshibkaVhoda(data?.code || String(r.status))
-    error.remaining = data?.remaining
-    error.retryAt = data?.retryAt
-    throw error
-  }
   if (!r.ok) throw new Error(String(r.status))
   return r.json()
 }
@@ -64,6 +51,6 @@ export async function zapisat(r: ReturnType<typeof sessiya>) {
   return zapros<Tablica & { improved: boolean; score: number }>('finish', { id: r.id, inputs: r.inputs })
 }
 
-export const nachat = (name: string, pin: string, register: boolean) =>
-  zapros<Reys>('start', { name, pin, register, version: VERSIYA })
+export const nachat = () => zapros<Reys>('start', { version: VERSIYA })
+export const podpisat = (id: string, name: string) => zapros<Tablica & { saved: boolean }>('save', { id, name })
 export const rekordy = () => zapros<Tablica>('records')
