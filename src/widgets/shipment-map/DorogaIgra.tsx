@@ -6,7 +6,6 @@ import {
   FiChevronsRight,
   FiChevronsUp,
   FiCoffee,
-  FiFlag,
   FiHeart,
   FiPause,
   FiPhoneCall,
@@ -37,6 +36,7 @@ import {
   SCHIT_KOFE,
   KOMANDY,
   deystvie,
+  imyaIgroka,
   mnozhitel,
   novayaIgra,
   rezultat,
@@ -50,7 +50,7 @@ import {
 } from './model/igra.ts'
 import { risovat } from './doroga'
 import { bonusInfo, predmet } from './risunok'
-import { chislo, type Reys, rekordy, zapisat, zapomnit, sessiya, type Tablica } from './rekordy'
+import { chislo, podpisat, type Reys, rekordy, zapisat, zapomnit, sessiya, type Tablica } from './rekordy'
 import { Vhod } from './Vhod'
 import { Tablo } from './Tablo'
 import './reys.css'
@@ -248,7 +248,8 @@ function zvuk(a: AudioContext | null, s: Signal) {
 
 export function DorogaIgra() {
   const [faza, setFaza] = useState<Faza>('start')
-  const [imya, setImya] = useState('')
+  const [rekord, setRekord] = useState(false)
+  const [sohranenie, setSohranenie] = useState(false)
   const [schet, setSchet] = useState(() => pokazateli(novayaIgra(0)))
   const [otschet, setOtschet] = useState(3)
   const [podskazka, setPodskazka] = useState('')
@@ -443,7 +444,8 @@ export function DorogaIgra() {
           if (reys.current !== zapros) return
           setTablo(d)
           setNetTablo(false)
-          setOtvet(d.improved ? 'Новый личный рекорд!' : 'Личный рекорд пока не побит')
+          setRekord(d.improved)
+          setOtvet(d.improved ? 'Новый рекорд! Введите имя для таблицы рекордов.' : 'Рекорд пока не побит')
         })
         .catch(() => {
           if (reys.current === zapros)
@@ -503,8 +505,32 @@ export function DorogaIgra() {
     }
   }, [vhod, faza, edem])
 
+  async function sohranit(form: HTMLFormElement) {
+    if (sohranenie) return
+    const name = imyaIgroka(String(new FormData(form).get('name') ?? ''))
+    if (!name) {
+      setOtvet('Начните имя с буквы. Можно использовать от 2 до 16 символов, без контактов.')
+      return
+    }
+    setSohranenie(true)
+    try {
+      const data = await podpisat(reys.current.id, name)
+      setTablo(data)
+      setNetTablo(false)
+      setRekord(false)
+      setOtvet(data.saved ? 'Рекорд сохранён!' : 'Другой игрок уже установил новый рекорд.')
+    } catch (error) {
+      if (error instanceof Error && error.message === '410') {
+        setRekord(false)
+        setOtvet('Время для записи результата истекло.')
+      } else setOtvet('Не удалось сохранить рекорд. Попробуйте ещё раз.')
+    } finally {
+      setSohranenie(false)
+    }
+  }
+
   const start = (data: Reys) => {
-    setImya(data.name)
+    setRekord(false)
     reys.current = sessiya(data.id)
     motor.current = novayaIgra(data.seed)
     setTrenirovka(!data.id)
@@ -573,7 +599,7 @@ export function DorogaIgra() {
               </button>
             )}
           </div>
-          {vhod && <Vhod initialName={trenirovka ? '' : imya} onStart={start} />}
+          {vhod && <Vhod onStart={start} />}
           {upravlenie && (
             <>
               <div className="reys-hud">
@@ -671,10 +697,6 @@ export function DorogaIgra() {
           )}
           {faza === 'itog' && (
             <div className="reys-itog">
-              <span className="reys-tag">
-                <FiFlag />
-                {imya}
-              </span>
               <h4>Рейс завершён</h4>
               <strong>{chislo(schet.ochki)} очк.</strong>
               <p>
@@ -683,14 +705,22 @@ export function DorogaIgra() {
                 {schet.rashody > 0 && ' · Расходы ' + chislo(schet.rashody) + ' очк.'}
               </p>
               <p role="status">{otvet}</p>
+              {rekord && (
+                <form className="reys-forma" onSubmit={(e) => {
+                  e.preventDefault()
+                  void sohranit(e.currentTarget)
+                }}>
+                  <input aria-label="Имя" placeholder="Имя" name="name" autoComplete="off" maxLength={16} required disabled={sohranenie} />
+                  <button type="submit" className="reys-glavnaya" disabled={sohranenie}>
+                    {sohranenie ? 'Сохраняем…' : 'Сохранить'}
+                  </button>
+                </form>
+              )}
               <button
                 type="button"
-                className="reys-glavnaya"
-                onClick={() => {
-                  setImya('')
-                  setFaza('start')
-                  requestAnimationFrame(() => document.getElementById('reys-nick')?.focus())
-                }}
+                className={rekord ? 'reys-ssylka' : 'reys-glavnaya'}
+                disabled={sohranenie}
+                onClick={() => setFaza('start')}
               >
                 Новый рейс <FiArrowRight />
               </button>
