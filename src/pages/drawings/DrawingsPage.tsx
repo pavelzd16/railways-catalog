@@ -151,7 +151,7 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
           </aside>
         </div>
         {example ? <ConnectionResources key={example.kind} example={example} slug={d.slug} /> :
-          hasModel(d) && <DrawingImages drawing={d} sheet={sheet} />}
+          hasModel(d) && <DrawingImages drawing={d} sheet={selected} />}
         {d.family && <SimilarProfiles drawing={d} />}
         {hasFittings && <section id="rail-fittings" className="mt-9 min-w-0 scroll-mt-24 rounded-xl border border-border p-4 sm:p-6">
           <h2 className="text-2xl font-bold">Крепления для {d.code}</h2>

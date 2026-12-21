@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { FiArrowRight, FiLayers } from 'react-icons/fi'
-import { drawingPath, modelPath, profiles, comparisonLink } from '@/entities/drawings/library'
+import { drawingPath, filePath, isFullRailSheet, modelPath, profiles, comparisonLink } from '@/entities/drawings/library'
 import type { Drawing, Sheet } from '@/entities/drawings/types'
 import { alternatives, guides, guidePath, guideFor, guideLink, picture, productExample, variantName } from '@/features/connections/guide'
 import type { Connection } from '@/features/connections/options'
@@ -23,9 +23,15 @@ export function AssemblyImages({current:c}:{current:Connection}) {
 
 export function DrawingImages({drawing:d,sheet:s}:{drawing:Drawing;sheet:Sheet}) {
   const id = d.family ? d.slug : s.id
-  const frames:Frame[] = [[picture(id,'iso'),'Изометрия'],[picture(id,'side'),(d.family?'Сечение':'Вид сбоку')+' с размерами']]
+  const frames:Frame[] = [[picture(id,'iso'),'Изометрия']]
+  if (d.family) {
+    const profile = isFullRailSheet(s.id) ? s.id : d.slug
+    frames.push([filePath(profile), 'Полный чертёж ' + d.code + (profile === d.slug ? '' : ' без отверстий')])
+  } else {
+    frames.push([picture(id,'side'),'Вид сбоку с размерами'])
+  }
   if (d.parts) frames.push([picture(id,'parts'),'Узел в разборе'])
-  return <section className="kit-section">
+  return <section className={d.family ? 'kit-section rail-figures' : 'kit-section'}>
     <h2>{d.kind} {d.code} в деталях</h2>
     <Figures name={d.kind + ' ' + d.code + (id === d.slug ? '' : ' · '+s.label)} frames={frames} />
   </section>

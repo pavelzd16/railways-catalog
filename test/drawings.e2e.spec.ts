@@ -1,5 +1,19 @@
 import { test, expect } from '@playwright/test'
 
+test('В деталях показан полный лист своего профиля с учётом исполнения', async ({ page }) => {
+  for (const [path, id] of [
+    ['r24', 'r24'], ['kr70', 'kr70'], ['r50?vid=podoshva', 'r50'],
+    ['r65?vid=svarka', 'r65-svarka'], ['r50?vid=3d&list=svarka', 'r50-svarka'],
+  ]) {
+    await page.goto('/chertezhi/rels-' + path)
+    const links = page.locator('.rail-figures .kit-pictures a')
+    await expect(links.first()).toHaveAttribute('href', '/drawings/gallery/rels-' + path.split('?')[0] + '-iso.webp')
+    const full = '/drawings/full/rels-' + id + '.svg'
+    await expect(links.nth(1)).toHaveAttribute('href', full)
+    await expect(links.nth(1).locator('img')).toHaveAttribute('src', full)
+  }
+})
+
 test('библиотека, вид подошвы, PDF, сравнение и переход к каталогу', async ({ page }) => {
   await page.goto('/chertezhi')
   const query = page.getByLabel('Поиск по чертежам')
