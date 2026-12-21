@@ -55,9 +55,11 @@ test('Р50 на телефоне — вариант без отверстий и
   await expect(gallery.getByRole('button', { name: 'Отверстия', exact: true })).toHaveCount(0)
   await page.goto(rails + 'rels-r50-nt260-12-5-m-novyj')
   await expect(gallery).toBeVisible()
-  await expect(drawing).toHaveCount(0)
+  await drawing.click()
+  await expect(gallery.locator('.sheet-canvas img')).toHaveAttribute('src', '/drawings/full/rels-r50.svg')
+  await expect(gallery.getByText(/Для сравнения показан/).first()).toBeVisible()
   await expect(model).toHaveCount(0)
-  await expect(gallery.locator('img[src^="/drawings/"]')).toHaveCount(0)
+  await expect(gallery.locator('.sheet-tools .sheet-download')).toHaveAttribute('href','/drawings/full/rels-r50.pdf')
 })
 
 test('фото листаются на странице и в увеличении, после Escape остаётся выбранный кадр', async ({ page }) => {

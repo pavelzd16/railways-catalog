@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { FiBox, FiImage, FiPenTool } from 'react-icons/fi'
-import { productSheets, type ProductSheet } from '@/entities/drawings/bindings'
+import { galleryImages, gallerySheets, type GallerySheet } from '@/entities/drawings/railReferences'
 import { hasModel } from '@/entities/drawings/library'
 import { SheetTabs, Viewer } from '@/entities/drawings/Viewer'
 import type { Product } from '@/entities/product/model/types'
@@ -18,22 +18,22 @@ const modes = [
 ] as const
 
 function Drawings({ views, index, select }: {
-  views: ProductSheet[]
+  views: GallerySheet[]
   index: number
   select: (next: number) => void
 }) {
-  const { drawing, sheet, hint } = views[index]
+  const { drawing, sheet, hint, reference } = views[index]
   return (
     <div className="flex min-w-0 flex-col [&_.sheet-canvas]:mb-0!">
       {views.length > 1 && <SheetTabs labels={views.map(view => view.label)} index={index} select={select} />}
-      <Viewer key={sheet.id} drawing={drawing} sheet={sheet} compact />
+      <Viewer key={sheet.id} drawing={drawing} sheet={sheet} reference={reference} compact />
       {hint && <p className="mt-2 text-sm text-muted-foreground">{hint}</p>}
     </div>
   )
 }
 
 export function ProductDrawingPreview({ product }: { product: Product }) {
-  const views = productSheets(product)
+  const views = gallerySheets(product)
   const [index, setIndex] = useState(0)
   if (!views.length) return null
   return (
@@ -44,13 +44,13 @@ export function ProductDrawingPreview({ product }: { product: Product }) {
 }
 
 export function ProductGallery({ product }: { product: Product }) {
-  const images = [...new Set(product.images.map(getImageUrl).filter(Boolean))]
-  const views = productSheets(product)
+  const views = gallerySheets(product)
+  const images = [...new Set(galleryImages(product, views[0]).map(getImageUrl).filter(Boolean))]
   const [photo, setPhoto] = useState(0)
   const [index, setIndex] = useState(0)
   const [mode, setMode] = useState<typeof modes[number]['id']>(images.length || !views.length ? 'photo' : 'drawing')
   const view = views[index]
-  const available = modes.filter(({ id }) => id === 'photo' ? images.length > 0 : view && (id === 'drawing' || hasModel(view.drawing)))
+  const available = modes.filter(({ id }) => id === 'photo' ? images.length > 0 : view && (id === 'drawing' || (!view.reference && hasModel(view.drawing))))
 
   return (
     <div className="flex min-w-0 flex-col min-[781px]:grow" role="group" aria-label="Галерея товара">
