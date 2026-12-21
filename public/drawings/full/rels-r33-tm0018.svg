@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1273" font-family="Arial,sans-serif" font-size="24" fill="#14364e">
+<title>Рудничный рельс Р33 · TM-0018 · Справочные размеры</title>
+<defs>
+ <pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12L12 0" stroke="#b3cddc" stroke-width="2"/></pattern>
+ <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path d="M0 0L10 4 0 8Z" fill="#215979"/></marker>
+</defs>
+<rect width="1800" height="1273" fill="white"/>
+<rect x="45" y="34" width="8" height="48" fill="#bb480c"/>
+<text x="75" y="71" font-size="38" font-weight="bold">Р33   /   Рудничный рельс   ·   TM-0018</text>
+<text x="1750" y="70" text-anchor="end">ТУ 14-2Р-383-2004   ·   Размеры в мм</text>
+<path d="M45 106H1750M45 1192H1750" stroke="#9ab4c7" stroke-width="2"/>
+<text x="60" y="167" font-size="28" font-weight="bold">Поперечное сечение</text>
+<path d="M370 407V321Q370 275 420 275H680Q730 275 730 321V407Q730 421 716 425L604 462Q586 468 586 479V905Q586 922 611 929L865 971Q880 974 880 985V1043H220V985Q220 974 235 971L489 929Q514 922 514 905V479Q514 468 496 462L384 425Q370 421 370 407Z" fill="url(#hatch)" stroke="#14364e" stroke-width="4"/>
+<path d="M550 239V1082" stroke="#cc5518" stroke-dasharray="22 6 4 6" stroke-width="2"/>
+<g fill="none" stroke="#799bab" stroke-width="1.6"><path d="M420 275H111M220 1043H111M370 320V194M730 320V194M220 1043V1132M880 1043V1132M586 479H817M586 905H817M865 971H988M880 1043H988"/></g>
+<g fill="none" stroke="#215979" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)">
+<path d="M130 275V1043"/><path d="M370 215H730"/><path d="M220 1112H880"/><path d="M800 479V905"/><path d="M960 971V1043"/><path d="M514 695H586"/>
+</g>
+<g font-size="29" text-anchor="middle" font-weight="bold">
+<text transform="translate(112 659) rotate(-90)">128</text><text x="550" y="203">60</text><text x="550" y="1102">110</text>
+<text transform="translate(782 692) rotate(-90)">71</text><text x="993" y="1017">12</text>
+<rect x="521" y="647" width="58" height="36" fill="white"/><text x="550" y="676">12</text>
+</g>
+<rect x="1110" y="138" width="640" height="60"/><text x="1130" y="178" fill="white" font-weight="bold">По данным карточки TM-0018</text>
+  <g transform="translate(1110 198)"><rect width="640" height="58" fill="#edf4f8"/><text x="20" y="38">Высота рельса</text><text x="620" y="38" text-anchor="end" font-weight="700">128</text></g>
+  <g transform="translate(1110 257)"><rect width="640" height="58" fill="#fff"/><text x="20" y="38">Ширина головки</text><text x="620" y="38" text-anchor="end" font-weight="700">60</text></g>
+  <g transform="translate(1110 316)"><rect width="640" height="58" fill="#edf4f8"/><text x="20" y="38">Ширина подошвы</text><text x="620" y="38" text-anchor="end" font-weight="700">110</text></g>
+  <g transform="translate(1110 375)"><rect width="640" height="58" fill="#fff"/><text x="20" y="38">Толщина шейки</text><text x="620" y="38" text-anchor="end" font-weight="700">12</text></g>
+  <g transform="translate(1110 434)"><rect width="640" height="58" fill="#edf4f8"/><text x="20" y="38">Высота шейки</text><text x="620" y="38" text-anchor="end" font-weight="700">71</text></g>
+  <g transform="translate(1110 493)"><rect width="640" height="58" fill="#fff"/><text x="20" y="38">Высота пера подошвы</text><text x="620" y="38" text-anchor="end" font-weight="700">12</text></g>
+  <g transform="translate(1110 552)"><rect width="640" height="58" fill="#edf4f8"/><text x="20" y="38">Мерная длина, м</text><text x="620" y="38" text-anchor="end" font-weight="700">8</text></g>
+  <g transform="translate(1110 611)"><rect width="640" height="58" fill="#fff"/><text x="20" y="38">Немерная длина, м</text><text x="620" y="38" text-anchor="end" font-weight="700">6–12,5</text></g>
+  <g transform="translate(1110 670)"><rect width="640" height="58" fill="#edf4f8"/><text x="20" y="38">Масса 1 м, кг</text><text x="620" y="38" text-anchor="end" font-weight="700">33,57</text></g>
+<rect x="1110" y="768" width="640" height="60"/><text x="1130" y="808" fill="white" font-weight="bold">Расчёт от оси симметрии</text>
+  <g transform="translate(1110 828)"><rect width="640" height="58" fill="#edf4f8"/><text x="20" y="38">Половина ширины подошвы</text><text x="620" y="38" text-anchor="end" font-weight="700">55</text></g>
+  <g transform="translate(1110 887)"><rect width="640" height="58" fill="#fff"/><text x="20" y="38">Половина ширины головки</text><text x="620" y="38" text-anchor="end" font-weight="700">30</text></g>
+  <g transform="translate(1110 946)"><rect width="640" height="58" fill="#edf4f8"/><text x="20" y="38">Половина толщины шейки</text><text x="620" y="38" text-anchor="end" font-weight="700">6</text></g>
+  <g transform="translate(1110 1005)"><rect width="640" height="58" fill="#fff"/><text x="20" y="38">Вынос подошвы от грани шейки</text><text x="620" y="38" text-anchor="end" font-weight="700">49</text></g>
+  <g transform="translate(1110 1064)"><rect width="640" height="58" fill="#edf4f8"/><text x="20" y="38">Вынос головки от грани шейки</text><text x="620" y="38" text-anchor="end" font-weight="700">24</text></g>
+<text x="45" y="1242" font-weight="bold">#ПроРельс</text><text x="1750" y="1242" text-anchor="end" font-size="22">Справочная схема   /   Сопряжения условные   /   Размеры сверяйте по паспорту партии</text>
+</svg>

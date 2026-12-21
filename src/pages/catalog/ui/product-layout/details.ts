@@ -1,5 +1,5 @@
 import type { ProductDetailed } from '@/entities/product/api/product.api'
-import { productSheets } from '../../../../entities/drawings/bindings.ts'
+import { gallerySheets } from '../../../../entities/drawings/railReferences.ts'
 import { measurement } from '../../../../entities/drawings/library.ts'
 import type { Drawing } from '../../../../entities/drawings/types.ts'
 import { supplementalMass } from '../../../../shared/lib/catalog-mass.ts'
@@ -58,7 +58,8 @@ export function productDetails(product: ProductDetailed) {
     return [{ key: spec.id, label, value: formatSpec(spec.value, spec.unit) }]
   })
   const { main, rest } = splitSpecs(rows)
-  const drawing = productSheets(product)[0]?.drawing
+  const view = gallerySheets(product)[0]
+  const drawing = view?.reference ? undefined : view?.drawing
   // Длинные перечни и пояснения целиком остаются в таблице под фото.
   const short = main.filter(row => row.key !== 'marking' && row.value.length <= 64 && row.label.length <= 48)
   const facts = drawing?.family
@@ -74,7 +75,7 @@ export function productDetails(product: ProductDetailed) {
     main,
     rest,
     facts,
-    hasDrawing: Boolean(drawing),
+    hasDrawing: Boolean(view),
     description: paragraphs(product.description),
   }
 }

@@ -27,6 +27,8 @@ const fullSheets = new Set(profiles.flatMap(d => {
   return welded ? [d.slug, welded.id] : [d.slug]
 }))
 
+fullSheets.add('rels-r33-tm0018')
+
 export const isFullRailSheet = (id: string) => fullSheets.has(id)
 export function filePath(id: string, format: 'svg' | 'pdf' | 'glb' = 'svg') {
   const folder = format !== 'glb' && isFullRailSheet(id) ? '/drawings/full/' : '/drawings/'

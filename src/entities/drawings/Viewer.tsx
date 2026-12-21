@@ -20,8 +20,8 @@ export function SheetTabs({ labels, index, select }: {
   )
 }
 
-export function Viewer({ drawing, sheet, compact = false }: {
-  drawing: Drawing; sheet: Sheet; compact?: boolean
+export function Viewer({ drawing, sheet, reference, compact = false }: {
+  drawing: Drawing; sheet: Sheet; compact?: boolean; reference?: string
 }) {
   const box = useRef<HTMLDialogElement>(null)
   const area = useRef<HTMLDivElement>(null)
@@ -29,7 +29,7 @@ export function Viewer({ drawing, sheet, compact = false }: {
   const [zoom, setZoom] = useState(1)
   const full = isFullRailSheet(sheet.id)
   const filename = sheet.id + (full ? '-polnyy' : '')
-  const title = drawing.heading + ' · ' + (full ? 'Полный чертёж' : sheet.label)
+  const title = (reference ? drawing.code + ' · Справочно' : drawing.heading) + ' · ' + (full ? 'Полный чертёж' : sheet.label)
   const pdf = <a href={filePath(sheet.id, 'pdf')} download={filename + '.pdf'} className="sheet-download">
     <FiDownload aria-hidden />Скачать PDF
   </a>
@@ -64,16 +64,18 @@ export function Viewer({ drawing, sheet, compact = false }: {
     requestAnimationFrame(() => node.scrollTo(table ? node.scrollWidth : 0, 0))
   }
 
+  const notice = reference && <p className="bg-amber-50 px-3 py-2 text-sm text-amber-950"><strong>Справочно. </strong>{reference}</p>
   return <>
+    {notice}
     <button className="sheet-canvas" type="button" onClick={show} aria-label={'Увеличить — ' + title}>
       <img width="1120" height="840" src={filePath(sheet.id)} alt={title} />
     </button>
     <div className={compact ? 'sheet-tools order-last mt-2' : 'sheet-tools'}>
       <button type="button" onClick={show}><FiMaximize2 aria-hidden />Увеличить</button>
-      {compact
+      {compact && !reference
         ? <Link to={drawingPath(drawing) + (sheet.id !== drawing.slug ? '?vid=' + sheet.id.slice(drawing.slug.length + 1) : '')}>Все размеры <FiArrowUpRight aria-hidden /></Link>
         : <a href={filePath(sheet.id)} download={filename + '.svg'}><FiDownload aria-hidden />SVG</a>}
-      {compact && hasModel(drawing) && <Link to={modelPath(drawing, sheet.id)}><FiBox aria-hidden />3D</Link>}
+      {compact && !reference && hasModel(drawing) && <Link to={modelPath(drawing, sheet.id)}><FiBox aria-hidden />3D</Link>}
       {pdf}
     </div>
     <dialog ref={box} aria-label={title} className="sheet-reader" onKeyDown={e => {
@@ -91,6 +93,7 @@ export function Viewer({ drawing, sheet, compact = false }: {
         {pdf}
         <button type="button" aria-label="Закрыть чертёж" onClick={() => box.current?.close()}><FiX size={24} /></button>
       </div>
+      {notice}
       {full && <div className="flex justify-center gap-2 bg-slate-800 pb-2 text-sm text-white">
         <button type="button" className="rounded bg-slate-600 px-4 py-2" onClick={() => focusPanel(false)}>Сечение</button>
         <button type="button" className="rounded bg-slate-600 px-4 py-2" onClick={() => focusPanel(true)}>Таблица</button>
