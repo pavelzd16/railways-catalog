@@ -102,7 +102,7 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
               pdfId={selected.id}
               code={d.code} note={note} parts={d.parts} poster={thumbnail(sheet.id)}
               sizes={mainSizes(d, sheet)} rulers={modelSizes(d, sheet)} /> : <Viewer key={sheet.id} drawing={d} sheet={sheet} />}
-            <p className="mt-3 text-xs leading-5 text-muted-foreground">{d.parts ? 'Схема для знакомства с узлом. Шпала и скрытые части крепежа опущены. Для монтажа используйте документацию изделия.' : 'Справочная схема без допусков. Для изготовления и приёмки используйте техническую документацию.'}</p>
+            <p className="mt-3 text-xs leading-5 text-muted-foreground">{d.parts ? 'Схема для знакомства с узлом. Шпала и скрытые части крепежа опущены. Для монтажа используйте документацию изделия.' : 'Справочная схема. Для изготовления и приёмки используйте техническую документацию.'}</p>
             <RelatedKits drawing={d} />
             </>}
           </div>

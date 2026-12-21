@@ -5,7 +5,8 @@ import type { Drawing, Sheet } from './types.ts'
 
 // Привязка только проверенных артикулов. Например, Р65, РП65, Р65К и накладка 1Р65 не взаимозаменяемы.
 const offers: Record<string, string[]> = {
-  'rels-rt62': ['TM-0127', 'TM-0128'],
+  'rels-rt62': ['TM-0127', 'TM-0128', 'TM-0132'],
+  'rels-rt58': ['TM-0131'],
   'rels-or50': ['TM-0743'],
   'rels-or65': ['TM-0742'],
   'rels-rk50': ['TM-0745'],
@@ -51,6 +52,7 @@ export function productSheets(product: Offer): ProductSheet[] {
   const drawing = drawings.find(d => offers[d.slug]?.includes(product.sku))
   if (!drawing || !product.gost?.split(';').some(part => part.trim() === drawing.standard)) return []
   const spec = (label: string) => String(product.specs?.find(s => s.label === label)?.value ?? '')
+  if (['TM-0131','TM-0132'].includes(product.sku) && spec('Тип по ГОСТ Р 55941-2014') !== drawing.code) return []
   if (drawing.code === 'Д-33' && !product.specs?.some(s => /16\s*×\s*18/.test(String(s.value)))) return []
   if (drawing.group === 'Болты' && spec('Исполнение') !== 'исполнение 1') return []
   const rail = drawing.family === 'Магистральные'
