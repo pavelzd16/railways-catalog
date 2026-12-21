@@ -21,6 +21,10 @@
 .kit-pictures,.kit-similar,.kit-variants { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(244px,100%),1fr)); gap:14px; margin:16px 0 }
 .kit-pictures span { margin-top:10px; font-weight:600 }
 .kit-inside .kit-pictures { margin-top:0 }
+.rail-figures .kit-pictures img { object-fit:contain }
+@media (max-width:520px) {
+  .rail-figures .kit-pictures { grid-template-columns:1fr }
+}
 .kit-variants strong { font-size:15px; line-height:1.45 }
 .kit-variants img { width:100%; height:auto; aspect-ratio:3/2 }
 .kit-variants a[aria-current] { background:#fff6ee }
