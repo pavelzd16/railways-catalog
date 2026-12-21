@@ -1,3 +1,4 @@
+import {leaders} from './leaders.mjs'
 import {baseDiagram} from './base.mjs'
 import {drilling} from './review.mjs'
 // From project root: node scripts/atlas/build.mjs
@@ -16,8 +17,12 @@ function build(d,sheet){
  if(/^РП/.test(code)){
   // ГОСТ Р 51045-2014, табл. Б.1
   const section = {РП50:65.99,РП65:82.65,РП75:95.037}[code]
+  const [ix,iy,it,w1,w2,w3]={
+    РП50:[2011,375,201,285,245,55],РП65:[3540,564,288,435,358,75],РП75:[4491,665,401,509,432,89],
+  }[code]
   return fs.readFileSync('scripts/atlas/'+id.slice(5)+'.svg','utf8')
    .replace('Размеры A и B относятся к головке',fmt(section)+' см²   ·   '+fmt(d.mass)+' кг/м')
+   .replace('</svg>','<text x="40" y="1049" font-size="17" fill="#14364e">Iₓ / Iᵧ / Iк, см⁴   '+ix+' / '+iy+' / '+it+'      ·      W низ / верх / край, см³   '+w1+' / '+w2+' / '+w3+'</text><text x="250" y="1104" font-size="18" fill="#205d82">Табл. 1, Б.1   ·   Рис. А.'+({РП50:1,РП65:3,РП75:5})[code]+'</text></svg>')
  }
  const raw=fs.readFileSync(folder+id+'.svg','utf8')
  const rows=dimensions(d,sheet)
@@ -33,6 +38,7 @@ function build(d,sheet){
  text(1755,68,d.standard+'   ·   Размеры в мм',25,blue,'end',600)
  line(42,106,1755,106,'#a9becc')
  s+=raw.replace('<svg ','<svg id="baseProfile" x="30" y="126" ').replace('width="1120" height="840"','width="1070" height="802.5"').replace(/<style>([\s\S]*?)<\/style>/g,(_,css)=>'<style>'+css.replace(/(^|})([^{}]+){/g,(_m,end,sel)=>end+sel.split(',').map(q=>'#baseProfile '+q).join(',')+'{')+'</style>')
+ s+=leaders(d,raw,rows)
  rect(1115,135,640,52,navy)
  text(1132,170,'Параметр',23,'white','start',700);text(1736,170,'Значение',23,'white','end',700)
  const calculated=code==='Р33'||d.series==='Special'||d.series==='ASCE'
@@ -56,7 +62,8 @@ function build(d,sheet){
   text(67,995,'Болтовой стык',26,navy,'start',700)
   text(67,1038,'Вариант с отверстиями Ø'+fmt(diameter))
   text(67,1077,'Ось от подошвы — '+fmt(axis)+' мм')
-  text(67,1126,'Размеры от торца до центров',20,blue)
+  text(67,1126,'Размеры от торца до центров'+(drilling[code]?'*':''),20,blue)
+  if(drilling[code])text(67,1160,'* Расчёт по шагу отверстий',18,blue)
   const origin=446,scale=536/offsets.at(-1),cy=1062
   line(origin,980,origin,1156,navy);line(origin,993,1051,993,navy);line(origin,1132,1051,1132,navy)
   for(const off of offsets){
@@ -70,7 +77,11 @@ function build(d,sheet){
   text(67,999,'Овальное отверстие в шейке',26,navy,'start',700)
   text(67,1045,'Длина × высота     '+w+' × '+h+' мм')
   text(67,1085,'Радиус торцов       R'+fmt(h/2))
-  text(67,1133,'Между центрами дуг     '+(w-h)+' мм  ·  расчёт',21,blue)
+  text(67,1125,'Между центрами дуг     '+(w-h)+' мм  ·  расчёт',20,blue)
+  const slotData=Object.fromEntries(rows)
+  const first=slotData['От торца до центра первого отверстия']
+  if(first)text(67,1160,'Первая ось от торца   '+fmt(first)+' мм   /   Шаг   '+slotData['Шаг овальных отверстий']+' мм',20,blue,'start',700)
+  else text(67,1160,'Расположение отверстий сверьте по чертежу 4 ГОСТ 6368-82.',18,blue)
   s+='<rect x="'+x+'" y="1015" rx="71.5" width="'+w*scale+'" height="143" fill="white" stroke="'+blue+'" stroke-width="3"/>'
   line(x-18,1086.5,1620-x+18,1086.5,orange,'stroke-dasharray="14 4 3 4"')
   for(let cx of [x+71.5,1620-x-71.5])line(cx,1008,cx,1165,orange,'stroke-dasharray="14 4 3 4"')
@@ -88,7 +99,15 @@ function build(d,sheet){
  }
  line(42,1206,1755,1206,'#a9becc')
  text(42,1248,'#ПроРельс',25,navy,'start',700)
- text(1755,1247,(weld?'Без болтовых отверстий   /   ':'')+'Справочная схема   /   Без масштаба   /   Исполнение уточняйте по документации партии',20,blue,'end')
+ const source=code==='Р33'?'ЕВРАЗ НТМК · Каталог 2025':code.startsWith('КР')?'Рис. '+(code==='КР70'?1:2)+' · Табл. 1–3':d.series==='QU'?'Геометрия по AGICO, табл. 1 · Справочно':
+   d.series==='A'?'DIN 536-1 · Wirth Rail, 2023':d.series==='CR'?'Wirth Rail, 2023 · С. 16, '+sheet.point.match(/с\. (\d+)/)[1]:
+   d.series==='ASCE'?'Wirth Rail, 2023 · С. 48, '+({ASCE60:54,ASCE80:56,ASCE85:57})[code]:d.series==='Special'?'Wirth Rail, 2023 · С. '+(code==='CR100'?41:37):
+   d.series?(code==='S31'?'ArcelorMittal, с. 67':'Wirth Rail, 2023 · С. '+sheet.point.match(/с\. (\d+)/)[1]):
+   rail?'Табл. 2–4, Д.1 · Профиль '+code:mine?(code==='Р38'?'Рис. 1–2':'Рис. 3–4')+' · Табл. 1':
+   tram?'Рис. 2, А.'+(1+['РТ58','РТ60Е','РТ62','РТ62Е'].indexOf(code))+' · Поправка 2016 г.':
+   code.startsWith('ОР')?'Приложение Г · Изм. № 2':code.startsWith('РК')?'Рис. '+(code==='РК50'?1:2)+' · Табл. А.1':sheet.point
+ text(245,1247,source,19,blue)
+ text(1755,1247,(weld?'Без болтовых отверстий   /   ':'')+'Справочно   /   Без масштаба   /   Сверьте с паспортом партии',20,blue,'end')
  return s+'</svg>'
 }
 const browser=await chromium.launch({channel:'chrome'})
