@@ -13,6 +13,8 @@ const siteUrl = 'https://prorelsa.ru'
 const offer = { sku: 'TM-0747', condition: 'new', title: 'Рельс Р65 ДТ350', gost: 'ГОСТ Р 51685-2022',
   specs: [{ label: 'Болтовые отверстия', value: 'без отверстий, под сварку' }] }
 
+const sourcePath = (id, format = 'svg') => '/drawings/' + id + '.' + format
+
 test('у раздела, сравнения и каждого чертежа есть серверная страница с уникальным адресом', () => {
   const paths = ['/chertezhi', '/chertezhi/sravnenie', ...drawings.map(drawingPath)]
   assert.equal(new Set(paths).size, paths.length)
@@ -45,10 +47,10 @@ test('на каждый вид есть самостоятельные SVG и PD
     assert.equal(d.sheets[0].id, d.slug)
     assert.match(raw(preview(d)).toString(), /<svg/)
     for (const s of d.sheets) {
-      const body = raw(filePath(s.id)).toString()
+      const body = raw(sourcePath(s.id)).toString()
       checkWatermark(body)
       assert.ok(body.includes(d.standard))
-      assert.equal(raw(filePath(s.id, 'pdf')).subarray(0, 5).toString(), '%PDF-')
+      assert.equal(raw(sourcePath(s.id, 'pdf')).subarray(0, 5).toString(), '%PDF-')
     }
   }
 })
@@ -59,7 +61,7 @@ test('таблицы и схемы Р65 содержат размеры по с�
   const foot = d.sheets.find(s => s.label === 'Подошва')
   for (const value of ['11,25', '22,59', '≈44,47', '≈29,64']) {
     assert.ok(foot.rows.some(([,v]) => v === value))
-    for (const s of [d.sheets[0], foot]) assert.ok(raw(filePath(s.id)).toString().includes(value))
+    for (const s of [d.sheets[0], foot]) assert.ok(raw(sourcePath(s.id)).toString().includes(value))
   }
 })
 
@@ -82,10 +84,10 @@ test('показываем только проверенные исполнен�
     const list = productSheets({ ...offer, sku })
     assert.equal(list.length, 2)
     assert.match(list[0].sheet.id, /-svarka$/)
-    const welded = raw(filePath(list[0].sheet.id)).toString()
+    const welded = raw(sourcePath(list[0].sheet.id)).toString()
     assert.doesNotMatch(welded, /отверст|data-layer="holes"/i)
     checkWatermark(welded)
-    assert.equal(raw(filePath(list[0].sheet.id,'pdf')).subarray(0, 5).toString(), '%PDF-')
+    assert.equal(raw(sourcePath(list[0].sheet.id,'pdf')).subarray(0, 5).toString(), '%PDF-')
   }
   const drill = { ...offer, sku: 'TM-0751', title: 'Рельс Р50 с болтовыми отверстиями',
     specs: [{ label: 'Болтовые отверстия', value: 'на концах, под болтовой стык' }] }

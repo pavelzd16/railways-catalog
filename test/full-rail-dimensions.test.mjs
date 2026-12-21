@@ -1,14 +1,18 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {profiles,weldedSheet} from '../src/entities/drawings/library.ts'
+import {profiles,weldedSheet,filePath} from '../src/entities/drawings/library.ts'
 import {productSheets} from '../src/entities/drawings/bindings.ts'
 import {dimensions} from '../scripts/atlas/values.mjs'
 
 test('Полный векторный лист и PDF доступны для каждого профиля и сварного варианта',()=>{
  for(const profile of profiles){
   for(const sheet of [profile.sheets[0],weldedSheet(profile)].filter(Boolean)){
-   const read=ext=>readFileSync(new URL('../public/drawings/full/'+sheet.id+'.'+ext,import.meta.url))
+   assert.equal(filePath(sheet.id,'glb'),'/drawings/'+sheet.id+'.glb')
+   const read=ext=>{
+    assert.equal(filePath(sheet.id,ext),'/drawings/full/'+sheet.id+'.'+ext)
+    return readFileSync(new URL('../public'+filePath(sheet.id,ext),import.meta.url))
+   }
    const svg=read('svg').toString()
    assert.ok(svg.includes(profile.code)&&svg.includes('#ПроРельс'),sheet.id)
    assert.doesNotMatch(svg,/NaN|undefined|<script|href="https?:/)

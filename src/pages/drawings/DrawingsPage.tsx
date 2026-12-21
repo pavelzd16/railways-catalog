@@ -40,12 +40,13 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
   const three = hasModel(d) && params.get('vid') === '3d'
   const connecting = params.get('vid') === 'kreplenie'
   const variant = params.get(three || connecting ? 'list' : 'vid')
-  const index = Math.max(0, d.sheets.findIndex(s => s.id === d.slug + '-' + variant))
+  const sheets = d.sheets.filter(s => !s.id.endsWith('-osnovnye'))
+  const index = Math.max(0, sheets.findIndex(s => s.id === d.slug + '-' + variant))
   const welded = weldedSheet(d)
-  const selected = variant === 'svarka' && welded ? welded : d.sheets[index]
+  const selected = variant === 'svarka' && welded ? welded : sheets[index]
   const options = connectionsFor(d.slug, selected === welded)
   const example = connecting ? options.find(c => c.id === params.get('uzel')) ?? options[0] : undefined
-  const sheet = three && d.family ? d.sheets[0] : selected
+  const sheet = three && d.family ? sheets[0] : selected
   const plain = drawingPath(d) + (selected.id !== d.slug ? '?vid=' + selected.id.slice(d.slug.length + 1) : '')
   const note = d.parts ? 'Нажмите на деталь или её название, чтобы выделить цветом. Ползунок раздвигает детали. Форма и расстояния условные.'
     : d.family ? 'Фрагмент без сверления. Длина выбрана для показа сечения. Скругления и переходы упрощены.'
@@ -86,10 +87,10 @@ function Detail({ drawing: d }: { drawing: Drawing }) {
               next.set('uzel', id)
               setParams(next, {replace:true, preventScrollReset:true})
             }} /> : <>
-            {d.sheets.length > 1 && (!three || d.group === 'Подкладки') && <SheetTabs labels={d.sheets.map(s => s.label)} index={index} select={next => {
+            {sheets.length > 1 && (!three || d.group === 'Подкладки') && <SheetTabs labels={sheets.map(s => s.label)} index={index} select={next => {
               const nextParams = new URLSearchParams(params)
               const key = three ? 'list' : 'vid'
-              if (next) nextParams.set(key, d.sheets[next].id.slice(d.slug.length + 1))
+              if (next) nextParams.set(key, sheets[next].id.slice(d.slug.length + 1))
               else nextParams.delete(key)
               setParams(nextParams, { replace: true, preventScrollReset: true })
             }} />}
