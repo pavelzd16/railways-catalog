@@ -28,7 +28,7 @@ test('КР70 — фото, привязанный чертёж, шесть ос�
   await gallery.getByRole('button', { name: 'Следующее фото' }).click()
   await expect(gallery.getByRole('img', { name: /фото 2/ })).toBeVisible()
   await modes.getByRole('button', { name: 'Чертёж' }).click()
-  await expect(gallery.getByRole('link', { name: 'Скачать PDF' })).toHaveAttribute('href', '/drawings/rels-kr70.pdf')
+  await expect(gallery.getByRole('link', { name: 'Скачать PDF' })).toHaveAttribute('href', '/drawings/full/rels-kr70.pdf')
   await modes.getByRole('button', { name: 'Фото' }).click()
   await expect(gallery.getByRole('button', { name: 'Фото 2' })).toHaveAttribute('aria-pressed', 'true')
 

@@ -7,7 +7,6 @@ export const libraryPath = '/chertezhi'
 export const trail = [{ label: 'Главная', href: '/' }, { label: 'Чертежи и размеры', href: libraryPath }]
 export const comparePath = libraryPath + '/sravnenie'
 export const drawingPath = (d: Drawing) => libraryPath + '/' + d.slug
-export const filePath = (id: string, format: 'svg' | 'pdf' | 'glb' = 'svg') => '/drawings/' + id + '.' + format
 export const hasModel = (d: Drawing) => ['Профили', 'Болты', 'Гайки', 'Подкладки', 'Узлы', 'Накладки', 'Отверстия'].includes(d.group)
 export const modelPath = (d: Drawing, id = d.slug, mode: '3d' | 'kreplenie' = '3d') => drawingPath(d) + '?vid=' + mode +
   (id !== d.slug ? '&list=' + id.slice(d.slug.length + 1) : '')
@@ -21,6 +20,17 @@ export function weldedSheet(d: Drawing): Sheet | undefined {
     note: 'Исполнение без болтовых отверстий. Знаком ≈ отмечены размеры, рассчитанные по профилю.',
     more: main.more?.filter(([name]) => !name.includes('отверсти')),
   }
+}
+
+const fullSheets = new Set(profiles.flatMap(d => {
+  const welded = weldedSheet(d)
+  return welded ? [d.slug, welded.id] : [d.slug]
+}))
+
+export const isFullRailSheet = (id: string) => fullSheets.has(id)
+export function filePath(id: string, format: 'svg' | 'pdf' | 'glb' = 'svg') {
+  const folder = format !== 'glb' && isFullRailSheet(id) ? '/drawings/full/' : '/drawings/'
+  return folder + id + '.' + format
 }
 
 export function findDrawing(path: string) {

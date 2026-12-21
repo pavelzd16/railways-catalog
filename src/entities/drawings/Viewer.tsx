@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { FiBox, FiDownload, FiMaximize2, FiMinus, FiPlus, FiX, FiArrowUpRight } from 'react-icons/fi'
 import { Link } from 'react-router'
-import { drawingPath, filePath, hasModel, modelPath } from './library'
+import { drawingPath, filePath, isFullRailSheet, hasModel, modelPath } from './library'
 import type { Drawing, Sheet } from './types'
 import './drawings.css'
 
@@ -27,12 +27,10 @@ export function Viewer({ drawing, sheet, compact = false }: {
   const area = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
   const [zoom, setZoom] = useState(1)
-  const [full, setFull] = useState(false)
-  const expandable = drawing.family && (sheet.id === drawing.slug || sheet.id.endsWith('-svarka'))
-  const file = (full ? 'full/' : '') + sheet.id
+  const full = isFullRailSheet(sheet.id)
   const filename = sheet.id + (full ? '-polnyy' : '')
   const title = drawing.heading + ' · ' + (full ? 'Полный чертёж' : sheet.label)
-  const pdf = <a href={filePath(file, 'pdf')} download={filename + '.pdf'} className="sheet-download">
+  const pdf = <a href={filePath(sheet.id, 'pdf')} download={filename + '.pdf'} className="sheet-download">
     <FiDownload aria-hidden />Скачать PDF
   </a>
 
@@ -67,18 +65,14 @@ export function Viewer({ drawing, sheet, compact = false }: {
   }
 
   return <>
-    {expandable && <div className="rail-detail-mode" role="group" aria-label="Подробность чертежа">
-      <button type="button" aria-pressed={!full} onClick={() => setFull(false)}>Основные размеры</button>
-      <button type="button" aria-pressed={full} onClick={() => setFull(true)}>Полный чертёж</button>
-    </div>}
     <button className="sheet-canvas" type="button" onClick={show} aria-label={'Увеличить — ' + title}>
-      <img width="1120" height="840" src={filePath(file)} alt={title} />
+      <img width="1120" height="840" src={filePath(sheet.id)} alt={title} />
     </button>
     <div className={compact ? 'sheet-tools order-last mt-2' : 'sheet-tools'}>
       <button type="button" onClick={show}><FiMaximize2 aria-hidden />Увеличить</button>
       {compact
         ? <Link to={drawingPath(drawing) + (sheet.id !== drawing.slug ? '?vid=' + sheet.id.slice(drawing.slug.length + 1) : '')}>Все размеры <FiArrowUpRight aria-hidden /></Link>
-        : <a href={filePath(file)} download={filename + '.svg'}><FiDownload aria-hidden />SVG</a>}
+        : <a href={filePath(sheet.id)} download={filename + '.svg'}><FiDownload aria-hidden />SVG</a>}
       {compact && hasModel(drawing) && <Link to={modelPath(drawing, sheet.id)}><FiBox aria-hidden />3D</Link>}
       {pdf}
     </div>
@@ -117,7 +111,7 @@ export function Viewer({ drawing, sheet, compact = false }: {
         }}
         onLostPointerCapture={() => { drag.current = null }}>
         <div style={{ width: zoom * 100 + '%', minHeight: '100%' }} className="grid place-items-center">
-          <img draggable={false} alt={title} src={filePath(file)} style={{ width: 'min(100%, ' + (zoom * (full ? 420 / 297 : 4 / 3)) + ' * (100dvh - min(92px, 30dvh)))' }} />
+          <img draggable={false} alt={title} src={filePath(sheet.id)} style={{ width: 'min(100%, ' + (zoom * (full ? 420 / 297 : 4 / 3)) + ' * (100dvh - min(92px, 30dvh)))' }} />
         </div>
       </div>
     </dialog>
