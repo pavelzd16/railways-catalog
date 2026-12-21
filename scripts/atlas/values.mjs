@@ -1,6 +1,7 @@
 // Размеры в мм. Данные разных профилей не подменяют друг друга.
 import {railSpecs} from '../../src/entities/drawings/international.ts'
 import {specialSpecs} from '../../src/entities/drawings/special.ts'
+import {reviewedRows} from './review.mjs'
 const sets = new Map()
 function register(labels, records){
  for(const [code,values] of Object.entries(records)){
@@ -61,5 +62,6 @@ export function dimensions(d,sheet){
   if(/^Р(50|65|75)$/.test(d.code))continue
   for(const entry of [...other.rows,...other.more??[]])if(!rows.some(([key])=>key===entry[0]))rows.push(entry)
  }
+ rows.push(...reviewedRows(d.code,sheet.id.endsWith('-svarka')))
  return rows
 }

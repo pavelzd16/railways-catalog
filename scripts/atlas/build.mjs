@@ -1,4 +1,5 @@
 import {baseDiagram} from './base.mjs'
+import {drilling} from './review.mjs'
 // From project root: node scripts/atlas/build.mjs
 import fs from 'node:fs'
 import {chromium} from 'playwright'
@@ -12,7 +13,12 @@ const val=x=>Number(x.replace(',','.'))
 const esc=x=>fmt(x).replaceAll('&','&amp;').replaceAll('<','&lt;')
 function build(d,sheet){
  const id=sheet.id, code=d.code
- if(/^РП/.test(code))return fs.readFileSync('scripts/atlas/'+id.slice(5)+'.svg','utf8')
+ if(/^РП/.test(code)){
+  // ГОСТ Р 51045-2014, табл. Б.1
+  const section = {РП50:65.99,РП65:82.65,РП75:95.037}[code]
+  return fs.readFileSync('scripts/atlas/'+id.slice(5)+'.svg','utf8')
+   .replace('Размеры A и B относятся к головке',fmt(section)+' см²   ·   '+fmt(d.mass)+' кг/м')
+ }
  const raw=fs.readFileSync(folder+id+'.svg','utf8')
  const rows=dimensions(d,sheet)
  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1273" font-family="Arial,sans-serif"><title>'+code+' • Размеры профиля</title>'
@@ -29,7 +35,8 @@ function build(d,sheet){
  s+=raw.replace('<svg ','<svg id="baseProfile" x="30" y="126" ').replace('width="1120" height="840"','width="1070" height="802.5"').replace(/<style>([\s\S]*?)<\/style>/g,(_,css)=>'<style>'+css.replace(/(^|})([^{}]+){/g,(_m,end,sel)=>end+sel.split(',').map(q=>'#baseProfile '+q).join(',')+'{')+'</style>')
  rect(1115,135,640,52,navy)
  text(1132,170,'Параметр',23,'white','start',700);text(1736,170,'Значение',23,'white','end',700)
- const height=Math.min(52,991/rows.length),size=Math.min(22,height*.68)
+ const calculated=code==='Р33'||d.series==='Special'||d.series==='ASCE'
+ const height=Math.min(52,(calculated?680:991)/rows.length),size=Math.min(22,height*.68)
  rows.forEach(([key,value],i)=>{
   if(value==null||!fmt(value))throw Error(code+' '+key)
   const y=187+i*height
@@ -44,10 +51,10 @@ function build(d,sheet){
  const mine=['Р38','Р43'].includes(code),tram=code.startsWith('РТ')
  const slots=({'Р8':[22,16],'Р11':[22,16],'Р18':[26,19],'Р24':[29,22]})[code]
  rect(42,953,1037,229,'#f1f6f9')
- if((rail&&!weld)||mine||tram){
-  const [offsets,diameter,axis]=tram?[[76,236],30,82]:mine?[[56,166,326],29,code==='Р38'?52.5:62.5]:code==='Р50'?[[66,216,356],34,68.5]:[[96,316,446],36,code==='Р65'?78.5:80.4]
+ if((rail&&!weld)||mine||tram||drilling[code]){
+  const [offsets,diameter,axis]=drilling[code]?[code.startsWith('ASCE')?[63.5,190.5]:[101.6,228.6,381],...drilling[code]]:tram?[[76,236],30,82]:mine?[[56,166,326],29,code==='Р38'?52.5:62.5]:code==='Р50'?[[66,216,356],34,68.5]:[[96,316,446],36,code==='Р65'?78.5:80.4]
   text(67,995,'Болтовой стык',26,navy,'start',700)
-  text(67,1038,'Вариант с отверстиями Ø'+diameter)
+  text(67,1038,'Вариант с отверстиями Ø'+fmt(diameter))
   text(67,1077,'Ось от подошвы — '+fmt(axis)+' мм')
   text(67,1126,'Размеры от торца до центров',20,blue)
   const origin=446,scale=536/offsets.at(-1),cy=1062
@@ -72,7 +79,7 @@ function build(d,sheet){
  }else{
   baseDiagram({code,B,web,rect,text,line,blue,orange,navy,fmt})
  }
- if(rows.length<14){
+ if(calculated){
   let y=230+height*rows.length
   text(1132,y,'Расчётные размеры по оси симметрии',24,navy,'start',700)
   for(const [name,v] of [['Половина ширины головки',K/2],['Половина толщины шейки',web/2],['Вынос подошвы от грани шейки',(B-web)/2],['Вынос головки от грани шейки',(K-web)/2],['Вынос подошвы за головку',(B-K)/2]]){
@@ -88,6 +95,7 @@ const browser=await chromium.launch({channel:'chrome'})
 try{
  const page=await browser.newPage()
  for(const d of profiles){
+  if(process.argv.length>2 && !process.argv.slice(2).includes(d.code))continue
   for(const sheet of [d.sheets[0],weldedSheet(d)].filter(Boolean)){
    const content=build(d,sheet),id=sheet.id
    if(/NaN|undefined|<script/.test(content))throw Error(id)
