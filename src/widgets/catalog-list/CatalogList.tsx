@@ -1,3 +1,4 @@
+import { railCover } from '@/shared/lib/rail-covers'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FiArrowRight, FiSearch } from 'react-icons/fi'
@@ -77,10 +78,10 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
                 </tr>
               )
             }
-            const imageSrc = getImageUrl(product.images[0] ?? '')
+            const imageSrc = railCover(product) ?? getImageUrl(product.images[0] ?? '')
             const thumbnail = (
               <ProductImage
-                src={imageSrc}
+                src={railCover(product, true) ?? imageSrc}
                 alt={product.title}
                 loading="lazy"
                 sizes="(min-width: 48rem) 80px, 64px"

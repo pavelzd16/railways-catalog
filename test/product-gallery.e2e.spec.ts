@@ -58,8 +58,10 @@ test('Р50 на телефоне — вариант без отверстий и
   await drawing.click()
   await expect(gallery.locator('.sheet-canvas img')).toHaveAttribute('src', '/drawings/full/rels-r50.svg')
   await expect(gallery.getByText(/Для сравнения показан/).first()).toBeVisible()
-  await expect(model).toHaveCount(0)
+  await expect(model).toBeVisible()
   await expect(gallery.locator('.sheet-tools .sheet-download')).toHaveAttribute('href','/drawings/full/rels-r50.pdf')
+  await model.click()
+  await expect(gallery.locator('.model-note')).toContainText('ГОСТ Р 51685-2013')
 })
 
 test('фото листаются на странице и в увеличении, после Escape остаётся выбранный кадр', async ({ page }) => {

@@ -1,3 +1,4 @@
+import { railCover } from '@/shared/lib/rail-covers'
 import { productPath } from '@/shared/seo/route-data'
 import { plainText } from '@/shared/lib/plain-text'
 import { primaryRailPrice } from '@/shared/lib/price-convert'
@@ -29,7 +30,7 @@ export function ProductCard({ product }: { product: Product }) {
         className="block aspect-[4/3] overflow-hidden border-b border-border"
       >
         <CatalogImage
-          src={product.images[0]}
+          src={railCover(product) ?? product.images[0]}
           alt={product.title}
           sizes="(min-width: 1280px) 300px, (min-width: 640px) calc(50vw - 60px), calc(100vw - 50px)"
           className="p-4"

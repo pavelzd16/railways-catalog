@@ -1,12 +1,13 @@
-import type { ProductSheet } from '@/entities/drawings/bindings'
+import type { GallerySheet } from '@/entities/drawings/railReferences'
 import { mainSizes, modelSizes, thumbnail } from '@/entities/drawings/explore'
 import { filePath } from '@/entities/drawings/library'
 import { Model } from '@/entities/drawings/Model'
 
-export default function ProductModel({ view }: { view: ProductSheet }) {
+export default function ProductModel({ view }: { view: GallerySheet }) {
   const { drawing, sheet: selected } = view
   // У вида подошвы и исполнения под сварку собственный PDF, но общая модель профиля.
-  const sheet = drawing.family ? drawing.sheets[0] : selected
+  const specific = selected.id === 'rels-r33-tm0018'
+  const sheet = drawing.family && !specific ? drawing.sheets[0] : selected
   const note = drawing.parts
     ? 'Выберите деталь или её название. Ползунок раздвигает детали. Форма и расстояния условные.'
     : drawing.family
@@ -15,8 +16,8 @@ export default function ProductModel({ view }: { view: ProductSheet }) {
 
   return (
     <Model key={sheet.id} file={sheet.id} src={filePath(sheet.id, 'glb')}
-      pdf={filePath(selected.id, 'pdf')} pdfId={selected.id} poster={thumbnail(sheet.id)}
-      code={drawing.code} parts={drawing.parts} note={note}
+      pdf={filePath(selected.id, 'pdf')} pdfId={selected.id} poster={specific ? '/rail-covers/TM-0018.webp' : thumbnail(sheet.id)}
+      code={drawing.code} parts={drawing.parts} note={view.reference ? 'Справочно. ' + view.reference + ' ' + note : note}
       sizes={mainSizes(drawing, sheet)} rulers={modelSizes(drawing, sheet)}
     />
   )
