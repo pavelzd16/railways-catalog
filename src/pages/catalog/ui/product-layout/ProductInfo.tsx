@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { FiChevronDown, FiFileText, FiSettings } from 'react-icons/fi'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { GostLinks } from '@/entities/normativ/ui/GostLinks'
 import type { ProductDetailed } from '@/entities/product/api/product.api'
 import { getImageUrl } from '@/shared/lib/product-helpers'
+import { linkDescription } from '../../model/description-links'
 import { findFastener } from '../../model/crane-fastener-markings'
 import { FastenerProductTables } from '../FastenerSelectionTables'
 import { ProductDrawingPreview } from '../ProductGallery'
@@ -112,7 +113,13 @@ export function ProductInfo({ product, details, reference, hasKit, hasFaq }: Pro
                 <FiFileText aria-hidden /> Описание
               </h2>
               <div className="max-w-4xl space-y-3 text-[15px] leading-[1.55] text-pretty text-muted-foreground sm:text-base">
-                {description.map((text, i) => <p key={i}>{text}</p>)}
+                {description.map((text, i) => (
+                  <p key={i}>
+                    {linkDescription(product.sku, text).map((part, j) => part.href
+                      ? <Link key={j} to={part.href} className="font-medium text-primary underline underline-offset-2 hover:no-underline">{part.text}</Link>
+                      : part.text)}
+                  </p>
+                ))}
               </div>
             </section>
           )}

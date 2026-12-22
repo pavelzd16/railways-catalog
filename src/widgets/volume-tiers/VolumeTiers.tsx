@@ -1,13 +1,11 @@
 import { LuLayers } from 'react-icons/lu'
 import { cn } from '@/shared/lib/cn'
-import { productGroup, TIER_NAMES, tierVolumes } from '@/shared/lib/product-groups'
+import { type ProductGroup, TIER_NAMES, tierVolumes } from '@/shared/lib/product-groups'
 
 /**
  * Примеры объёмов партии для индивидуального расчёта менеджером.
  * Столбики растут к вагонной партии. В квадратиках — только объём, подпись лишь у
- * вагонной ступени (решение пользователя от 28.09.2026). Группы разделов и
- * объёмы — из общего модуля: из него же берёт ступени ответ про цену
- * в «Частых вопросах».
+ * вагонной ступени (решение пользователя от 28.09.2026).
  */
 const STEPS = [
   'h-1/4 bg-primary/25',
@@ -17,22 +15,18 @@ const STEPS = [
 ]
 
 export interface VolumeTiersProps {
-  /** Раздел товара: для штучных разделов блок не показываем. */
-  categorySlug?: string
-  /** Подраздел — по нему узнаём старогодные рельсы и шпалы. */
-  subcategorySlug?: string
+  group: ProductGroup
   /** Открыть форму заявки — чтобы менеджер назвал цену под объём. */
   onRequest?: () => void
   className?: string
 }
 
 export function VolumeTiers({
-  categorySlug,
-  subcategorySlug,
+  group,
   onRequest,
   className,
 }: VolumeTiersProps) {
-  const volumes = tierVolumes(productGroup(categorySlug, subcategorySlug))
+  const volumes = tierVolumes(group)
   if (!volumes) return null
   const tiers = TIER_NAMES.map((name, i) => ({ name, volume: volumes[i], step: STEPS[i] }))
   return (
@@ -76,7 +70,7 @@ export function VolumeTiers({
       </ol>
 
       <p className="mt-3 text-xs text-muted-foreground">
-        Стоимость зависит от объёма и условий поставки. Цену партии рассчитает менеджер; автоматическая скидка не применяется.{' '}
+        Это примеры объёмов для расчёта цены. Укажите нужное количество в заявке, и менеджер рассчитает стоимость с учётом условий поставки.{' '}
         {onRequest && (
           <button
             type="button"

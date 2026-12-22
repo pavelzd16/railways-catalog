@@ -9,3 +9,10 @@ export function withCraneReferenceCategory(categories: Category[]): Category[] {
   result.splice(parentIndex < 0 ? result.length : parentIndex + 1, 0, category)
   return result
 }
+
+/** Общий список берётся из API. Изделия справочника открываются отдельно. */
+export function catalogProductCount(categories: Pick<Category, 'slug' | 'productCount'>[]) {
+  const regular = categories.filter(item => item.slug !== category.slug)
+  if (!regular.length || regular.some(item => item.productCount == null)) return undefined
+  return regular.reduce((sum, item) => sum + (item.productCount ?? 0), 0)
+}

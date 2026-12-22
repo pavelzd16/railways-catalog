@@ -21,6 +21,7 @@ const rail = {
   title: 'Железнодорожные рельсы Р-65', gost: 'ГОСТ Р 51685-2013', price: null, stock: 0, condition: 'new',
   categorySlug: 'zheleznodorozhnye-relsy',
   specs: [
+    { label: 'Единица измерения', value: 'тонна' },
     { label: 'Мерная длина', value: '12,5', unit: 'м' },
     { label: 'Масса 1 м', value: '64,88', unit: 'кг' },
     { label: 'Метров в тонне', value: '15,4', unit: 'м' },
@@ -45,21 +46,27 @@ test('ответ про метры в тонне — без оборота «в 
   assert.match(item.answer, /15,4 м.*64,88 кг.*12,5 м.*811 кг\.$/)
 })
 
-test('ступени в ответе про цену — как в блоке ступеней: у рельсов 10/15/20/40 т, у штучного раздела ни слова', () => {
-  const price = (product) => buildProductFaq(product)[0].answer
-  assert.match(price(rail), /розница — от 10 т, мелкий опт — от 15 т, опт — от 20 т, вагонная цена — от 40 т/)
-  assert.match(price({ ...bare, categorySlug: 'zhd-krepezh' }), /розница — от 1 т, мелкий опт — от 10 т, опт — от 18 т, вагонная цена — вагон/)
-  assert.doesNotMatch(price(bare), /ступен|розниц|опт|вагон/i)
-  assert.match(price({ ...rail, price: 52800 }), /ориентир/)
+test('цена и наличие без повторов названия и второго перечня ступеней', () => {
+  for (const product of [bare, rail, { ...rail, price: 52800, stock: 100 }]) {
+    const faq = buildProductFaq(product)
+    for (const { question, answer } of faq) {
+      assert.ok(!question.includes(product.title) && !answer.includes(product.title))
+      assert.doesNotMatch(answer, /вагонная цена|по позиции|ступени по объёму/i)
+    }
+  }
+  assert.match(buildProductFaq(rail)[0].answer, /в тоннах/)
+  assert.match(buildProductFaq({ ...rail, price: 52800 })[0].answer, /ориентир/)
+  assert.doesNotMatch(buildProductFaq(bare)[0].answer, /тонн|вагон|опт/)
 })
 
-test('наличие — те же три случая и сроки, что на плашке «Наличие»', () => {
-  const stock = (value) => buildProductFaq({ ...rail, stock: value })[1].answer
-  assert.match(stock(150), /в наличии, отгрузка 1–3 дня/)
-  assert.match(stock(100), /остаток.*100 шт/i)
+test('наличие учитывает единицу товара и не обещает неподтверждённый срок', () => {
+  const stock = value => buildProductFaq({ ...rail, stock: value })[1].answer
+  assert.match(stock(150), /150 шт/)
   assert.match(stock(1), /остаток.*— 1 шт/i)
-  assert.match(stock(0), /под заказ, срок 7–14 дней/)
-  assert.match(stock(0), /«Железнодорожные рельсы Р-65»/)
+  assert.match(stock(0), /под заказ/)
+  assert.doesNotMatch(stock(0), /дней/)
+  assert.match(stock(null), /Уточним наличие/)
+  assert.match(buildProductFaq({ ...bare, stock: 6, specs: [{label:'Единица измерения',value:'комплект'}] })[1].answer, /6 компл/)
 })
 
 test('вопрос «старогодный» — у б/у и в разделе старогодных, с «Состоянием» из карточки; у нового — нет', () => {
@@ -142,7 +149,7 @@ test('вопрос про цену не согласуется с названи
 })
 
 test('остаток 1–100 — только факт «остаток N шт», без добавок', () => {
-  assert.equal(buildProductFaq({ ...rail, stock: 40 })[1].answer, 'Остаток по позиции «Железнодорожные рельсы Р-65» — 40 шт.')
+  assert.equal(buildProductFaq({ ...rail, stock: 40 })[1].answer, 'Остаток — 40 шт.')
 })
 
 test('обещание сертификата или паспорта завода — только у новых; у б/у и в старогодных разделах ответ про стандарт без него', () => {
@@ -165,7 +172,7 @@ test('ответ про оплату и документы: у новых ест
   ]) {
     const answer = paymentAnswer(old)
     assert.doesNotMatch(answer, /сертификат|паспорт/)
-    assert.match(answer, /^Безналичный расчёт по счёту, с НДС 22 % или без НДС\. Даём договор поставки, УПД, транспортную или ж\/д накладную; ЭДО — через СБИС\.$/)
+    assert.match(answer, /^Безналичный расчёт по счёту, с НДС 22 % или без НДС\. Предоставим договор поставки, УПД, транспортную или ж\/д накладную\. Электронные документы передаём через СБИС\.$/)
   }
 })
 
@@ -175,17 +182,14 @@ test('вопрос «старогодный» — и по подразделу �
   assert.ok(!questions(buildProductFaq(rail)).some((question) => /старогодн/i.test(question)))
 })
 
-test('остаток без подставленного названия — «Остаток — N шт.», без повисшего «по позиции»', () => {
-  const answer = buildProductFaq({ ...bare, title: 'Болт "М22"', stock: 40 })[1].answer
-  assert.equal(answer, 'Остаток — 40 шт.')
+test('неизвестную единицу или остаток в тоннах не выдаём за штуки', () => {
+  const answer = buildProductFaq({ ...bare, stock: 40 })[1].answer
+  assert.match(answer, /в наличии/)
+  assert.doesNotMatch(answer, /шт\./)
 })
 
-test('граница наличия: 101 шт — «в наличии», 100 шт — остаток', () => {
-  assert.match(buildProductFaq({ ...rail, stock: 101 })[1].answer, /в наличии, отгрузка 1–3 дня/)
-  assert.match(buildProductFaq({ ...rail, stock: 100 })[1].answer, /Остаток по позиции .* — 100 шт\./)
-})
-
-test('ступени «тяжёлого» раздела узнаются и по подразделу, и по вложенным category/subcategory', () => {
-  const nested = { ...bare, categorySlug: undefined, category: { slug: 'starogodnye-materialy-vsp' }, subcategory: { slug: 'starogodnye-relsy' } }
-  assert.match(buildProductFaq(nested)[0].answer, /от 10 т.*от 15 т.*от 20 т.*от 40 т/)
+test('для вложенных разделов и цены за тонну сохраняются условия поставки рельсов', () => {
+  const nested = { ...rail, categorySlug: undefined, category: { slug: 'starogodnye-materialy-vsp' }, subcategory: { slug: 'starogodnye-relsy' } }
+  assert.match(buildProductFaq(nested)[0].answer, /в тоннах/)
+  assert.match(buildProductFaq(nested).at(-1).answer, /вагонами/)
 })

@@ -1,3 +1,4 @@
+import { publicSpecs } from '../../../../shared/lib/public-specs.ts'
 import type { ProductDetailed } from '@/entities/product/api/product.api'
 import { gallerySheets } from '../../../../entities/drawings/railReferences.ts'
 import { measurement } from '../../../../entities/drawings/library.ts'
@@ -50,7 +51,7 @@ function profileFacts(drawing: Drawing, rows: Fact[]): Fact[] {
 
 export function productDetails(product: ProductDetailed) {
   const mass = supplementalMass(product)
-  const specs = product.specs ?? []
+  const specs = publicSpecs(product.specs)
   const rows = (mass ? [...specs, mass] : specs).flatMap(spec => {
     const name = plainText(spec.label)
     const label = name && name !== spec.id ? name : specLabels[spec.id] ?? name

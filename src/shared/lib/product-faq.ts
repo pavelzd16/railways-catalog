@@ -1,5 +1,5 @@
 import { plainText } from './plain-text.ts'
-import { isStarogodnySection, productGroup, TIER_NAMES, tierVolumes, type ProductGroup } from './product-groups.ts'
+import { isStarogodnySection, orderGroup, type ProductGroup } from './product-groups.ts'
 
 /**
  * «Частые вопросы» в карточке товара. Вопросы собираются из данных самой карточки:
@@ -31,18 +31,6 @@ const PAYMENT_LINK = { href: '/delivery', label: 'Подробнее об опл
 
 /** Срезает хвостовые «;», «,», «.» и пробелы — как значение выглядит в строке. */
 const clean = (value: unknown) => plainText(value).replace(/[\s;,.]+$/, '')
-
-/**
- * Название — только в «ёлочках» и ровно как в карточке, без склонения. Кавычки внутри
- * названия («Лягушка») по правилу вложенных кавычек становятся „лапками“; с другими
- * кавычками название не подставляем вовсе.
- */
-function quoted(title: string): string | null {
-  const text = plainText(title)
-  if (!text || /["„“]/.test(text)) return null
-  const inner = text.replace(/«([^«»]*)»/g, '„$1“')
-  return /[«»]/.test(inner) ? null : `«${inner}»`
-}
 
 type Spec = { label: string; value: string }
 
@@ -76,9 +64,9 @@ function metersItem(specs: Spec[]): FaqItem | null {
   const length = spec(specs, 'Мерная длина')
   const railMass = specs.find((item) => key(item.label).startsWith('масса рельса длиной'))
   return {
-    question: 'Сколько погонных метров даёт одна тонна?',
+    question: 'Сколько погонных метров в тонне?',
     answer: [
-      sentence([`на тонну выходит ${meters}`, perMeter && `масса 1 м — ${perMeter}`]),
+      sentence([`в тонне примерно ${meters}`, perMeter && `масса 1 м — ${perMeter}`]),
       sentence([length && `мерная длина — ${length}`, railMass ? `${lower(railMass.label)} — ${railMass.value}` : null]),
     ].filter(Boolean).join(' '),
   }
@@ -93,22 +81,22 @@ function piecesItem(specs: Spec[]): FaqItem | null {
   // В части карточек «Штук в тонне» — голое число: подпись уже говорит, что это штуки.
   const count = perTon && /^[\d\s,.]+$/.test(perTon) ? `${perTon} шт` : perTon
   return {
-    question: perTon ? 'Сколько штук выходит на тонну?' : 'Сколько весит одно изделие?',
+    question: perTon ? 'Сколько штук в тонне?' : 'Сколько весит одно изделие?',
     answer: [
-      sentence([count && `на тонну выходит ${count}`, perPiece ? `одна штука весит ${perPiece}` : mass && `масса изделия — ${mass}`]),
+      sentence([count && `в тонне примерно ${count}`, perPiece ? `одна штука весит ${perPiece}` : mass && `масса изделия — ${mass}`]),
       sentence([unit && `единица измерения — ${unit}`]),
     ].filter(Boolean).join(' '),
   }
 }
 
 /** Документы завода обещаем только для новых: у б/у и старогодных их может не быть. */
-function gostItem(product: FaqProduct, name: string | null, old: boolean): FaqItem | null {
+function gostItem(product: FaqProduct, old: boolean): FaqItem | null {
   const gost = clean(product.gost)
   if (!gost) return null
   const papers = old ? '' : ' С партией передаём сертификат или паспорт качества завода-изготовителя.'
   return {
     question: 'По какому стандарту изготовлен товар?',
-    answer: `${name ? `Стандарт для позиции ${name}` : 'Стандарт'} — ${gost}.${papers}`,
+    answer: `${gost}.${papers}`,
   }
 }
 
@@ -130,49 +118,48 @@ function usedItem(specs: Spec[], old: boolean): FaqItem | null {
   const state = spec(specs, 'Состояние')
   return {
     question: 'Что значит «старогодный»?',
-    answer: `Старогодным называют материал ВСП, который был в эксплуатации, снят с пути и годится для повторного использования.${state ? ` Состояние этой позиции — ${state}.` : ''}`,
+    answer: `Старогодным называют материал ВСП, который был в эксплуатации, снят с пути и годится для повторного использования.${state ? ` Состояние — ${state}.` : ''}`,
   }
 }
 
-function priceItem(product: FaqProduct, name: string | null, group: ProductGroup): FaqItem {
-  const volumes = tierVolumes(group)
-  const tiers = volumes
-    ? ` Ступени по объёму: ${TIER_NAMES.map((tier, i) => `${tier.toLocaleLowerCase('ru')} — ${volumes[i].toLocaleLowerCase('ru')}`).join(', ')}.`
-    : ''
-  const lead = product.price && product.price > 0
-    ? `Цена на сайте${name ? ` для позиции ${name}` : ''} — ориентир, итоговая зависит от партии.`
-    : `Цена${name ? ` позиции ${name}` : ''} зависит от партии, поэтому на сайте её нет.`
+function priceItem(product: FaqProduct, group: ProductGroup): FaqItem {
+  const hasPrice = Number(product.price) > 0
+  const lead = hasPrice ? 'На сайте указана ориентировочная цена. ' : ''
+  const amount = group === 'piece' ? 'нужное количество' : 'объём партии в тоннах'
   return {
-    // Опорное слово «позиция» — вопрос не согласуется с числом и родом названия.
-    question: name ? `Какая цена у позиции ${name}?` : 'Как узнать цену?',
-    answer: `${lead}${tiers} Цену под ваш объём назовёт менеджер по заявке.`,
+    question: hasPrice ? 'От чего зависит цена?' : 'Как узнать цену?',
+    answer: `${lead}Укажите ${amount} и место доставки в заявке. Менеджер рассчитает стоимость партии и отдельно укажет доставку.`,
   }
 }
 
-/** Те же три случая и сроки, что на плашке «Наличие» этой карточки. */
-function stockItem(product: FaqProduct, name: string | null): FaqItem {
-  const stock = Number(product.stock) || 0
-  const subject = name ? `Позиция ${name}` : 'Эта позиция'
-  const answer = stock > 100
-    ? `Да, ${name ?? 'позиция'} в наличии, отгрузка 1–3 дня.`
-    : stock > 0
-      ? `Остаток${name ? ` по позиции ${name}` : ''} — ${stock} шт.`
-      : `${subject} — под заказ, срок 7–14 дней.`
-  return { question: name ? `Есть ли ${name} в наличии?` : 'Есть ли товар в наличии?', answer }
+function stockItem(product: FaqProduct, specs: Spec[]): FaqItem {
+  const stock = product.stock
+  const unit = spec(specs, 'Единица измерения')
+  const suffix = /^компл/i.test(unit ?? '') ? 'компл.'
+    : /^(шт|штука|штуки)$/i.test(unit ?? '') || spec(specs, 'Мерная длина') ? 'шт.' : ''
+  const answer = stock == null || stock < 0
+    ? 'Уточним наличие и срок отгрузки при расчёте партии.'
+    : stock === 0
+      ? 'Поставляем под заказ. Срок поставки уточним при расчёте партии.'
+      : suffix ? `Остаток — ${stock.toLocaleString('ru-RU')} ${suffix}`
+        : 'Да, товар в наличии. Доступный объём уточним при расчёте партии.'
+  return { question: 'Есть ли товар в наличии?', answer }
 }
 
 /** У б/у и старогодных сертификаты и паспорта качества не обещаем (решение пользователя 28.09.2026). */
 function paymentItem(old: boolean): FaqItem {
   const papers = old ? '' : ' сертификаты и паспорта качества,'
   return {
-    question: 'Как оплатить и какие будут документы?',
-    answer: `Безналичный расчёт по счёту, с НДС 22 % или без НДС. Даём договор поставки, УПД,${papers} транспортную или ж/д накладную; ЭДО — через СБИС.`,
+    question: 'Как оплатить заказ и получить документы?',
+    answer: `Безналичный расчёт по счёту, с НДС 22 % или без НДС. Предоставим договор поставки, УПД,${papers} транспортную или ж/д накладную. Электронные документы передаём через СБИС.`,
     link: PAYMENT_LINK,
   }
 }
 
 function deliveryItem(group: ProductGroup): FaqItem {
-  const ways = group === 'heavy'
+  const ways = group === 'piece'
+    ? 'Доставляем автотранспортом на объект или на ваш склад.'
+    : group === 'heavy'
     ? 'Крупные партии отправляем вагонами, небольшие — автотранспортом.'
     : 'Везём автотранспортом — на объект или на ваш склад, крупные партии — вагоном.'
   return {
@@ -183,24 +170,23 @@ function deliveryItem(group: ProductGroup): FaqItem {
 }
 
 export function buildProductFaq(product: FaqProduct): FaqItem[] {
-  const name = quoted(product.title)
   const section = product.category?.slug ?? product.categorySlug ?? undefined
   const subsection = product.subcategory?.slug ?? product.subcategorySlug ?? undefined
-  const group = productGroup(section, subsection)
+  const group = orderGroup({ categorySlug: section, subcategorySlug: subsection, specs: product.specs })
   // Б/у или раздел/подраздел старогодных — один признак для вопросов про стандарт, документы и «старогодный».
   const old = product.condition === 'used' || isStarogodnySection(section, subsection)
   const specs = readSpecs(product)
   const optional = [
     metersItem(specs),
     piecesItem(specs),
-    gostItem(product, name, old),
+    gostItem(product, old),
     kitItem(specs),
     analogItem(specs),
     usedItem(specs, old),
   ].filter((item): item is FaqItem => item !== null)
   return [
-    priceItem(product, name, group),
-    stockItem(product, name),
+    priceItem(product, group),
+    stockItem(product, specs),
     ...optional.slice(0, LIMIT - 4),
     paymentItem(old),
     deliveryItem(group),
