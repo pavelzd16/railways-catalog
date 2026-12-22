@@ -1,4 +1,6 @@
 // node scripts/atlas/bolt-sheets.mjs
+import { pair } from './fastener-pair.mjs'
+import { pairSheet } from './pair-sheets.mjs'
 import { chromium } from 'playwright'
 import { writeFile } from 'node:fs/promises'
 import { hexBolts } from '../../src/entities/drawings/hexBolts.ts'
@@ -6,7 +8,7 @@ import { jointBolts } from '../../src/entities/drawings/jointBolts.ts'
 
 function sheet(item) {
   const {drawing, d,l,b,p,grade} = item
-  const joint = !grade, example = !b
+  const joint = !grade, example = !b && !item.nut
   const {k,s,D,V,V1,h,e,dw} = example ? jointBolts[d===16?2:0] : item
   const num = v => String(v).replace('.',',')
   const navy='#142f43',blue='#175679',dim='#156d92',gray='#527086',pale='#edf4f8',orange='#d64e06'
@@ -35,10 +37,15 @@ function sheet(item) {
   }
   rect(0,0,1800,1273,'white')
   rect(46,45,9,47,orange)
-  text(78,83,(joint?'Стыковой болт ':'Болт ')+drawing.code,46,navy,'start',700)
+  text(78,83,item.caption ? drawing.heading : (joint?'Стыковой болт ':'Болт ')+drawing.code,46,navy,'start',700)
   text(1080,81,drawing.sku,26,gray,'end',600)
   text(1750,80,drawing.standard || 'Эскиз по карточке товара',32,example?orange:blue,'end',700)
   line(45,116,1755,116,'#b4c8d6')
+  let top=146
+  if(item.caption){
+    pairSheet(item,{text,rect,path,line,axis,hor,vert,table,navy,dim,pale,blue,gray})
+    return footer()
+  }
   const X=109, E=930, y=411, scale=(E-X)/(l+k), A=X+k*scale
   const R=(D||s)*scale/2, r=d*scale/2, root=r-(p||d/8)*scale*.6134
   const stem=joint?(r+root)/2:r, B=E-(b||l*.43)*scale, C=A+(h||0)*scale, f=r-root
@@ -106,7 +113,6 @@ function sheet(item) {
     hor(x+57,x+57+t,850,919,919,'P = '+num(p))
     text(609,1128,'Профиль показан условно',23,gray)
   }
-  let top=146
   function table(title,rows) {
     rect(1115,top,640,62,navy)
     text(1137,top+41,title,26,'white','start',700)
@@ -133,17 +139,20 @@ function sheet(item) {
   text(1136,top+42,example?'Болт без гайки и шайбы':joint?(d===16?'Комплект с гайкой':'Комплект с гайкой и шайбой'):'Крупный шаг, неполная резьба',25,navy,'start',700)
   text(1136,top+80,example?'Размер взят из карточки товара.':joint?'Размеры относятся к болту.':'Класс прочности и покрытие выбирают',23,blue)
   text(1136,top+111,example?'Требуется сверка с изготовителем.':joint?'Комплектность уточняйте при заказе.':'при заказе.',23,blue)
-  line(44,1199,1755,1199,'#a9becc')
-  text(47,1244,'#ПроРельс',27,navy,'start',700)
-  text(250,1244,drawing.sheets[0].point,23,gray)
-  text(1750,1244,'Справочный эскиз   /   Размеры в мм   /   Без масштаба',22,gray,'end')
-  return svg+'</svg>'
+  return footer()
+  function footer(){
+    line(44,1199,1755,1199,'#a9becc')
+    text(47,1244,'#ПроРельс',27,navy,'start',700)
+    text(250,1244,drawing.sheets[0].point,23,gray)
+    text(1750,1244,'Справочный эскиз   /   Размеры в мм   /   Без масштаба',22,gray,'end')
+    return svg+'</svg>'
+  }
 }
 
 const browser=await chromium.launch({channel:'chrome'})
 try{
   const page=await browser.newPage()
-  for (const item of [...hexBolts,...jointBolts]) {
+  for (const item of process.argv[2]==='pair' ? pair : [...hexBolts,...jointBolts,...pair]) {
     const svg=sheet(item),base='public/drawings/full/'+item.drawing.slug
     await writeFile(base+'.svg',svg)
     await page.setContent('<style>@page{size:420mm 297mm;margin:0}body{margin:0}svg{display:block;width:420mm;height:296.8mm}</style>'+svg)

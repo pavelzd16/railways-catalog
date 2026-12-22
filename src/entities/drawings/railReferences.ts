@@ -1,6 +1,7 @@
 import { storefrontImages } from '../../shared/lib/rail-covers.ts'
 import type { Product } from '../product/model/types.ts'
 import { productSheets, type ProductSheet } from './bindings.ts'
+import { fastenerPair } from './fastenerPair.ts'
 import { specialSections } from './specialSections.ts'
 import { boltSections, profiles } from './library.ts'
 
@@ -29,7 +30,7 @@ export type GallerySheet = ProductSheet & { reference?: string; referenceModel?:
 export function gallerySheets(product: Parameters<typeof productSheets>[0]): GallerySheet[] {
   const exact = productSheets(product)
   if (exact.length) return exact
-  const bolt = boltSections.find(d => d.sku === product.sku)
+  const bolt = boltSections.find(d => d.sku === product.sku) ?? fastenerPair.find(d => d.sku === product.sku)
   if (bolt && product.condition === 'new') {
     const title = product.title.replace(/[хx]/gi, '×')
     if (!title.split(' ').includes(bolt.code) || title.includes('в сборе') !== bolt.heading.includes('в сборе')) return []
@@ -67,6 +68,8 @@ export function gallerySheets(product: Parameters<typeof productSheets>[0]): Gal
 
 // Только проверенные дубли. Сохраняем фотографии, схемы сверления и новые загрузки.
 const replaced: Record<string, string> = {
+  'TM-0806': '/uploads/a5fd9614-2e24-4c9b-b909-5d5105cb826f.png',
+  'TM-0871': '/uploads/e82d7b9c-782f-46d4-be0c-4331af73f6ef.png',
   'TM-0057': '/uploads/b8a53e09-b83c-4132-b762-edcc8e2e6362.png',
   'TM-0067': '/uploads/f8d59298-34be-4b42-a8a9-84d5306a5e9c.png',
   'TM-0512': '/uploads/dfc0742b-a353-489b-931e-99b9970489f5.png',
@@ -121,7 +124,7 @@ const replaced: Record<string, string> = {
 
 export function galleryImages(product: Pick<Product, 'sku' | 'images'>, view?: GallerySheet) {
   if (view?.drawing.group === 'Профили' && !view.drawing.family) return storefrontImages(product)
-  if (view?.drawing.group === 'Болты' && view.referenceModel) {
+  if (view?.referenceModel && (view.drawing.group === 'Болты' || view.drawing.group === 'Гайки')) {
     // Старый рендер одиночного М16×70 показывал ещё и гайку.
     return storefrontImages(product).filter(src => src !== replaced[product.sku]
       && !(product.sku === 'TM-0807' && src === '/uploads/d5a02187-9223-4ab7-b5e7-3c01ef7ae82b.png'))
