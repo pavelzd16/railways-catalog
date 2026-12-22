@@ -53,7 +53,7 @@ export default function ProfileModel({ sku }: { sku: Profile }) {
       <Model key={view} src={sources[view]} file={'rt62-' + view}
         poster={'/rail-covers/' + (view === 'both' ? sku : view) + '.webp'}
         code={view === 'both' ? 'РТ62' : view} parts={parts}
-        guidance={{ focus: '', hints, fitProfiles: true }}
+        guidance={{ focus: '', hints, assemblyActions: { join: 'Прижать', separate: 'Раздвинуть' } }}
         note={view === 'both' ? 'Оба профиля прилегают к рельсу сбоку. Жёлоб остаётся свободным для гребня колеса.' : hints[view]} />
       <p className="model-note">Показано полое исполнение. Форму сечения уточняйте по чертежу поставщика.</p>
     </div>

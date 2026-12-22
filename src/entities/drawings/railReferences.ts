@@ -42,6 +42,7 @@ export function gallerySheets(product: Parameters<typeof productSheets>[0]): Gal
   if (section && product.condition === 'new') {
     const sheet = section.sheets[0]
     const profile = product.specs?.find(s => s.label === 'Профиль')
+    if (section.sku === 'TM-0746' && !product.specs?.some(s => s.label === 'Тип' && s.value === 'СП850')) return []
     if (section.sku === 'TM-0928' && !String(profile?.value).includes('СП850')) return []
     if (section.sku === 'TM-0930' && !/шина тормозная вагонного замедлителя/i.test(product.title)) return []
     return [{ drawing: section, sheet, reference: sheet.note, referenceModel: true, label: 'Справочный чертёж' }]
