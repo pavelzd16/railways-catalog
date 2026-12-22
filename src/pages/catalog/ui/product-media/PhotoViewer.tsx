@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { FiChevronLeft, FiChevronRight, FiMaximize2 } from 'react-icons/fi'
+import { rt62Profile } from '@/shared/lib/rail-covers'
 import { getConditionLabel } from '@/shared/lib/catalog-helpers'
 import { Dialog } from '@/shared/ui/Dialog'
 import { ProductImage } from '@/shared/ui/ProductImage'
@@ -22,6 +23,7 @@ function Frame({ images, index, setIndex, product, expand }: FrameProps & { expa
   const swiped = useRef(false)
   const [failed, setFailed] = useState('')
   const src = images[index]
+  const profileView = rt62Profile(product) && src?.startsWith('/rail-covers/')
   const available = !!src && failed !== src
   const multiple = images.length > 1
   const move = (step: number) => setIndex((index + step + images.length) % images.length)
@@ -59,7 +61,7 @@ function Frame({ images, index, setIndex, product, expand }: FrameProps & { expa
           draggable={false}
           sizes={expand ? '(min-width: 1500px) 610px, (min-width: 781px) 41vw, (min-width: 650px) 610px, 94vw' : '(min-width: 1232px) 1200px, calc(100vw - 32px)'}
           onFailed={() => setFailed(src)}
-          className="absolute inset-0 h-full w-full object-contain"
+          className={'absolute inset-0 h-full w-full object-contain' + (profileView ? ' bg-white pb-7 sm:pb-8' : '')}
         />
       ) : (
         <div className="absolute inset-0" role="img" aria-label="Фото недоступно">

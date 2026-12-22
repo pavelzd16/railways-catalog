@@ -1,3 +1,4 @@
+import { profileDescription } from '../../../../shared/lib/profile-description.ts'
 import { publicSpecs } from '../../../../shared/lib/public-specs.ts'
 import type { ProductDetailed } from '@/entities/product/api/product.api'
 import { gallerySheets } from '../../../../entities/drawings/railReferences.ts'
@@ -77,7 +78,7 @@ export function productDetails(product: ProductDetailed) {
     rest,
     facts,
     hasDrawing: Boolean(view),
-    description: paragraphs(product.description),
+    description: paragraphs(profileDescription(product)),
   }
 }
 

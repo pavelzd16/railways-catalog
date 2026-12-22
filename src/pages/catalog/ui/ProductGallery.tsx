@@ -5,10 +5,15 @@ import { hasModel } from '@/entities/drawings/library'
 import { SheetTabs, Viewer } from '@/entities/drawings/Viewer'
 import type { Product } from '@/entities/product/model/types'
 import { getImageUrl } from '@/shared/lib/product-helpers'
+import { rt62Profile } from '@/shared/lib/rail-covers'
 import { PhotoViewer } from './product-media/PhotoViewer'
 
 const ProductModel = lazy(() => import('./product-media/ProductModel').catch(() => ({
   default: () => <p role="status">Не удалось загрузить модель. Откройте чертёж или обновите страницу.</p>,
+})))
+
+const ProfileModel = lazy(() => import('./product-media/ProfileModel').catch(() => ({
+  default: () => <p role="status">Не удалось загрузить модель. Вернитесь к фото или обновите страницу.</p>,
 })))
 
 const modes = [
@@ -50,7 +55,12 @@ export function ProductGallery({ product }: { product: Product }) {
   const [index, setIndex] = useState(0)
   const [mode, setMode] = useState<typeof modes[number]['id']>(images.length || !views.length ? 'photo' : 'drawing')
   const view = views[index]
-  const available = modes.filter(({ id }) => id === 'photo' ? images.length > 0 : view && (id === 'drawing' || ((!view.reference || view.referenceModel) && hasModel(view.drawing))))
+  const profile = rt62Profile(product)
+  const available = modes.filter(({ id }) => {
+    if (id === 'photo') return images.length > 0
+    if (id === 'drawing') return !!view
+    return profile || (view && (!view.reference || view.referenceModel) && hasModel(view.drawing))
+  })
 
   return (
     <div className="flex min-w-0 flex-col min-[781px]:grow" role="group" aria-label="Галерея товара">
@@ -58,7 +68,7 @@ export function ProductGallery({ product }: { product: Product }) {
       {mode === 'drawing' && <Drawings views={views} index={index} select={setIndex} />}
       {mode === 'model' && (
         <Suspense fallback={<p role="status" className="grid min-h-80 place-items-center">Загрузка модели…</p>}>
-          <ProductModel view={view} />
+          {profile ? <ProfileModel sku={profile} /> : <ProductModel view={view} />}
         </Suspense>
       )}
       {available.length > 1 && (

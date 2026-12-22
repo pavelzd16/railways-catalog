@@ -1,4 +1,4 @@
-import { storefrontImages } from '../../shared/lib/rail-covers.ts'
+import { rt62Profile, storefrontImages } from '../../shared/lib/rail-covers.ts'
 import type { Product } from '../product/model/types.ts'
 import { productSheets, type ProductSheet } from './bindings.ts'
 import { fastenerPair } from './fastenerPair.ts'
@@ -129,6 +129,7 @@ export function galleryImages(product: Pick<Product, 'sku' | 'images'>, view?: G
     return storefrontImages(product).filter(src => src !== replaced[product.sku]
       && !(product.sku === 'TM-0807' && src === '/uploads/d5a02187-9223-4ab7-b5e7-3c01ef7ae82b.png'))
   }
+  if (rt62Profile(product)) return storefrontImages(product)
   if (!view?.drawing.family) return product.images
   return storefrontImages(product).filter(src => src !== replaced[product.sku])
 }
