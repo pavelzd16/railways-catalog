@@ -1,3 +1,4 @@
+import { specialSections } from './specialSections.ts'
 import { craneKeywords } from './crane-mounts.ts'
 import { drawings } from './data.ts'
 import { craneFastenerNativePath } from '../../shared/seo/crane-fastener-draft.ts'
@@ -28,6 +29,7 @@ const fullSheets = new Set(profiles.flatMap(d => {
 }))
 
 fullSheets.add('rels-r33-tm0018')
+for (const d of specialSections) fullSheets.add(d.slug)
 
 export const isFullRailSheet = (id: string) => fullSheets.has(id)
 export function filePath(id: string, format: 'svg' | 'pdf' | 'glb' = 'svg') {

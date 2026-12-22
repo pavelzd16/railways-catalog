@@ -10,7 +10,7 @@ export default function ProductModel({ view }: { view: GallerySheet }) {
   const sheet = drawing.family && !specific ? drawing.sheets[0] : selected
   const note = drawing.parts
     ? 'Выберите деталь или её название. Ползунок раздвигает детали. Форма и расстояния условные.'
-    : drawing.family
+    : drawing.group === 'Профили'
       ? 'Фрагмент без сверления. Длина выбрана для показа сечения. Скругления и переходы упрощены.'
       : 'Модель показана упрощённо. Размеры и исполнение сверьте по чертежу.'
 

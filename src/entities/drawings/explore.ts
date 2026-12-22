@@ -35,6 +35,7 @@ export const modelCount = (items: Drawing[]) => items.reduce((count,d) => count 
 export type Rulers = { top: boolean; horizontal: string; vertical: string; names: [string, string] }
 export function modelSizes(d: Drawing, s: Sheet): Rulers | undefined {
   if (d.family) return { top: false, names: ['Подошва', 'Высота'], horizontal: measurement(d,'Ширина подошвы'), vertical: measurement(d,'Высота рельса') }
+  if (d.group === 'Профили') return { top: false, names: ['Ширина', 'Высота'], horizontal: s.rows[0][1], vertical: s.rows[1][1] }
   if (d.group === 'Накладки' || d.group === 'Подкладки') {
     const top = d.group === 'Подкладки'
     return { top, names: ['Длина', top ? 'Ширина' : 'Высота'], horizontal: s.rows[0][1], vertical: s.rows[1][1] }
@@ -53,6 +54,7 @@ export function mainSizes(d: Drawing, sheet: Sheet): MainSizes | undefined {
     return { rail, rows: profileSizes(profile) }
   }
   if (d.family) return { rows: profileSizes(d) }
+  if (d.group === 'Профили') return { rows: sheet.rows }
   const rows = sheet.rows
   switch (d.group) {
     case 'Подкладки':
