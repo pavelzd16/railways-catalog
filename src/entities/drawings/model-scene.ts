@@ -182,6 +182,8 @@ export async function mountScene(host: HTMLElement, src: ModelSource, signal: Ab
       const [start, end] = node.userData.range ?? [0, 1]
       const progress = Math.max(0, Math.min(1, (fraction-start)/(end-start)))
       node.position.copy(initial).addScaledVector(delta, progress)
+      // Поворот гайки связан с перемещением по резьбе, включая ручную прокрутку назад.
+      if (node.userData.turns) node.rotation.x = progress * node.userData.turns * 2 * Math.PI
       // Из пазов деталь сначала выходит по одной оси, затем отводится в сторону.
       const { liftFirst, slideFirst } = node.userData
       if (liftFirst) node.position.x = initial.x + delta.x * Math.max(0, (progress-liftFirst)/(1-liftFirst))

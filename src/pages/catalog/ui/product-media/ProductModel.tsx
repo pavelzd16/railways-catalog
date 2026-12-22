@@ -1,3 +1,4 @@
+import TieModel from './TieModel'
 import AngleModel from './AngleModel'
 import type { GallerySheet } from '@/entities/drawings/railReferences'
 import { mainSizes, modelSizes, thumbnail } from '@/entities/drawings/explore'
@@ -6,6 +7,7 @@ import { Model } from '@/entities/drawings/Model'
 
 export default function ProductModel({ view }: { view: GallerySheet }) {
   const { drawing, sheet: selected } = view
+  if (drawing.sku === 'TM-0933') return <TieModel note={selected.note} />
   // У вида подошвы и исполнения под сварку собственный PDF, но общая модель профиля.
   const specific = selected.id === 'rels-r33-tm0018'
   const sheet = drawing.family && !specific ? drawing.sheets[0] : selected

@@ -51,6 +51,7 @@ const original: Record<string, string> = {
   'TM-0853': '/uploads/c282643f-cd83-4609-a910-f963a28f953d.jpg',
   'TM-0854': '/uploads/7f29de82-331b-4a0c-962c-416d0344b826.jpg',
   'TM-0928': '/uploads/eacfa67b-d371-4bce-8124-00d604c6b01d.webp',
+  'TM-0933': '/uploads/d9c68470-99be-4054-89df-ebb6224dff25.jpg',
   'TM-0930': '/uploads/12b4faf9-0649-4503-81d6-b0409296ac6c.jpg',
   'TM-0929': '/uploads/4703cac0-f62c-43a7-a10c-3d35d622b16e.webp',
 }
@@ -71,6 +72,7 @@ export function storefrontImages(product: Photos) {
   const cover = railCover(product)
   if (!cover) return product.images
   const extra = product.sku === 'TM-0746' ? ['2-profile', '3-assembly', '4-section']
+    : product.sku === 'TM-0933' ? ['2-end', '3-track', '4-joint']
     : rt62Profile(product) ? ['2-profile', '3-separated', '4-section'] : []
   return [cover, ...extra.map(view => '/rail-covers/' + product.sku + '-' + view + '.webp'), ...product.images]
 }
