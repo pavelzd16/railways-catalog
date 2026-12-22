@@ -1,3 +1,4 @@
+import { profileDescription } from '../lib/profile-description.ts'
 import { publicSpecs } from '../lib/public-specs.ts'
 import { storefrontImages } from '../lib/rail-covers.ts'
 import { guidePath, findGuide, picture, productExample } from '../../features/connections/guide.ts'
@@ -196,7 +197,7 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
   if (route?.kind === 'product' && data.product?.slug === route.slug) {
     const product = data.product
     const productTitle = plainText(product.title)
-    const productText = plainText(product.description)
+    const productText = plainText(profileDescription(product))
     const reference = product.categorySlug === craneFastenerNativeSlug
     ;[title, description] = reference
       ? [`${productTitle} | ПроРельс`, productText || craneFastenerDescription]

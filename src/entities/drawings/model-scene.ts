@@ -144,6 +144,7 @@ export async function mountScene(host: HTMLElement, src: ModelSource, signal: Ab
     }
   })
   if (parts.length) axes.iso = [.77, .87, 1.52]
+  if (model.userData.profileView) axes.iso = model.userData.profileView
   if (model.userData.joint) axes.iso = [.86, .82, 1.6]
   function fit() {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight)
