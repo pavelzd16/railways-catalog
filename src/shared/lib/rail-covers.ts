@@ -47,6 +47,7 @@ const original: Record<string, string> = {
   'TM-0778': '/uploads/a459b4cd-096b-4717-bb49-f9526363d85d.webp',
   'TM-0779': '/uploads/ab039ece-13bb-42ee-b00c-ac4d7e8b6d41.webp',
   'TM-0780': '/uploads/c29a3ec0-c166-446d-8948-9ba6d3d2f184.webp',
+  'TM-0746': '/uploads/eb96d5dc-c0ce-4778-8c1a-769b26850827.webp',
   'TM-0853': '/uploads/c282643f-cd83-4609-a910-f963a28f953d.jpg',
   'TM-0854': '/uploads/7f29de82-331b-4a0c-962c-416d0344b826.jpg',
   'TM-0928': '/uploads/eacfa67b-d371-4bce-8124-00d604c6b01d.webp',
@@ -69,8 +70,7 @@ export function rt62Profile(product: Photos) {
 export function storefrontImages(product: Photos) {
   const cover = railCover(product)
   if (!cover) return product.images
-  const profile = rt62Profile(product)
-  const views = profile ? ['2-profile', '3-separated', '4-section'].map(view =>
-    '/rail-covers/' + profile + '-' + view + '.webp') : []
-  return [cover, ...views, ...product.images]
+  const extra = product.sku === 'TM-0746' ? ['2-profile', '3-assembly', '4-section']
+    : rt62Profile(product) ? ['2-profile', '3-separated', '4-section'] : []
+  return [cover, ...extra.map(view => '/rail-covers/' + product.sku + '-' + view + '.webp'), ...product.images]
 }

@@ -19,7 +19,7 @@ type ModelProps = {
   pdfId?: string
   note: string
   parts?: [string, string][]
-  guidance?: { focus: string; hints: Record<string, string>; fitProfiles?: boolean }
+  guidance?: { focus: string; hints: Record<string, string>; assemblyActions?: { join: string; separate: string } }
   rulers?: Rulers
   sizes?: MainSizes
 }
@@ -35,7 +35,7 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', logoL
   const [spinning, setSpin] = useState(false)
   const [large, setLarge] = useState(false)
   const [part, setPart] = useState(guidance?.focus ?? '')
-  const initialSpread = guidance?.fitProfiles ? 100 : 0
+  const initialSpread = guidance?.assemblyActions ? 100 : 0
   const [spread, setSpread] = useState(initialSpread)
   const motion = useRef(0)
   const destination = useRef(100 - initialSpread)
@@ -179,7 +179,7 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', logoL
         : 'Не удалось открыть 3D. Проверьте поддержку WebGL 2 или вернитесь к чертежу.'}</p>}
       {status === 'ready' && <div className="model-nav">
         <button type="button" onClick={() => spin(!spinning)} aria-label={spinning ? 'Остановить вращение' : 'Вращать модель'} aria-pressed={spinning}>{spinning ? <FiPause /> : <FiPlay />}</button>
-        <button type="button" onClick={() => view('front')}>{guidance?.fitProfiles ? 'С торца' : 'Спереди'}</button>
+        <button type="button" onClick={() => view('front')}>{guidance?.assemblyActions ? 'С торца' : 'Спереди'}</button>
         <button type="button" onClick={() => view('top')}>Сверху</button>
         <button type="button" onClick={() => view('side')}>Сбоку</button>
         <button type="button" onClick={() => view('iso')} aria-label="Исходный ракурс"><FiRefreshCw /></button>
@@ -201,8 +201,8 @@ export function Model({ rulers, sizes, poster, logo = '/logo-prorels.svg', logoL
     {parts && status === 'ready' && <div className="model-parts">
       {guidance && !alone && <button className="model-animate" type="button" onClick={animate}>
         {playing ? <FiPause aria-hidden /> : <FiPlay aria-hidden />}
-        {playing ? 'Пауза' : spread === 100 ? (guidance.fitProfiles ? 'Прижать' : 'Собрать')
-          : spread ? 'Продолжить' : guidance.fitProfiles ? 'Раздвинуть' : 'Разобрать'}
+        {playing ? 'Пауза' : spread === 100 ? (guidance.assemblyActions?.join ?? 'Собрать')
+          : spread ? 'Продолжить' : (guidance.assemblyActions?.separate ?? 'Разобрать')}
       </button>}
       {!alone && <label>В сборе <input type="range" min="0" max="100" aria-label="Раздвинуть детали" value={spread}
         onChange={e => { stopMotion(); destination.current = 100 - initialSpread; move(+e.target.value) }} /> По деталям</label>}

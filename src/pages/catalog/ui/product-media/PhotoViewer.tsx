@@ -23,7 +23,7 @@ function Frame({ images, index, setIndex, product, expand }: FrameProps & { expa
   const swiped = useRef(false)
   const [failed, setFailed] = useState('')
   const src = images[index]
-  const profileView = rt62Profile(product) && src?.startsWith('/rail-covers/')
+  const profileView = (product.sku === 'TM-0746' || rt62Profile(product)) && src?.startsWith('/rail-covers/')
   const available = !!src && failed !== src
   const multiple = images.length > 1
   const move = (step: number) => setIndex((index + step + images.length) % images.length)
