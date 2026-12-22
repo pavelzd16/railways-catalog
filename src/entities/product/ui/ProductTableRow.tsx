@@ -5,6 +5,7 @@ import type { Product } from '../model/types'
 import { Badge } from '@/shared/ui/Badge'
 import { Button } from '@/shared/ui/Button'
 import { PriceNote } from '@/shared/ui/PriceNote'
+import { railCover } from '@/shared/lib/rail-covers'
 import { getImageUrl } from '@/shared/lib/product-helpers'
 import { MdNoPhotography, MdEdit, MdDelete } from 'react-icons/md'
 
@@ -29,7 +30,7 @@ export function ProductTableRow({ product, onEdit, onDelete }: ProductTableRowPr
     service: 'outline',
   }
 
-  const firstImage = product.images[0]
+  const firstImage = railCover(product, true) ?? product.images[0]
   const imageUrl = firstImage ? getImageUrl(firstImage) : null
 
   return (

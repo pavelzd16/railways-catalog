@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  draftCover,
   FIT_FRAME,
   clampFrame,
   coverZoom,
@@ -10,6 +11,24 @@ import {
   moveItem,
   retainedImages,
 } from '../src/features/admin-products/imageFrame.ts'
+
+test('Заставка совпадает с витриной и не попадает в файлы при сохранении', () => {
+  const sku = 'TM-0871'
+  const first = { id: 'a', url: '/uploads/5960c03e-ecc8-4bbd-876d-8b516b3bcedd.png' }
+  const second = { id: 'b', url: '/uploads/e82d7b9c-782f-46d4-be0c-4331af73f6ef.png' }
+  const images = [first, second]
+  const cover = '/rail-covers/TM-0871.webp'
+  assert.equal(draftCover(sku, first), cover)
+  assert.deepEqual(retainedImages(images), [first.url, second.url])
+  assert.deepEqual(finalImageOrder(images, retainedImages(images), 2), [first.url, second.url])
+  const reordered = moveItem(images, 1, 0)
+  assert.equal(draftCover(sku, reordered[0]), undefined)
+  assert.equal(draftCover(sku, moveItem(reordered, 1, 0)[0]), cover)
+  assert.equal(draftCover(sku, { ...first, frame: FIT_FRAME }), undefined)
+  assert.equal(draftCover(sku, { id: 'new', file: new File([], 'new.jpg') }), undefined)
+  assert.equal(draftCover(sku, undefined), undefined)
+  assert.equal(draftCover('TM-0806', first), undefined)
+})
 
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} ≠ ${expected}`)
 

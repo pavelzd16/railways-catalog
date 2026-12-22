@@ -431,7 +431,7 @@ function ProductFormModalContent({
           </div>
         </div>
 
-        <ProductImagesField value={images} onChange={setImages} disabled={isSubmitting} />
+        <ProductImagesField sku={sku} value={images} onChange={setImages} disabled={isSubmitting} />
 
         <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

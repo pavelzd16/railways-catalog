@@ -1,3 +1,5 @@
+import { railCover } from '../../shared/lib/rail-covers.ts'
+
 // Кадр фото товара. В карточке главное фото стоит в рамке 4:3 и обрезается по краям,
 // поэтому вертикальный снимок выглядит сильно увеличенным. Здесь — как вписать снимок
 // в рамку вручную и в каком порядке отправить фото на сервер.
@@ -78,6 +80,12 @@ export function moveItem<T>(list: T[], from: number, to: number): T[] {
 /** Новое фото и перекадрированное загруженное уходят на сервер файлом. */
 export function needsUpload(image: ImageDraft): boolean {
   return Boolean(image.file || image.frame)
+}
+
+// Заставка — отдельный файл витрины. Новый кадр после сохранения получает другой URL.
+export function draftCover(sku: string, first: ImageDraft | undefined): string | undefined {
+  if (!first?.url || needsUpload(first)) return
+  return railCover({ sku: sku.trim(), images: [first.url] })
 }
 
 /** Загруженные фото, которые остаются как есть, — в порядке формы. */

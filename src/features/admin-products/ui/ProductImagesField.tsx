@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { FiChevronLeft, FiChevronRight, FiCrop, FiImage, FiPlus, FiX } from 'react-icons/fi'
 import { cn } from '@/shared/lib'
-import { FIT_FRAME, moveItem, type ImageDraft } from '../imageFrame'
+import { draftCover, FIT_FRAME, moveItem, type ImageDraft } from '../imageFrame'
 import { FramedImage } from './FramedImage'
 import { useImageSrc } from './useImageSrc'
 import { ImageFrameEditor } from './ImageFrameEditor'
@@ -10,13 +10,15 @@ const MAX_IMAGES = 10
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 interface ProductImagesFieldProps {
+  sku: string
   value: ImageDraft[]
   onChange: (images: ImageDraft[]) => void
   disabled?: boolean
 }
 
 /** Фото товара одним списком: порядок перетаскиванием или стрелками, кадр — в отдельном окне. */
-export function ProductImagesField({ value, onChange, disabled = false }: ProductImagesFieldProps) {
+export function ProductImagesField({ sku, value, onChange, disabled = false }: ProductImagesFieldProps) {
+  const cover = draftCover(sku, value[0])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -41,7 +43,20 @@ export function ProductImagesField({ value, onChange, disabled = false }: Produc
 
   return (
     <div>
-      <label className="mb-2 block text-sm font-medium text-foreground">Изображения</label>
+      {cover && (
+        <div className="mb-4 flex flex-wrap items-center gap-4 rounded-xl border border-border bg-muted/20 p-3">
+          <a href={cover} target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-3 text-sm font-semibold text-foreground hover:underline">
+            <img src={cover} alt="" className="size-32 rounded-lg bg-white object-contain" />
+            <span>Заставка на сайте<span className="mt-1 block text-xs font-medium text-primary">Открыть целиком ↗</span></span>
+          </a>
+          <p className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
+            Покупатели видят эту заставку первой. Если поставить другой файл на первое место
+            или изменить кадр первого снимка, после сохранения он заменит заставку.
+          </p>
+        </div>
+      )}
+      <p className="mb-2 text-sm font-medium text-foreground">{cover ? 'Исходные файлы' : 'Изображения'}</p>
 
       <input
         ref={fileInputRef}
@@ -91,10 +106,10 @@ export function ProductImagesField({ value, onChange, disabled = false }: Produc
               <span
                 className={cn(
                   'absolute left-1 top-1 rounded px-1.5 py-0.5 text-xs font-semibold',
-                  index === 0 ? 'bg-primary text-primary-foreground' : 'bg-black/60 text-white',
+                  index === 0 && !cover ? 'bg-primary text-primary-foreground' : 'bg-black/60 text-white',
                 )}
               >
-                {index === 0 ? 'Главное' : index + 1}
+                {index === 0 && !cover ? 'Главное' : index + 1}
               </span>
               <button
                 type="button"
@@ -164,8 +179,8 @@ export function ProductImagesField({ value, onChange, disabled = false }: Produc
       )}
 
       <p className="mt-2 text-xs text-muted-foreground">
-        {value.length} из {MAX_IMAGES}. JPG, PNG, WebP до 5 МБ. Порядок — перетаскиванием или стрелками,
-        первое фото главное. Новое фото встаёт в рамку целиком; «Кадр» — свой масштаб и положение.
+        {value.length} из {MAX_IMAGES}. JPG, PNG, WebP до 5 МБ. {cover ? 'Заставка не входит в лимит.' : 'Первое фото главное.'}{' '}
+        Меняйте порядок перетаскиванием или стрелками. Кнопка «Кадр» меняет масштаб и положение.
       </p>
       {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
 
