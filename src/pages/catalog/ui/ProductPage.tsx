@@ -18,6 +18,7 @@ import { ProductActionBar } from '@/widgets/product-action-bar/ProductActionBar'
 import { ProductFaq } from '@/widgets/product-faq/ProductFaq'
 import { useProduct } from '../model/use-product'
 import { CraneClamps, CraneJoints, CraneVariants, hasCraneJoints } from './CraneAccessories'
+import { RelatedParts } from '@/features/kalkulyator/ui/RelatedParts'
 import { ProductGallery } from './ProductGallery'
 import { ProductOrder, useProductOrder } from './ProductOrder'
 import { ProductRequestModal } from './ProductRequestModal'
@@ -140,6 +141,7 @@ function ProductContent({ product }: { product: ProductDetailed }) {
           </ProductOrder>
         </div>
 
+        <p className="mb-4 text-xs text-muted-foreground min-[781px]:hidden">Информация, представленная на сайте, не является публичной офертой</p>
         <ProductInfo product={product} reference={reference} details={details}
           hasKit={!!kit || craneJoints} hasFaq={faq.length > 0} />
         {!reference && <AtlasLink sku={product.sku} />}
@@ -150,6 +152,7 @@ function ProductContent({ product }: { product: ProductDetailed }) {
           </div>
         )}
 
+        {!reference && <RelatedParts product={product}/>}
         <div className="product-logistics print:hidden">
           <ProductDelivery rail={rail} batch={order.batch} value={delivery} onChange={setDelivery} />
           {faq.length > 0 && <div id="faq"><ProductFaq items={faq} /></div>}

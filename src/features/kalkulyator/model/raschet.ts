@@ -60,7 +60,7 @@ export type Stroka = {
 }
 
 /** Сколько болтовых отверстий у накладки: по рисункам 2 и 4 ГОСТ 33184-2014. */
-const OTVERSTIYA: Record<string, number> = {
+export const OTVERSTIYA: Record<string, number> = {
   'nakl-r50-1': 6, 'nakl-r50-2': 4,
   'nakl-r65-1': 6, 'nakl-r65-2': 4, 'nakl-r65-3': 4, 'nakl-r65-4': 4,
 }

@@ -127,8 +127,14 @@
   .product-page { width: min(94%, 610px); --column-gap: 23px; --section-gap: 30px; padding-top: 16px; }
   .product-hero, .product-info, .product-logistics:has(#faq) { grid-template-columns: minmax(0, 1fr); gap: var(--column-gap); }
   .product-breadcrumbs nav { font-size: 12px; }
+  .product-breadcrumbs { margin-bottom: 7px; }
+  .product-breadcrumbs li:not(:nth-last-child(2)) {display:none}
+  .product-breadcrumbs li svg {order:-1; transform:rotate(180deg)}
+  .product-heading > div { margin-left:auto; gap:4px; }
+  .product-heading > div > * { min-width:40px; min-height:40px; justify-content:center; font-size:17px }
+  .product-page .product-heading {row-gap:0;margin-bottom:6px}
   .product-heading { margin-bottom: 15px; column-gap: 14px; }
-  .product-heading h1 { width: 100%; font-size: clamp(25px, 6.6vw, 32px); }
+  .product-heading h1 { width: 100%; font-size: clamp(21px, 5.7vw, 30px); }
   .product-heading > div { font-size: 13px; }
   .product-facts dt { font-size: 13px; }
   .product-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; margin-top: 24px; }

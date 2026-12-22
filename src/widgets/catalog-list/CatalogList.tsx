@@ -1,7 +1,9 @@
 import { railCover } from '@/shared/lib/rail-covers'
-import { useState } from 'react'
+import { CompareButton } from './Compare'
+import { modelAvailable } from '@/shared/lib/catalog-selection'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router'
-import { FiArrowRight, FiSearch } from 'react-icons/fi'
+import { FiArrowRight, FiBox, FiSearch } from 'react-icons/fi'
 import type { Product } from '@/entities/product/model/types'
 import { AddToCartButton } from '@/features/cart/ui/AddToCartButton'
 import { formatPrice, getConditionLabel } from '@/shared/lib/catalog-helpers'
@@ -17,7 +19,10 @@ import { PriceNote } from '@/shared/ui/PriceNote'
 import { RequestFormModal } from '@/shared/ui/RequestFormModal'
 import './catalog-list.css'
 
+const Gallery=lazy(()=>import('@/pages/catalog/ui/ProductGallery').then(m=>({default:m.ProductGallery})))
+
 export function CatalogList({ products, referenceOnly = false }: { products: Product[]; referenceOnly?: boolean }) {
+  const [model, setModel] = useState<Product|null>(null)
   const [requestedProduct, setRequestedProduct] = useState<Product | null>(null)
   const [preview, setPreview] = useState<{ src: string; title: string; href: string } | null>(null)
   if (!products.length)
@@ -106,6 +111,7 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
               <tr key={product.id}>
                 <td className="catalog-list-name">
                   <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                    <div className="relative shrink-0">
                     {imageSrc ? (
                       <button
                         type="button"
@@ -119,6 +125,12 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
                     ) : (
                       <div className="catalog-list-image">{thumbnail}</div>
                     )}
+                    {modelAvailable(product) && <button type="button" onClick={()=>setModel(product)}
+                      aria-haspopup="dialog" aria-label={'Открыть 3D-модель '+product.sku}
+                      className="absolute -bottom-3 left-1/2 flex w-max min-h-8 whitespace-nowrap -translate-x-1/2 items-center gap-1 rounded-lg border border-orange-200 bg-orange-50 px-2 text-xs font-bold text-orange-800 shadow-xs hover:bg-orange-100">
+                      <FiBox aria-hidden className="text-orange-600" size={16}/>3D
+                    </button>}
+                    </div>
                     <div className="min-w-0">
                       <Link
                         to={href}
@@ -140,6 +152,7 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
                           {product.stock > 0 ? 'В наличии' : 'Под заказ'}
                         </span>
                       </div>
+                      <CompareButton product={product}/>
                     </div>
                   </div>
                 </td>
@@ -177,6 +190,10 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
           })}
         </tbody>
       </table>
+      <Dialog open={!!model} onOpenChange={open=>{if(!open)setModel(null)}} className="max-w-4xl!"
+        title={model?.title} footer={model && <Link to={productPath(model)} className="font-bold text-primary">Открыть товар →</Link>}>
+        {model && <Suspense fallback={<p>Загрузка модели…</p>}><Gallery product={model} startModel/></Suspense>}
+      </Dialog>
       <Dialog
         open={preview !== null}
         onOpenChange={(open) => {
