@@ -1,3 +1,4 @@
+import { publicSpecs } from '../lib/public-specs.ts'
 import { storefrontImages } from '../lib/rail-covers.ts'
 import { guidePath, findGuide, picture, productExample } from '../../features/connections/guide.ts'
 import { fasteningAt, fastenings, atlasPath } from '../../features/fastenings/registry.ts'
@@ -207,7 +208,7 @@ export function getMetadata(urlValue: string, data: PageData, products: Record<s
     const example = reference && productExample(product.slug)
     if (example && !photos[0]) image = data.siteUrl + picture(example.id,'assembly')
     const condition = { new: 'https://schema.org/NewCondition', used: 'https://schema.org/UsedCondition' }[String(product.condition).toLowerCase()]
-    const properties = [...(product.gost ? [{ '@type': 'PropertyValue', name: 'ГОСТ', value: plainText(product.gost) }] : []), ...(product.specs ?? []).filter((spec) => !product.gost || plainText(spec.label).toLocaleLowerCase('ru') !== 'гост').map((spec) => ({ '@type': 'PropertyValue', name: plainText(spec.label), value: plainText(spec.value), ...(plainText(spec.unit) ? { unitText: plainText(spec.unit) } : {}) }))].filter((item) => item.name && item.value)
+    const properties = [...(product.gost ? [{ '@type': 'PropertyValue', name: 'ГОСТ', value: plainText(product.gost) }] : []), ...publicSpecs(product.specs).filter((spec) => !product.gost || plainText(spec.label).toLocaleLowerCase('ru') !== 'гост').map((spec) => ({ '@type': 'PropertyValue', name: plainText(spec.label), value: plainText(spec.value), ...(plainText(spec.unit) ? { unitText: plainText(spec.unit) } : {}) }))].filter((item) => item.name && item.value)
     const brand = plainText((product.specs ?? []).find((spec) => brandLabels.includes(plainText(spec.label).toLocaleLowerCase('ru')))?.value ?? '')
     const images = photos.length ? photos.map((item) => new URL(item, data.siteUrl).href) : image.endsWith('/logo.png') ? [] : [image]
     // Product выводится у каждой карточки, в том числе без цены: такой Offer несёт priceSpecification «Цена по запросу»

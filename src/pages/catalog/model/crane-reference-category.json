@@ -5,7 +5,7 @@
   "image": "",
   "position": 11,
   "description": "Прижимы для эластичного крепления кранового рельса к опоре и прокладки под подошву. Болтовые и приварные варианты подбирают по профилю рельса, монтажным размерам и расчётной нагрузке.",
-  "productCount": 899,
+  "productCount": 527,
   "filters": [
     {
       "key": "brand",
@@ -63,7 +63,7 @@
       "name": "Приварные прижимы",
       "categoryId": "draft2-crane-fasteners",
       "categorySlug": "elastichnye-krepleniya-podkranovyh-relsov",
-      "productCount": 470,
+      "productCount": 318,
       "filters": [
         {
           "key": "brand",
@@ -103,7 +103,7 @@
       "name": "Болтовые прижимы",
       "categoryId": "draft2-crane-fasteners",
       "categorySlug": "elastichnye-krepleniya-podkranovyh-relsov",
-      "productCount": 317,
+      "productCount": 133,
       "filters": [
         {
           "key": "brand",
@@ -143,7 +143,7 @@
       "name": "Подрельсовые прокладки",
       "categoryId": "draft2-crane-fasteners",
       "categorySlug": "elastichnye-krepleniya-podkranovyh-relsov",
-      "productCount": 112,
+      "productCount": 76,
       "filters": [
         {
           "key": "brand",

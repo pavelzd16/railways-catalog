@@ -1,3 +1,4 @@
+import { catalogProductCount } from '@/shared/lib/crane-reference-category'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { FiChevronDown } from 'react-icons/fi'
@@ -10,6 +11,7 @@ export function CatalogCategories({ categories, expandGroupsByDefault }: {
   categories: Category[]
   expandGroupsByDefault: boolean
 }) {
+  const count = catalogProductCount(categories)
   const [params] = useSearchParams()
   const { categorySlug: currentCategory = '', subcategorySlug: currentSubcategory = '' } = useParams()
   const [open, setOpen] = useState(false)
@@ -70,15 +72,9 @@ export function CatalogCategories({ categories, expandGroupsByDefault }: {
           className={`flex min-h-11 items-center justify-between gap-2 border-l-2 px-4 py-2.5 text-sm ${!currentCategory ? 'border-primary bg-white font-bold text-primary' : 'border-transparent hover:bg-white hover:text-primary'}`}
         >
           Все материалы
-          {categories.length > 0 &&
-            categories.every((category) => category.productCount != null) && (
-              <span className="text-xs font-normal tabular-nums text-muted-foreground">
-                {categories.reduce(
-                  (total, category) => total + (category.productCount ?? 0),
-                  0,
-                )}
-              </span>
-            )}
+          {count != null && (
+            <span className="text-xs font-normal tabular-nums text-muted-foreground">{count}</span>
+          )}
         </Link>
         {groups.map(group => (
           <details key={group.id} open={group.open} className="border-t border-border">

@@ -1,3 +1,4 @@
+import { orderGroup } from '@/shared/lib/product-groups'
 import { useMemo, useState, type ReactNode } from 'react'
 import { FiArrowRight, FiMinus, FiPlus } from 'react-icons/fi'
 import { GostLinks } from '@/entities/normativ/ui/GostLinks'
@@ -187,7 +188,7 @@ export function ProductOrder({ product, reference, order, onRequest, children }:
         </div>
       )}
       {!reference && (
-        <VolumeTiers categorySlug={product.categorySlug} subcategorySlug={product.subcategorySlug}
+        <VolumeTiers group={orderGroup(product)}
           className="max-sm:p-3 max-sm:[&_ol]:grid-cols-2" onRequest={() => onRequest('price')} />
       )}
       <Quantity order={order} />

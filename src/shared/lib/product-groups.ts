@@ -1,3 +1,5 @@
+import { priceUnitLabel } from './price-unit.ts'
+
 /**
  * Группы разделов каталога по тому, как продают товар: тяжёлые (рельсы и шпалы —
  * тоннами, крупными партиями), тоннажные (прочее, что считают тоннами) и штучные
@@ -37,6 +39,17 @@ export function productGroup(categorySlug?: string, subcategorySlug?: string): P
   if (categorySlug && PIECE_CATEGORIES.has(categorySlug)) return 'piece'
   const heavy = [categorySlug, subcategorySlug].some((slug) => slug && HEAVY_SECTIONS.has(slug))
   return heavy ? 'heavy' : 'bulk'
+}
+
+/** Условия для партий в тоннах применяются только при цене за тонну.
+ * Категория сама по себе не определяет единицу продажи. */
+export function orderGroup(product: {
+  categorySlug?: string | null
+  subcategorySlug?: string | null
+  specs?: { label: string; value?: unknown }[] | null
+}): ProductGroup {
+  if (priceUnitLabel(product.specs) !== 'за тонну') return 'piece'
+  return productGroup(product.categorySlug ?? undefined, product.subcategorySlug ?? undefined)
 }
 
 /** Объёмы ступеней в порядке TIER_NAMES; у штучных разделов ступеней нет. */
