@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FiArrowRight, FiShoppingCart } from 'react-icons/fi'
 import { Link, useParams } from 'react-router'
 import { useCart } from '@/entities/cart'
+import { cartSelection } from '@/entities/cart/model/cart-line'
 import type { ProductDetailed } from '@/entities/product/api/product.api'
 import { ProductCard } from '@/entities/product/ui/ProductCard'
 import { Comments } from '@/features/comments/Comments'
@@ -65,7 +66,7 @@ type RequestKind = 'price' | 'specification'
 function ProductContent({ product }: { product: ProductDetailed }) {
   const reference = product.categorySlug === craneFastenerNativeSlug
   const rail = isRailProduct(product)
-  const { addToCart } = useCart()
+  const { addToCart, storageReady } = useCart()
   const order = useProductOrder(product, reference)
   const [requestOpen, setRequestOpen] = useState(false)
   const [requestKind, setRequestKind] = useState<RequestKind>('specification')
@@ -134,7 +135,10 @@ function ProductContent({ product }: { product: ProductDetailed }) {
           <ProductOrder product={product} reference={reference} order={order} onRequest={openRequest}>
             {!reference && (
               <Button type="button" variant="ghost" size="sm" className="mx-auto mt-1 flex text-sm text-muted-foreground"
-                onClick={() => addToCart(product, 1)}>
+                disabled={!storageReady || !order.valid} onClick={() => {
+                  const selection = cartSelection(order)
+                  if (selection) addToCart(product, selection)
+                }}>
                 <FiShoppingCart aria-hidden /> В корзину
               </Button>
             )}

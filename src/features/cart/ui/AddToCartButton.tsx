@@ -14,17 +14,18 @@ export function AddToCartButton({
   variant = 'outline',
   label,
 }: AddToCartButtonProps) {
-  const { addToCart } = useCart()
+  const { addToCart, storageReady } = useCart()
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    addToCart(product, 1)
+    addToCart(product)
   }
 
   return (
     <button
       type="button"
+      disabled={!storageReady}
       onClick={handleAddToCart}
       aria-label={`Добавить в корзину: ${product.title}`}
       className={`flex shrink-0 items-center justify-center gap-2 rounded-lg border transition-colors ${variant === 'accent' ? 'border-accent bg-accent text-accent-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground' : 'border-border bg-white text-foreground hover:border-primary hover:text-primary'} ${label ? 'h-10 px-4 text-sm font-bold' : variant === 'accent' ? 'h-11 w-11' : 'h-12 w-12'}`}

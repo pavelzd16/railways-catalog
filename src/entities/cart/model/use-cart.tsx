@@ -1,11 +1,14 @@
 import {createContext, useContext, useState, useEffect, type ReactNode} from 'react'
 import type {Product} from '../../product/model/types'
-import type {CartItem, CartState} from '../model/types'
+import type {CartItem} from '../model/types'
+import {cartSummary, lineId, mergeItem, singleItem} from './cart-line'
 import {productApi} from '../../product/api/product.api'
 import {isRailProduct} from '@/shared/lib/price-convert'
 
-interface CartContextType extends CartState {
-    addToCart: (product: Product, quantity?: number) => void
+interface CartContextType extends ReturnType<typeof cartSummary> {
+    items: CartItem[]
+    storageReady: boolean
+    addToCart: (product: Product, selection?: Omit<CartItem, 'product'>) => void
     removeFromCart: (productId: string) => void
     updateQuantity: (productId: string, quantity: number) => void
     clearCart: () => void
@@ -14,12 +17,6 @@ interface CartContextType extends CartState {
 const CartContext = createContext<CartContextType | undefined>(undefined)
 
 const STORAGE_KEY = 'cart_items'
-
-function calculateTotals(items: CartItem[]): Pick<CartState, 'totalItems' | 'totalPrice'> {
-    const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
-    const totalPrice = items.reduce((sum, item) => sum + ((item.product.price ?? 0) * item.quantity), 0)
-    return {totalItems, totalPrice}
-}
 
 export function CartProvider({children}: { children: ReactNode }) {
     const [items, setItems] = useState<CartItem[]>([])
@@ -50,26 +47,12 @@ export function CartProvider({children}: { children: ReactNode }) {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)) } catch { /* Keep the cart usable without storage. */ }
     }, [items, storageReady])
 
-    const {totalItems, totalPrice} = calculateTotals(items)
-
-    const addToCart = (product: Product, quantity: number = 1) => {
-        setItems(prev => {
-            const existingIndex = prev.findIndex(item => item.product.id === product.id)
-            if (existingIndex >= 0) {
-                const updated = [...prev]
-                updated[existingIndex] = {
-                    ...updated[existingIndex],
-                    product,
-                    quantity: updated[existingIndex].quantity + quantity
-                }
-                return updated
-            }
-            return [...prev, {product, quantity}]
-        })
+    const addToCart = (product: Product, selection = singleItem(product)) => {
+        setItems(prev => mergeItem(prev, {product, ...selection}))
     }
 
     const removeFromCart = (productId: string) => {
-        setItems(prev => prev.filter(item => item.product.id !== productId))
+        setItems(prev => prev.filter(item => lineId(item) !== productId))
     }
 
     const updateQuantity = (productId: string, quantity: number) => {
@@ -79,7 +62,7 @@ export function CartProvider({children}: { children: ReactNode }) {
         }
         setItems(prev =>
             prev.map(item =>
-                item.product.id === productId ? {...item, quantity} : item
+                lineId(item) === productId ? {...item, quantity, requested: undefined} : item
             )
         )
     }
@@ -91,8 +74,8 @@ export function CartProvider({children}: { children: ReactNode }) {
     return (
         <CartContext.Provider value={{
             items,
-            totalItems,
-            totalPrice,
+            storageReady,
+            ...cartSummary(items),
             addToCart,
             removeFromCart,
             updateQuantity,
