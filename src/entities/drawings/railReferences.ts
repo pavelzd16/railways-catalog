@@ -1,3 +1,4 @@
+import { storefrontImages } from '../../shared/lib/rail-covers.ts'
 import type { Product } from '../product/model/types.ts'
 import { productSheets, type ProductSheet } from './bindings.ts'
 import { profiles } from './library.ts'
@@ -22,7 +23,7 @@ const references: Record<string, [string, string]> = {
   'TM-0018': ['Р33', 'Размеры по карточке TM-0018. Сопряжения показаны условно. Для подбора сверьте размеры с паспортом партии.'],
 }
 
-export type GallerySheet = ProductSheet & { reference?: string }
+export type GallerySheet = ProductSheet & { reference?: string; referenceModel?: boolean }
 
 export function gallerySheets(product: Parameters<typeof productSheets>[0]): GallerySheet[] {
   const exact = productSheets(product)
@@ -44,7 +45,7 @@ export function gallerySheets(product: Parameters<typeof productSheets>[0]): Gal
       || rows.some(([key, mm]) => spec(key) !== mm + ' мм')) return []
     sheet = { id: 'rels-r33-tm0018', label: 'Р33 · TM-0018', point: product.sku, note: reference, rows }
   }
-  return [{ drawing, sheet, reference, label: 'Справочный чертёж' }]
+  return [{ drawing, sheet, reference, referenceModel: reference !== wear, label: 'Справочный чертёж' }]
 }
 
 // Только проверенные дубли. Сохраняем фотографии, схемы сверления и новые загрузки.
@@ -87,5 +88,5 @@ const replaced: Record<string, string> = {
 
 export function galleryImages(product: Pick<Product, 'sku' | 'images'>, view?: GallerySheet) {
   if (!view?.drawing.family) return product.images
-  return product.images.filter(src => src !== replaced[product.sku])
+  return storefrontImages(product).filter(src => src !== replaced[product.sku])
 }

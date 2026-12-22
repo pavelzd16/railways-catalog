@@ -1,0 +1,44 @@
+// Привязка к первой фотографии проверенной карточки. Если редактор сменит
+// главное фото в каталоге, его выбор автоматически получит приоритет.
+const original: Record<string, string> = {
+  'TM-0018': '/uploads/4c63c851-777e-43ee-8662-e4e198927ab2.jpg',
+  'TM-0020': '/uploads/4b386c2f-fb86-4f08-85a5-f42a65b04e1d.jpg',
+  'TM-0037': '/uploads/2fa8698d-5d46-4ac0-988d-bbafce668282.png',
+  'TM-0039': '/uploads/d49dffdb-8108-4534-94a7-470a9d6c6a85.jpg',
+  'TM-0051': '/uploads/5c37232f-85fb-45ce-bdcf-53a485053f20.jpg',
+  'TM-0063': '/uploads/66b7e5ec-de87-4b97-82af-0694606d72e1.jpg',
+  'TM-0071': '/uploads/09a1f041-e3c0-498d-a436-b0c9d7009c38.png',
+  'TM-0081': '/uploads/06a12a05-c725-48c9-bd33-3b6333b216af.png',
+  'TM-0084': '/uploads/0c828f07-5be5-4a23-9d81-1c2414b8aabd.png',
+  'TM-0088': '/uploads/78c27fa2-ac90-4a82-a2ca-3569bcf67360.png',
+  'TM-0106': '/uploads/b92aff68-aa26-44d6-b87b-86bea790aa89.png',
+  'TM-0127': '/uploads/919db662-d711-4e2e-b800-23dc9a131ed4.png',
+  'TM-0128': '/uploads/2f424aaa-dea1-447d-b421-0bbb6f3c4ed9.png',
+  'TM-0129': '/uploads/95680030-3bc8-47a3-b00f-6b709151c43f.jpg',
+  'TM-0130': '/uploads/746ca847-18e6-494f-81cd-4d80904e7788.png',
+  'TM-0131': '/uploads/b19c7c68-06cf-4092-99a9-aa7c56728848.png',
+  'TM-0132': '/uploads/ee6958cd-53d5-45f8-906b-d13368fa6f00.png',
+  'TM-0511': '/uploads/9108b7fd-f570-4b43-b5fe-3e574f1a6c9b.jpg',
+  'TM-0742': '/uploads/ebc877e2-93e2-41a3-b0e2-daa9f1d1500b.webp',
+  'TM-0743': '/uploads/1faafb7b-df2a-4729-8e41-2fe2c340e51a.webp',
+  'TM-0744': '/uploads/11c6b1cc-262a-4245-8648-67e1f4e86d2a.webp',
+  'TM-0745': '/uploads/fe6831d8-e5f9-4e9e-91c2-8e39ccba80ad.webp',
+  'TM-0751': '/uploads/630cad46-8de0-4129-b85f-277ea6e7ccf4.png',
+  'TM-0777': '/uploads/a691d445-2c36-4220-9333-37e427060c7f.webp',
+  'TM-0778': '/uploads/a459b4cd-096b-4717-bb49-f9526363d85d.webp',
+  'TM-0779': '/uploads/ab039ece-13bb-42ee-b00c-ac4d7e8b6d41.webp',
+  'TM-0780': '/uploads/c29a3ec0-c166-446d-8948-9ba6d3d2f184.webp',
+  'TM-0929': '/uploads/4703cac0-f62c-43a7-a10c-3d35d622b16e.webp',
+}
+
+type Photos = { sku: string; images: string[] }
+
+export function railCover({ sku, images }: Photos, small = false) {
+  if (!images[0] || original[sku] !== images[0]) return
+  return '/rail-covers/' + (small ? 'small/' : '') + sku + '.webp'
+}
+
+export function storefrontImages(product: Photos) {
+  const cover = railCover(product)
+  return cover ? [cover, ...product.images] : product.images
+}

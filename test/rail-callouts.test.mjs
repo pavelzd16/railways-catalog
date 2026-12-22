@@ -25,6 +25,19 @@ test('Проверка выносок всех семейств по исход�
     assert.doesNotMatch(expected,/NaN|undefined|Infinity/)
   }
 })
+test('Дополнительные размеры нанесены на сечение отдельно от таблицы',()=>{
+  const additions={
+    Р43:['5,7','32,8','28,7','35,5','R5'],
+    Р24:['30,7','26,3','61,5','1:4,49','R3','R200','R150','6,75'],
+    Р18:['24,2','20,9','51','1:1,804','1:3,8','R4','R80','4,25','36,1'],
+    Р11:['19,4','17,25','45,5','1:2,78','R3,5','4','33,3'],
+  }
+  for(const [code,labels] of Object.entries(additions)){
+    const d=profiles.find(p=>p.code===code), sheet=d.sheets[0]
+    const overlay=leaders(d,read(sheet.id),dimensions(d,sheet))
+    for(const label of labels)assert.ok(overlay.includes('>'+label+'<'),code+' '+label)
+  }
+})
 test('Р33, спорные размеры и справочные параметры остаются раздельными',()=>{
   const svg=name=>read('full/rels-'+name)
   assert.match(svg('r33'),/33,48/)

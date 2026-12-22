@@ -1,3 +1,4 @@
+import { railCover } from '@/shared/lib/rail-covers'
 import { Link } from 'react-router'
 import { AddToCartButton } from '@/features/cart'
 import type { Product, ProductCondition } from '@/entities/product/model/types'
@@ -49,7 +50,7 @@ export function ArticleProductCard({ product, specs }: { product: ArticleProduct
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-[10px] border border-[#e1e5e9] bg-white">
       <Link to={url} tabIndex={-1} aria-hidden="true" className="block h-36 shrink-0 overflow-hidden bg-[#eef1f4]">
         <CatalogImage
-          src={product.images[0]}
+          src={railCover(product) ?? product.images[0]}
           alt={product.title}
           sizes="(min-width: 640px) 380px, calc(100vw - 32px)"
           className="p-3"

@@ -33,7 +33,25 @@ export function leaders(d, raw, rows) {
     const [a,b]=snap(x,y)
     const sign=tx>a?1:-1
     const edge=tx+sign*3
-    out+='<g class="profile-callout"><path d="M'+a+' '+b+'L'+(tx-sign*10)+' '+(ty+2)+'H'+edge+'" stroke="#98501f" stroke-width=".66" fill="none"/><circle cx="'+a+'" cy="'+b+'" r="1.25" fill="#aa430b"/><text x="'+edge+'" y="'+ty+'" fill="#913808" stroke="white" stroke-width="2.1" paint-order="stroke" text-anchor="'+(sign===1?'end':'start')+'" font-family="Arial,sans-serif" font-weight="700" font-size="9.4">'+fmt(value)+'</text></g>'
+    const shelf=value==='1:1.804'?32:10
+    out+='<g class="profile-callout"><path d="M'+a+' '+b+'L'+(tx-sign*shelf)+' '+(ty+2)+'H'+edge+'" stroke="#98501f" stroke-width=".66" fill="none"/><circle cx="'+a+'" cy="'+b+'" r="1.25" fill="#aa430b"/><text x="'+edge+'" y="'+ty+'" fill="#913808" stroke="white" stroke-width="2.1" paint-order="stroke" text-anchor="'+(sign===1?'end':'start')+'" font-family="Arial,sans-serif" font-weight="700" font-size="9.4">'+fmt(value)+'</text></g>'
+  }
+  // Добавочные размеры лежат поверх старого листа. Контур, таблицу и старые выноски не сдвигаем.
+  function dimension(x,y,length,value,vertical=false) {
+    const n=+length.toFixed(2), short=n<24
+    const a=short?-4:4, label=short?-10:n/2
+    const transform='translate('+x.toFixed(2)+' '+y.toFixed(2)+')'+(vertical?' rotate(-90)':'')
+    out+='<g transform="'+transform+'"><path stroke="#2d526c" stroke-width=".7" d="M'+(short?-6:0)+' 0H'+(short?n+6:n)+'"/>'+
+      '<path fill="#2d526c" d="M0 0l'+a+' -1.2v2.4ZM'+n+' 0l'+(-a)+' -1.2v2.4Z"/>'+
+      '<text x="'+label+'" y="-2.5" text-anchor="middle" font-weight="600" font-size="9.4" fill="#122e45" stroke="white" stroke-width="2" paint-order="stroke">'+fmt(value)+'</text></g>'
+  }
+  function guide(x,y,u,v,dash=false) {
+    out+='<path stroke="#6e8799" stroke-width=".55" '+(dash?'stroke-dasharray="8 2 1 2" ':'')+'d="M'+x.toFixed(2)+' '+y.toFixed(2)+'L'+u.toFixed(2)+' '+v.toFixed(2)+'"/>'
+  }
+  // Оставить просвет вокруг прежних вертикальных подписей высоты шейки и подошвы.
+  function acrossHeight(x,y,end,dash=false) {
+    guide(x,y,right+26,y,dash)
+    guide(right+40,y,end,y,dash)
   }
   const crown=(v,x=315,y=49)=>call(mid+6,top,x,y,radius(v))
   if(c.startsWith('КР')){
@@ -59,6 +77,60 @@ export function leaders(d, raw, rows) {
       call(left+2,bot-14,96,262,a)
       call(left+1,bot-1,94,302,b)
       call(right,bot-8,340,302,'Перо '+get('Высота пера'))
+    }
+    if(c==='Р43'){
+      // ГОСТ 30165-94, рис. 3. Цепочка высот привязана к оси отверстий, не к центру тяжести.
+      const axis=bot-num(get('Ось отверстий от основания'))*scale
+      const upper=axis-32.8*scale, lower=axis+28.7*scale
+      const shoulder=axis+35.5*scale
+      acrossHeight(101,axis,391,true)
+      guide(101,shoulder,mid,shoulder)
+      dimension(105,shoulder,35.5*scale,35.5,true)
+      for(const y of [upper-5.7*scale,upper])guide(mid+14,y,414,y)
+      guide(mid+14,lower,301,lower)
+      guide(326,lower,391,lower)
+      dimension(385,axis,32.8*scale,32.8,true)
+      dimension(385,lower,28.7*scale,28.7,true)
+      dimension(409,upper,5.7*scale,5.7,true)
+      call(mid+16,upper-4,279,143,'R5')
+    }
+    // ГОСТ 6368-82, черт. 2–4. Хорда верха, ось отверстия от верха и уклоны граней.
+    const extra={
+      Р11:{chord:19.4, side:17.25, offset:45.5, slope:2.78, toe:'R3,5', edge:4, span:33.3},
+      Р18:{chord:24.2, side:20.9, offset:51, slope:1.804, toe:'R4', edge:4.25, span:36.1},
+      Р24:{chord:30.7, side:26.3, offset:61.5, slope:4.49, toe:'R3', edge:6.75},
+    }[c]
+    if(extra){
+      const {chord,side,offset,slope,toe,edge,span}=extra
+      const half=chord*scale/2, level=top+offset*scale
+      for(const x of [mid-half,mid+half])guide(x,49,x,top+2)
+      dimension(mid-half,52,2*half,chord)
+      guide(mid+head,top,400,top)
+      acrossHeight(mid,level,400,true)
+      dimension(394,level,offset*scale,offset,true)
+      guide(98,top+side*scale,mid-head+3,top+side*scale)
+      dimension(103,top+side*scale,side*scale,side,true)
+      const foot=bot-num(get('Высота подошвы по оси'))*scale
+      call(mid-head*.6,top+depth-head*.6/slope,118,top+side*scale+(c==='Р18'?18:-5),'1:'+slope)
+      call(mid+head*.65,foot+head*.65/slope,312,foot-9,'1:'+slope)
+      call(right-2,bot-edge*scale+3,334,bot-23,toe)
+      acrossHeight(right,bot-edge*scale,404)
+      guide(right,bot,404,bot)
+      dimension(398,bot,edge*scale,edge,true)
+      if(span){
+        const halfSpan=span*scale/2
+        for(const x of [mid-halfSpan,mid+halfSpan])guide(x,foot+halfSpan/slope,x,bot+16)
+        dimension(mid-halfSpan,bot+13,2*halfSpan,span)
+      }
+      if(c==='Р18'){
+        crown(80)
+        call(left+28,bot-18,126,bot-37,'1:3,8')
+      }
+      if(c==='Р24'){
+        crown(200)
+        call(mid-12,top+depth+20,115,165,'R150')
+        call(mid+12,bot-58,299,214,'R150')
+      }
     }
   } else if(series==='A'||series==='CR'||series==='QU'){
     const din=series==='A',qu=series==='QU'

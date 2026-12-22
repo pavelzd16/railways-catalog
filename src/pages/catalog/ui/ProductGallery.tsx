@@ -50,7 +50,7 @@ export function ProductGallery({ product }: { product: Product }) {
   const [index, setIndex] = useState(0)
   const [mode, setMode] = useState<typeof modes[number]['id']>(images.length || !views.length ? 'photo' : 'drawing')
   const view = views[index]
-  const available = modes.filter(({ id }) => id === 'photo' ? images.length > 0 : view && (id === 'drawing' || (!view.reference && hasModel(view.drawing))))
+  const available = modes.filter(({ id }) => id === 'photo' ? images.length > 0 : view && (id === 'drawing' || ((!view.reference || view.referenceModel) && hasModel(view.drawing))))
 
   return (
     <div className="flex min-w-0 flex-col min-[781px]:grow" role="group" aria-label="Галерея товара">
