@@ -62,6 +62,7 @@ export function mainSizes(d: Drawing, sheet: Sheet): MainSizes | undefined {
     case 'Накладки':
       return { rows: rows.slice(0, 2) }
     case 'Болты':
+      if (rows.length < 4) return { rows }
       return { rows: [['Резьба', rows[0][1]], rows[1], rows[2], ['Шаг', rows[3][1]]] }
     case 'Гайки':
       return { rows: [rows[0], ['Под ключ', rows[2][1]], ['Высота', rows[3][1]], ['Шаг', rows[1][1]]] }

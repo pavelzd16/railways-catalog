@@ -28,8 +28,9 @@ export function Viewer({ drawing, sheet, reference, compact = false }: {
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
   const [zoom, setZoom] = useState(1)
   const full = isFullRailSheet(sheet.id)
-  const filename = sheet.id + (full ? '-polnyy' : '')
-  const title = (reference ? drawing.code + ' · Справочно' : drawing.heading) + ' · ' + (full ? 'Полный чертёж' : sheet.label)
+  const sketch = reference && drawing.group === 'Болты'
+  const filename = sheet.id + (sketch ? '-eskiz' : full ? '-polnyy' : '')
+  const title = (reference ? drawing.code + ' · Справочно' : drawing.heading) + ' · ' + (sketch ? 'Эскиз' : full ? 'Полный чертёж' : sheet.label)
   const pdf = <a href={filePath(sheet.id, 'pdf')} download={filename + '.pdf'} className="sheet-download">
     <FiDownload aria-hidden />Скачать PDF
   </a>

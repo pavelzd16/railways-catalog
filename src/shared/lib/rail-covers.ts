@@ -1,6 +1,23 @@
 // Привязка к первой фотографии проверенной карточки. Если редактор сменит
 // главное фото в каталоге, его выбор автоматически получит приоритет.
 const original: Record<string, string> = {
+  'TM-0057': '/uploads/ee8d1a53-dae8-4fc6-bfcc-5e0471b895fb.jpg',
+  'TM-0067': '/uploads/05d3a9ad-ae1d-4ecd-9b21-bdefc2fd6105.jpg',
+  'TM-0512': '/uploads/7537db35-910e-4136-baee-024b49b878e5.jpg',
+  'TM-0792': '/uploads/143c091e-8229-4fcf-9b53-a32538a4dbce.png',
+  'TM-0793': '/uploads/e433134b-26e4-4aee-b5d3-94928c67ebfd.png',
+  'TM-0794': '/uploads/5b2bcf21-5254-498c-82f6-668fdf4061c9.png',
+  'TM-0795': '/uploads/75718dd8-dce1-4cc7-8e66-97448b358bde.png',
+  'TM-0796': '/uploads/ef7d6af6-4c61-425b-8dfd-bf55c9da9e1d.png',
+  'TM-0797': '/uploads/98561c19-fda7-4bcd-a385-724a2ae60e25.png',
+  'TM-0798': '/uploads/71192797-0ab8-4b32-b01d-28e4397d84ea.png',
+  'TM-0799': '/uploads/5ae6e072-173b-4e7d-94c5-81d473c09e79.png',
+  'TM-0800': '/uploads/001f4ae3-5579-4062-ae5a-4c5396ffb430.png',
+  'TM-0801': '/uploads/d99db3d1-0d8b-460b-a6c3-5bea49e3b116.png',
+  'TM-0802': '/uploads/1a43057e-def1-4d51-aae3-ea127238a643.png',
+  'TM-0803': '/uploads/37091928-1b3b-4a78-8c19-b521a47f4c0e.png',
+  'TM-0807': '/uploads/460eba29-8773-46d4-a5d2-75c5477d57c6.jpg',
+  'TM-0809': '/uploads/76133734-4e3d-45f3-894d-c46741410290.jpg',
   'TM-0018': '/uploads/4c63c851-777e-43ee-8662-e4e198927ab2.jpg',
   'TM-0020': '/uploads/4b386c2f-fb86-4f08-85a5-f42a65b04e1d.jpg',
   'TM-0037': '/uploads/2fa8698d-5d46-4ac0-988d-bbafce668282.png',
