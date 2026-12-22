@@ -1,6 +1,7 @@
 import { storefrontImages } from '../../shared/lib/rail-covers.ts'
 import type { Product } from '../product/model/types.ts'
 import { productSheets, type ProductSheet } from './bindings.ts'
+import { specialSections } from './specialSections.ts'
 import { profiles } from './library.ts'
 
 // Эти листы не служат источником характеристик и расчётов товара.
@@ -28,6 +29,14 @@ export type GallerySheet = ProductSheet & { reference?: string; referenceModel?:
 export function gallerySheets(product: Parameters<typeof productSheets>[0]): GallerySheet[] {
   const exact = productSheets(product)
   if (exact.length) return exact
+  const section = specialSections.find(d => d.sku === product.sku)
+  if (section && product.condition === 'new') {
+    const sheet = section.sheets[0]
+    const profile = product.specs?.find(s => s.label === 'Профиль')
+    if (section.sku === 'TM-0928' && !String(profile?.value).includes('СП850')) return []
+    if (section.sku === 'TM-0930' && !/шина тормозная вагонного замедлителя/i.test(product.title)) return []
+    return [{ drawing: section, sheet, reference: sheet.note, referenceModel: true, label: 'Справочный чертёж' }]
+  }
   const ref = references[product.sku]
   if (!ref) return []
   const [code, reference] = ref
@@ -87,6 +96,7 @@ const replaced: Record<string, string> = {
 }
 
 export function galleryImages(product: Pick<Product, 'sku' | 'images'>, view?: GallerySheet) {
+  if (view?.drawing.group === 'Профили' && !view.drawing.family) return storefrontImages(product)
   if (!view?.drawing.family) return product.images
   return storefrontImages(product).filter(src => src !== replaced[product.sku])
 }

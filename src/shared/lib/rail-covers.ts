@@ -28,6 +28,8 @@ const original: Record<string, string> = {
   'TM-0778': '/uploads/a459b4cd-096b-4717-bb49-f9526363d85d.webp',
   'TM-0779': '/uploads/ab039ece-13bb-42ee-b00c-ac4d7e8b6d41.webp',
   'TM-0780': '/uploads/c29a3ec0-c166-446d-8948-9ba6d3d2f184.webp',
+  'TM-0928': '/uploads/eacfa67b-d371-4bce-8124-00d604c6b01d.webp',
+  'TM-0930': '/uploads/12b4faf9-0649-4503-81d6-b0409296ac6c.jpg',
   'TM-0929': '/uploads/4703cac0-f62c-43a7-a10c-3d35d622b16e.webp',
 }
 
