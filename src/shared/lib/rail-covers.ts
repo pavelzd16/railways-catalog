@@ -1,6 +1,8 @@
 // Привязка к первой фотографии проверенной карточки. Если редактор сменит
 // главное фото в каталоге, его выбор автоматически получит приоритет.
 const original: Record<string, string> = {
+  'TM-0806': '/uploads/a5fd9614-2e24-4c9b-b909-5d5105cb826f.png',
+  'TM-0871': '/uploads/5960c03e-ecc8-4bbd-876d-8b516b3bcedd.png',
   'TM-0057': '/uploads/ee8d1a53-dae8-4fc6-bfcc-5e0471b895fb.jpg',
   'TM-0067': '/uploads/05d3a9ad-ae1d-4ecd-9b21-bdefc2fd6105.jpg',
   'TM-0512': '/uploads/7537db35-910e-4136-baee-024b49b878e5.jpg',

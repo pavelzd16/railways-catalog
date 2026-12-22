@@ -1,9 +1,10 @@
+import { clampHead } from './fastener-pair.mjs'
 import * as T from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 
 // В миллиметрах, ось X. Начало отсчёта — опорная поверхность головки.
-export function boltGeometry({ d, l, b, p, k, s, D, V, V1, h: collar, kit }) {
-  const pos = [], index = [], n = 72
+export function boltGeometry({ d, l, b, p, k, s, D, V, V1, h: collar, kit, clamp }) {
+  const pos = [], index = [], n = clamp ? 144 : 72
   const rad = d / 2, h = s / 2, bearing = h * 0.96, lip = 0.5
   const hex = a => h / Math.cos(a - Math.round(a / (Math.PI / 3)) * Math.PI / 3)
   let prev
@@ -26,7 +27,9 @@ export function boltGeometry({ d, l, b, p, k, s, D, V, V1, h: collar, kit }) {
   }
   function ring(x, r, sharp) { section(() => [x,r], sharp) }
   const stem = D ? rad - .325*p : rad
-  if (D) {
+  if (clamp) {
+    clampHead(section,ring)
+  } else if (D) {
     // Круглая головка и овальный подголовок. Две полуокружности и прямые участки.
     const R = d === 16 ? 11 : k
     const a0 = Math.asin(k/R)
@@ -61,18 +64,18 @@ export function boltGeometry({ d, l, b, p, k, s, D, V, V1, h: collar, kit }) {
     ring(.5,rad)
   }
   // Правый винтовой профиль с плоской вершиной, упрощённые сбег и заходная фаска.
-  const start = l-b
+  const start = l-b, chamfer=clamp ? 4 : .69*p
   ring(start-p,stem)
   for (let j = -1; j <= Math.ceil(b/p); j++) {
     for (const [phase, depth] of [[0,0],[.125,0],[.48,.6134],[.645,.6134]]) {
       section((_, t) => {
         const x = Math.max(start-p, Math.min(l, start + p*(j+phase+t)))
         const ramp = Math.max(0, Math.min(1, (x-start)/p + .5))
-        return [x,rad - Math.max(p*depth*ramp+(rad-stem)*(1-ramp), x-l+.69*p)]
+        return [x,rad - Math.max(p*depth*ramp+(rad-stem)*(1-ramp), x-l+chamfer)]
       },true)
     }
   }
-  ring(l,rad-.69*p,true)
+  ring(l,rad-chamfer,true)
   ring(l,0)
   if (kit) {
     // Гайка в сборе. Внутреннюю резьбу не показываем.

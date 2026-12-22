@@ -25,7 +25,7 @@ const material = new T.ShaderMaterial({
       v+=.19*band(r.x+.84,.22)+.1*band(r.x-.93,.12);
       v+=.1*pow(1.-abs(n.z),2.);
       float x=(pos.x-head)/diameter;
-      float rho=length(pos.yz)/diameter;
+      float rho=(head < -90. ? length(pos.xz) : length(pos.yz))/diameter;
       v*=1.-.38*exp(-max(x,0.)*12.-max(rho-.5,0.)*12.)*step(-.02,x);
       v*=1.-.36*clamp((.495-rho)*15.,0.,1.)*step(.06,x);
       float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
@@ -42,13 +42,14 @@ window.renderBolt = async ({position,normal,index,p,angle}) => {
   geo.setAttribute('position',new T.Float32BufferAttribute(position,3))
   geo.setAttribute('normal',new T.Float32BufferAttribute(normal,3))
   geo.setIndex(index)
-  material.uniforms.head.value=(p.k-p.l)/2
+  material.uniforms.head.value=p.nut ? -100 : (p.k-p.l)/2
   material.uniforms.diameter.value=p.d
   const scene=new T.Scene(), mesh=new T.Mesh(geo,material)
   scene.add(mesh)
   const [yaw,elevation]=angle.map(T.MathUtils.degToRad)
   mesh.rotation.y=yaw
-  mesh.rotation.z=p.kit ? .01 : -Math.atan(((p.D || p.s)-p.d)/2/p.l)
+  if(p.clamp) mesh.rotation.x=1.07
+  mesh.rotation.z=p.nut ? 0 : p.clamp ? -.15 : p.kit ? .01 : -Math.atan(((p.D || p.s)-p.d)/2/p.l)
   mesh.rotation.order='YZX'
   const cam=new T.OrthographicCamera(-1,1,1,-1,.1,1500)
   cam.position.set(0,800*Math.sin(elevation),800*Math.cos(elevation))
@@ -61,7 +62,7 @@ window.renderBolt = async ({position,normal,index,p,angle}) => {
     box.expandByPoint(v.fromArray(position,i).applyMatrix4(transform))
     world.expandByPoint(v.fromArray(position,i).applyMatrix4(mesh.matrixWorld))
   }
-  const size=box.getSize(v),width=Math.max(size.x/.894,size.y/.625)
+  const size=box.getSize(v),width=Math.max(size.x/.894,size.y/(p.nut ? .637 : .625))
   const center=box.getCenter(v)
   cam.left=center.x-width/2;cam.right=cam.left+width
   cam.top=center.y+width*.50;cam.bottom=cam.top-width
@@ -97,9 +98,9 @@ window.renderBolt = async ({position,normal,index,p,angle}) => {
     c.letterSpacing=(-size*.037)+'px'
     c.fillText(text,x,y)
   }
-  label(ctx,p.drawing.code,67,133,98,'#182937','left',850)
+  label(ctx,p.nut?'Гайка М20':p.drawing.code,67,133,98,'#182937','left',850)
   label(ctx,p.drawing.standard || "Стыковой болт",1132,130,48,'#e75609','right')
-  label(ctx,p.D ? (p.kit ? (p.d===16?'Болт с гайкой':'Болт с гайкой и шайбой') : 'Без гайки и шайбы') : 'Длина резьбы '+p.b+' мм',69,1130,42,'#526776')
+  label(ctx,p.caption ?? (p.D ? (p.kit ? (p.d===16?'Болт с гайкой':'Болт с гайкой и шайбой') : 'Без гайки и шайбы') : 'Длина резьбы '+p.b+' мм'),69,1130,42,'#526776')
   label(ctx,'#ПроРельс',1132,1130,42,'#88969f','right')
   label(sc,p.drawing.code,15,43,38,'#182937','left',850)
   label(sc,'#ПроРельс',273,272,18,'#798b99','right')
