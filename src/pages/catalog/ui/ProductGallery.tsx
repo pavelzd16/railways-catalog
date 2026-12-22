@@ -1,9 +1,11 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
 import { FiBox, FiImage, FiPenTool } from 'react-icons/fi'
 import { galleryImages, gallerySheets, type GallerySheet } from '@/entities/drawings/railReferences'
 import { hasModel } from '@/entities/drawings/library'
 import { SheetTabs, Viewer } from '@/entities/drawings/Viewer'
 import type { Product } from '@/entities/product/model/types'
+import { trackItem } from '@/entities/track3d/catalog'
+import type { TrackItem } from '@/entities/track3d/types'
 import { getImageUrl } from '@/shared/lib/product-helpers'
 import { rt62Profile } from '@/shared/lib/rail-covers'
 import { PhotoViewer } from './product-media/PhotoViewer'
@@ -15,6 +17,19 @@ const ProductModel = lazy(() => import('./product-media/ProductModel').catch(() 
 const ProfileModel = lazy(() => import('./product-media/ProfileModel').catch(() => ({
   default: () => <p role="status">Не удалось загрузить модель. Вернитесь к фото или обновите страницу.</p>,
 })))
+
+const TrackModel = lazy(() => import('@/entities/track3d/TrackModel').catch(() => ({
+  default: () => <p role="status">Не удалось загрузить 3D-модель. Обновите страницу.</p>,
+})))
+
+const loading = <p role="status" className="grid min-h-80 place-items-center">Загрузка модели…</p>
+const subscribe = () => () => {}
+
+function TrackPreview({ item }: { item: TrackItem }) {
+  // Без фотографий 3D становится первым видом. SSR не должен запускать ленивый импорт.
+  const ready = useSyncExternalStore(subscribe, () => true, () => false)
+  return ready ? <TrackModel item={item} /> : loading
+}
 
 const modes = [
   { id: 'photo', label: 'Фото', Icon: FiImage },
@@ -53,13 +68,16 @@ export function ProductGallery({ product }: { product: Product }) {
   const images = [...new Set(galleryImages(product, views[0]).map(getImageUrl).filter(Boolean))]
   const [photo, setPhoto] = useState(0)
   const [index, setIndex] = useState(0)
-  const [mode, setMode] = useState<typeof modes[number]['id']>(images.length || !views.length ? 'photo' : 'drawing')
+  const track = trackItem(product)
+  const [mode, setMode] = useState<typeof modes[number]['id']>(
+    images.length ? 'photo' : views.length ? 'drawing' : track ? 'model' : 'photo',
+  )
   const view = views[index]
   const profile = rt62Profile(product)
   const available = modes.filter(({ id }) => {
     if (id === 'photo') return images.length > 0
     if (id === 'drawing') return !!view
-    return profile || (view && (!view.reference || view.referenceModel) && hasModel(view.drawing))
+    return track || profile || (view && (!view.reference || view.referenceModel) && hasModel(view.drawing))
   })
 
   return (
@@ -67,8 +85,8 @@ export function ProductGallery({ product }: { product: Product }) {
       {mode === 'photo' && <PhotoViewer product={product} images={images} index={photo} setIndex={setPhoto} />}
       {mode === 'drawing' && <Drawings views={views} index={index} select={setIndex} />}
       {mode === 'model' && (
-        <Suspense fallback={<p role="status" className="grid min-h-80 place-items-center">Загрузка модели…</p>}>
-          {profile ? <ProfileModel sku={profile} /> : <ProductModel view={view} />}
+        <Suspense fallback={loading}>
+          {track ? <TrackPreview item={track} /> : profile ? <ProfileModel sku={profile} /> : <ProductModel view={view} />}
         </Suspense>
       )}
       {available.length > 1 && (
