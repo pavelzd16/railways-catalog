@@ -2,7 +2,7 @@ import { storefrontImages } from '../../shared/lib/rail-covers.ts'
 import type { Product } from '../product/model/types.ts'
 import { productSheets, type ProductSheet } from './bindings.ts'
 import { specialSections } from './specialSections.ts'
-import { profiles } from './library.ts'
+import { boltSections, profiles } from './library.ts'
 
 // Эти листы не служат источником характеристик и расчётов товара.
 const wear = 'Показан профиль до износа. Остаточные размеры и сверление уточняйте по обмерам партии.'
@@ -29,6 +29,14 @@ export type GallerySheet = ProductSheet & { reference?: string; referenceModel?:
 export function gallerySheets(product: Parameters<typeof productSheets>[0]): GallerySheet[] {
   const exact = productSheets(product)
   if (exact.length) return exact
+  const bolt = boltSections.find(d => d.sku === product.sku)
+  if (bolt && product.condition === 'new') {
+    const title = product.title.replace(/[хx]/gi, '×')
+    if (!title.split(' ').includes(bolt.code) || title.includes('в сборе') !== bolt.heading.includes('в сборе')) return []
+    if (bolt.standard && !product.gost?.includes(bolt.standard)) return []
+    const sheet = bolt.sheets[0]
+    return [{ drawing: bolt, sheet, reference: sheet.note, referenceModel: true, label: bolt.standard ? 'Справочный чертёж' : 'Эскиз по карточке' }]
+  }
   const section = specialSections.find(d => d.sku === product.sku)
   if (section && product.condition === 'new') {
     const sheet = section.sheets[0]
@@ -59,6 +67,22 @@ export function gallerySheets(product: Parameters<typeof productSheets>[0]): Gal
 
 // Только проверенные дубли. Сохраняем фотографии, схемы сверления и новые загрузки.
 const replaced: Record<string, string> = {
+  'TM-0057': '/uploads/b8a53e09-b83c-4132-b762-edcc8e2e6362.png',
+  'TM-0067': '/uploads/f8d59298-34be-4b42-a8a9-84d5306a5e9c.png',
+  'TM-0512': '/uploads/dfc0742b-a353-489b-931e-99b9970489f5.png',
+  'TM-0792': '/uploads/d3aff983-5e10-49d4-a6c7-d0dabdb7e626.png',
+  'TM-0793': '/uploads/14e3e5c8-b7a7-4c06-b543-8e2304cd7709.png',
+  'TM-0794': '/uploads/37892a91-7804-4fd3-a22e-deb3875a5b0b.png',
+  'TM-0795': '/uploads/56de6be2-ad9f-42b4-9a45-924ceb9ecbfc.png',
+  'TM-0796': '/uploads/759b70cd-0554-458a-875b-2d92a69d546b.png',
+  'TM-0797': '/uploads/1b24a6b2-faf3-4ee3-8342-b6f8dfab43b6.png',
+  'TM-0798': '/uploads/5e1a78c6-80a1-4f8d-b925-57a522eccd37.png',
+  'TM-0799': '/uploads/d82063e2-0b66-458c-bf67-110ba03e6f05.png',
+  'TM-0800': '/uploads/f115c0a0-2e62-41d1-bb35-0b82b62093bc.png',
+  'TM-0801': '/uploads/4f7509dd-542d-4d67-a8f9-b91799c3b915.png',
+  'TM-0802': '/uploads/d8080cf1-82c9-4bd5-81b7-260b7e5e6f8c.png',
+  'TM-0803': '/uploads/510c9c77-d856-4fdc-bc1d-c4cc54363e4f.png',
+  'TM-0807': '/uploads/abd9c2fd-a379-4abc-a991-81a570b1fefb.png',
   'TM-0018': '/uploads/805db5a3-e538-42b6-b231-727b61bec6e9.png',
   'TM-0020': '/uploads/4242bcee-bce8-47dc-8cbe-55b8d2550f99.png',
   'TM-0037': '/uploads/4e3eab90-4b38-440e-a33d-8a02e045bd4f.png',
@@ -97,6 +121,11 @@ const replaced: Record<string, string> = {
 
 export function galleryImages(product: Pick<Product, 'sku' | 'images'>, view?: GallerySheet) {
   if (view?.drawing.group === 'Профили' && !view.drawing.family) return storefrontImages(product)
+  if (view?.drawing.group === 'Болты' && view.referenceModel) {
+    // Старый рендер одиночного М16×70 показывал ещё и гайку.
+    return storefrontImages(product).filter(src => src !== replaced[product.sku]
+      && !(product.sku === 'TM-0807' && src === '/uploads/d5a02187-9223-4ab7-b5e7-3c01ef7ae82b.png'))
+  }
   if (!view?.drawing.family) return product.images
   return storefrontImages(product).filter(src => src !== replaced[product.sku])
 }
