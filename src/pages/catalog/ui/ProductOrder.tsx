@@ -1,4 +1,5 @@
 import { orderGroup } from '@/shared/lib/product-groups'
+import { useCart } from '@/entities/cart/model/use-cart'
 import { useMemo, useState, type ReactNode } from 'react'
 import { FiArrowRight, FiMinus, FiPlus } from 'react-icons/fi'
 import { GostLinks } from '@/entities/normativ/ui/GostLinks'
@@ -64,12 +65,13 @@ const railLabels = {
 }
 
 function Quantity({ order }: { order: Order }) {
+  const { storageReady } = useCart()
   const { unit, options, length, valid } = order
   const byRail = options.sizes.length > 0
   const label = byRail && unit in railLabels ? railLabels[unit as keyof typeof railLabels]
     : 'Количество для заявки' + (unitLabels[unit] ? ', ' + unitLabels[unit] : '')
   return (
-    <div>
+    <fieldset className="min-w-0" disabled={!storageReady}>
       {options.sizes.length > 1 && (
         <label className="mb-4 flex flex-wrap items-center gap-3 text-sm font-semibold">
           Длина рельса
@@ -106,7 +108,7 @@ function Quantity({ order }: { order: Order }) {
           </div>
         ) : <span className="text-sm font-bold">{unitLabels[unit]}</span>}
       </div>
-    </div>
+    </fieldset>
   )
 }
 

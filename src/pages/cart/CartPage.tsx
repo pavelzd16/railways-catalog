@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router'
 import { FiArrowLeft, FiTrash2, FiMinus, FiPlus, FiShoppingCart, FiCheck } from 'react-icons/fi'
 import { toast } from 'react-toastify'
 import { useCart } from '@/entities/cart/model/use-cart'
+import { cartLine, cartMessage, changeByOne, lineId } from '@/entities/cart/model/cart-line'
+import { requestApi } from '@/entities/request/api/request.api'
 import { Layout } from '@/widgets/Layout'
 import { Button } from '@/shared/ui/Button'
 import { Input } from '@/shared/ui/Input'
@@ -17,19 +19,24 @@ import { getImageUrl } from '@/shared/lib/product-helpers'
 import { ProductImage } from '@/shared/ui/ProductImage'
 import { orderApi } from '@/entities/order/api/order.api'
 import { FORM_GOAL, metrikaReachGoal } from '@/shared/analytics/metrika'
-import { primaryRailPrice, railOrderUnit } from '@/shared/lib/price-convert'
 import { formatPrice } from '@/shared/lib/catalog-helpers'
 
-function RailUnitPrice({ product }: { product: CartItem['product'] }) {
-  const price = primaryRailPrice(product)
-  if (!price) return null
-  return <p className="text-xs text-muted-foreground">От {formatPrice(price.price)} ₽ {price.unit}</p>
+function LinePrice({ item }: { item: CartItem }) {
+  const { cost, rate, label } = cartLine(item)
+  return (
+    <div className="text-right">
+      <p className="font-bold text-foreground">{cost === null ? 'По запросу' : formatPrice(cost) + ' ₽'}</p>
+      {rate != null && cost != null && (
+        <p className="text-xs text-muted-foreground">{formatPrice(rate)} ₽/{label}</p>
+      )}
+    </div>
+  )
 }
 
 export function CartPage() {
-  const { items, totalItems, totalPrice, removeFromCart, updateQuantity, clearCart } = useCart()
+  const { items, quantityLabel, mixed, totalPrice, hasPriceOnRequest, requiresRequest,
+    removeFromCart, updateQuantity, clearCart } = useCart()
   // Товары «по запросу» в сумму не входят: без этого корзина из таких товаров показывает «0 ₽».
-  const hasPriceOnRequest = items.some((item) => !item.product.price)
   const totalLabel = !hasPriceOnRequest
     ? `${totalPrice.toLocaleString('ru-RU')} ₽`
     : totalPrice > 0
@@ -81,33 +88,35 @@ export function CartPage() {
     setIsSubmitting(true)
 
     try {
-      const dto: CreateOrderDto = {
+      const contact = {
         name: formData.name.trim(),
         phone: formData.phone.trim(),
         policyAccepted: formData.policyAccepted,
-        items: items.map((item) => ({
-          productId: item.product.id,
-          quantity: item.quantity,
-        })),
+        email: formData.email.trim() || undefined,
       }
-
-      if (formData.email.trim()) {
-        dto.email = formData.email.trim()
+      const address = formData.address.trim()
+      const comment = formData.comment.trim()
+      if (requiresRequest) {
+        // Отправляем всю корзину одной заявкой без округления и без повторных productId в /order.
+        await requestApi.create({
+          ...contact,
+          comment: ['Заявка из корзины', cartMessage(items), 'Итого — ' + totalLabel,
+            address && 'Доставка — ' + address, comment].filter(Boolean).join('\n'),
+        }, {})
+        setOrderNumber('')
+        toast.success('Заявка отправлена менеджеру')
+      } else {
+        const dto: CreateOrderDto = {
+          ...contact, address: address || undefined,
+          comment: [comment, ...items.map(item => item.product.sku + ' — ' + cartLine(item).amount)].filter(Boolean).join('\n'),
+          items: items.map(item => ({ productId: item.product.id, quantity: item.quantity })),
+        }
+        const order = await orderApi.create(dto)
+        setOrderNumber(order.orderNumber)
+        toast.success(`Заказ ${order.orderNumber} успешно оформлен!`)
       }
-
-      if (formData.address.trim()) {
-        dto.address = formData.address.trim()
-      }
-
-      if (formData.comment.trim()) {
-        dto.comment = formData.comment.trim()
-      }
-
-      const order = await orderApi.create(dto)
 
       metrikaReachGoal(FORM_GOAL)
-      toast.success(`Заказ ${order.orderNumber} успешно оформлен!`)
-      setOrderNumber(order.orderNumber)
       clearCart()
       resetForm()
       setCheckoutStep('success')
@@ -156,9 +165,9 @@ export function CartPage() {
           <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
             <FiShoppingCart className="h-8 w-8 text-primary" />
             Корзина
-            {totalItems > 0 && (
-              <span className="text-lg font-medium text-muted-foreground">
-                ({totalItems} {totalItems === 1 ? 'товар' : totalItems < 5 ? 'товара' : 'товаров'})
+            {items.length > 0 && (
+              <span className="text-base font-medium text-muted-foreground">
+                ({mixed ? 'позиций — ' : ''}{quantityLabel})
               </span>
             )}
           </h1>
@@ -183,7 +192,7 @@ export function CartPage() {
             <div className="w-32 h-32 rounded-full bg-green-100 dark:bg-green-900/20 flex items-center justify-center mb-6 animate-in fade-in zoom-in duration-300">
               <FiCheck className="h-16 w-16 text-green-600 dark:text-green-400" />
             </div>
-            <h2 className="text-2xl font-bold text-foreground mb-2">Заказ успешно оформлен!</h2>
+            <h2 className="text-2xl font-bold text-foreground mb-2">{orderNumber ? 'Заказ успешно оформлен!' : 'Заявка отправлена!'}</h2>
             {orderNumber && (
               <p className="text-sm text-muted-foreground mb-2">
                 Номер заказа: <span className="font-semibold text-foreground">{orderNumber}</span>
@@ -297,7 +306,7 @@ export function CartPage() {
                       ) : (
                         <>
                           <FiCheck className="h-4 w-4 mr-2" />
-                          Подтвердить заказ
+                          {requiresRequest ? 'Отправить заявку' : 'Подтвердить заказ'}
                         </>
                       )}
                     </Button>
@@ -312,7 +321,7 @@ export function CartPage() {
 
                 <div className="space-y-3 mb-4 pb-4 border-b border-border">
                   {items.map((item: CartItem) => (
-                    <div key={item.product.id} className="flex gap-3">
+                    <div key={lineId(item)} className="flex flex-wrap gap-3">
                       <div className="w-16 h-16 rounded-lg bg-muted overflow-hidden shrink-0">
                         <ProductImage
                           src={getImageUrl(item.product.images[0])}
@@ -324,27 +333,22 @@ export function CartPage() {
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate">
+                        <p className="text-sm font-medium text-foreground">
                           {item.product.title}
                         </p>
-                        <RailUnitPrice product={item.product} />
                         <p className="text-xs text-muted-foreground">
-                          {item.quantity} {railOrderUnit(item.product)} × {!item.product.price ? 'По запросу' : `${formatPrice(item.product.price)} ₽`}
+                          {cartLine(item).amount} {cartLine(item).details}
                         </p>
                       </div>
-                      <div className="text-right">
-                        <p className="text-sm font-semibold text-foreground">
-                          {!item.product.price ? 'По запросу' : `${(item.product.price * item.quantity).toLocaleString('ru-RU')} ₽`}
-                        </p>
-                      </div>
+                      <div className="ml-auto max-sm:w-full"><LinePrice item={item} /></div>
                     </div>
                   ))}
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Товары ({totalItems})</span>
-                    <span className="font-medium">{totalLabel}</span>
+                    <span className="text-muted-foreground">{mixed ? 'Количество позиций' : 'Количество товаров'}</span>
+                    <span className="font-medium">{quantityLabel}</span>
                   </div>
                   <div className="flex justify-between text-base font-bold">
                     <span className="text-foreground">Итого</span>
@@ -361,14 +365,14 @@ export function CartPage() {
               <div className="space-y-4">
                 {items.map((item: CartItem) => (
                   <div
-                    key={item.product.id}
+                    key={lineId(item)}
                     className={cn(
-                      'flex gap-4 p-4 border border-border rounded-xl',
+                      'flex flex-wrap gap-4 p-4 border border-border rounded-xl',
                       'bg-card hover:border-primary/50 transition-all duration-200',
                       'animate-in slide-in-from-bottom-2'
                     )}
                   >
-                    <div className="w-24 h-24 flex-shrink-0 bg-muted rounded-lg overflow-hidden">
+                    <div className="size-14 sm:size-24 flex-shrink-0 bg-muted rounded-lg overflow-hidden">
                       <ProductImage
                         src={getImageUrl(item.product.images[0])}
                         sizes="96px"
@@ -388,26 +392,20 @@ export function CartPage() {
                       <p className="text-sm text-muted-foreground mt-1">
                         Арт. {item.product.sku}
                       </p>
-                      <RailUnitPrice product={item.product} />
+                      <p className="text-xs text-muted-foreground">{cartLine(item).details}</p>
 
-                      {!item.product.price && (
-                        <p className="text-xs text-primary font-medium mt-1">
-                          Цена по запросу
-                        </p>
-                      )}
-
-                      <div className="flex items-center gap-3 mt-3">
+                      <div className="flex items-center gap-2 mt-3">
                         <button
-                          onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                          className="w-8 h-8 flex items-center justify-center rounded-lg border border-border hover:bg-muted transition-colors"
+                          onClick={() => updateQuantity(lineId(item), changeByOne(item, -1))}
+                          className="size-9 shrink-0 flex items-center justify-center rounded-lg border border-border hover:bg-muted transition-colors"
                           aria-label="Уменьшить количество"
                         >
                           <FiMinus className="h-4 w-4" />
                         </button>
-                        <span className="w-10 text-center text-sm font-semibold">{item.quantity} {railOrderUnit(item.product)}</span>
+                        <span className="min-w-0 text-center text-sm font-semibold tabular-nums break-words">{cartLine(item).amount}</span>
                         <button
-                          onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                          className="w-8 h-8 flex items-center justify-center rounded-lg border border-border hover:bg-muted transition-colors"
+                          onClick={() => updateQuantity(lineId(item), changeByOne(item, 1))}
+                          className="size-9 shrink-0 flex items-center justify-center rounded-lg border border-border hover:bg-muted transition-colors"
                           aria-label="Увеличить количество"
                         >
                           <FiPlus className="h-4 w-4" />
@@ -415,24 +413,15 @@ export function CartPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end justify-between">
+                    <div className="flex w-full items-center justify-between sm:w-auto sm:flex-col sm:items-end">
                       <button
-                        onClick={() => removeFromCart(item.product.id)}
+                        onClick={() => removeFromCart(lineId(item))}
                         className="p-2 text-muted-foreground hover:text-destructive transition-colors rounded-lg hover:bg-destructive/10"
                         aria-label="Удалить товар"
                       >
                         <FiTrash2 className="h-5 w-5" />
                       </button>
-                      <div className="text-right">
-                        <p className="text-lg font-bold text-foreground">
-                          {!item.product.price ? 'По запросу' : `${(item.product.price * item.quantity).toLocaleString('ru-RU')} ₽`}
-                        </p>
-                        {item.product.price && (
-                          <p className="text-xs text-muted-foreground">
-                            {formatPrice(item.product.price)} ₽/{railOrderUnit(item.product)}
-                          </p>
-                        )}
-                      </div>
+                      <LinePrice item={item} />
                     </div>
                   </div>
                 ))}
@@ -458,8 +447,8 @@ export function CartPage() {
 
                 <div className="space-y-3 mb-6 pb-6 border-b border-border">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Количество товаров</span>
-                    <span className="font-medium">{totalItems} шт</span>
+                    <span className="text-muted-foreground">{mixed ? 'Количество позиций' : 'Количество товаров'}</span>
+                    <span className="font-medium">{quantityLabel}</span>
                   </div>
                   <div className="flex justify-between text-base">
                     <span className="text-muted-foreground">Стоимость товаров</span>
@@ -482,7 +471,7 @@ export function CartPage() {
                     onClick={() => setCheckoutStep('form')}
                   >
                     <FiCheck className="h-4 w-4" />
-                    Оформить заказ
+                    {requiresRequest ? 'Оформить заявку' : 'Оформить заказ'}
                   </Button>
 
                   <Button
@@ -495,7 +484,8 @@ export function CartPage() {
                 </div>
 
                 <p className="text-xs text-muted-foreground mt-4 text-center">
-                  Нажимая «Оформить заказ», вы соглашаетесь с условиями обработки персональных данных
+                  {requiresRequest ? 'Передадим весь состав корзины менеджеру для уточнения стоимости и условий поставки.'
+                    : 'Нажимая «Оформить заказ», вы соглашаетесь с условиями обработки персональных данных'}
                 </p>
               </div>
             </div>

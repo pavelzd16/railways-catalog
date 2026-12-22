@@ -46,7 +46,7 @@ export function orderOptions(product: ProductDetailed, reference = false) {
   }))
   const unit: OrderUnit = sizes.length ? 'm' : saleUnit
   const stock = !reference && Number.isFinite(product.stock) && product.stock >= 0 ? product.stock : null
-  return { conversion, kgPerM, sizes, stock, priceUnit, price, unit, rail }
+  return { conversion, kgPerM, sizes, stock, priceUnit, price, unit, saleUnit, rail }
 }
 
 function invalid(summary: string) {
@@ -55,7 +55,7 @@ function invalid(summary: string) {
 
 // Ставка в копейках, количество с точностью до миллионной доли.
 // Промежуточное произведение для дробного количества может быть больше MAX_SAFE_INTEGER.
-function batchCost(price: number | null, amount: number) {
+export function batchCost(price: number | null, amount: number) {
   if (price === null) return null
   const kopecks = Math.round(price * 100)
   if (!Number.isSafeInteger(kopecks)) return NaN
