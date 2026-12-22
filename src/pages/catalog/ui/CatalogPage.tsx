@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { categoryComparison } from '@/entities/drawings/library'
 import { R65_OFFERS, R65_PATH } from '@/shared/lib/r65-offers'
 import { FiColumns, FiList } from 'react-icons/fi'
@@ -10,6 +11,7 @@ import {
 } from '@/features/product-filter/ProductFilter'
 import type { SortOption } from '@/entities/product/model/types'
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
+import { Comparison } from '@/widgets/catalog-list/Compare'
 import { CatalogList } from '@/widgets/catalog-list/CatalogList'
 import { CatalogCategories } from '@/widgets/catalog-categories/CatalogCategories'
 import { Layout } from '@/widgets/Layout'
@@ -25,6 +27,7 @@ import {
 } from '@/widgets/category-text/CategoryText'
 
 export function CatalogPage() {
+  const [expandedSection,expandSection]=useState('')
   const [params] = useSearchParams()
   const { pathname } = useLocation()
   const { categorySlug: category = '', subcategorySlug } = useParams()
@@ -73,7 +76,7 @@ export function CatalogPage() {
       ? undefined
       : 'Поиск по всем материалам'
   const showingOtherSections = otherSections === 'found'
-  const emptyInSection = !!category && !!filterValue.search.trim() &&
+  const emptyInSection = !Object.keys(filterValue.attributes).some(k=>k.startsWith('pick-')) && !!category && !!filterValue.search.trim() &&
     (showingOtherSections || pagination.total === 0)
   const shown =
     !loading && !showingOtherSections && pagination.total > 0
@@ -98,11 +101,11 @@ export function CatalogPage() {
       : `Найдено позиций: ${pagination.total}`
   return (
     <Layout>
-      <div className="container mx-auto px-6 py-10 xl:px-8">
+      <div className="container mx-auto px-4 py-4 md:px-6 md:py-10 xl:px-8">
         <Breadcrumbs items={crumbs} />
-        <div className="mb-8">
+        <div className="mb-3 md:mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="page-title min-w-0 wrap-break-word">
+            <h1 className="page-title max-md:text-2xl! min-w-0 wrap-break-word">
               {text?.h1 ??
                 currentSubcategory?.name ??
                 currentCategory?.name ??
@@ -115,7 +118,13 @@ export function CatalogPage() {
               </Link>
             )}
           </div>
-          {pageText && <CategoryIntro text={pageText} />}
+          {pageText && <>
+            <button type="button" className="mt-1 min-h-9 text-sm font-semibold text-primary md:hidden" aria-controls="section-intro"
+              aria-expanded={expandedSection===pathname} onClick={()=>expandSection(expandedSection===pathname?'':pathname)}>
+              {expandedSection===pathname?'Скрыть описание ↑':'О разделе ↓'}
+            </button>
+            <div id="section-intro" className={expandedSection===pathname?'':'hidden md:block'}><CategoryIntro text={pageText} /></div>
+          </>}
           {(R65_OFFERS.some(item => item.subcategorySlug === subcategorySlug) || /^(?:рельсы?\s+)?[рp]\s*-?\s*65$/i.test(siteSearch)) && (
             <Link to={R65_PATH} className="mt-4 mr-3 inline-flex items-center rounded-lg border border-border px-4 py-2.5 font-bold text-primary hover:border-primary">
               Все варианты Р65 и расчёт партии →
@@ -140,7 +149,7 @@ export function CatalogPage() {
               )}
             </div>
           )}
-          <p className="mt-3 text-muted-foreground" role="status">
+          <p className="mt-1 text-sm text-muted-foreground md:mt-3 md:text-base" role="status">
             {loading
               ? 'Загрузка товаров…'
               : error
@@ -148,7 +157,7 @@ export function CatalogPage() {
                 : foundCount}
           </p>
         </div>
-        <div className="grid items-start gap-6 lg:grid-cols-[252px_minmax(0,1fr)]">
+        <div className="grid items-start gap-2 md:gap-6 lg:grid-cols-[252px_minmax(0,1fr)]">
           <CatalogCategories categories={categories} expandGroupsByDefault={desktop} />
           <div className="min-w-0">
             {siteSearch && <ContentSearchResults query={siteSearch} />}
@@ -174,7 +183,7 @@ export function CatalogPage() {
                       }
                     />
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                      <p className="min-w-0 text-[13px] text-muted-foreground">
+                      <p className="hidden min-w-0 text-[13px] text-muted-foreground md:block">
                         {info}
                       </p>
                       <label className="flex min-w-0 items-center gap-2 text-sm">
@@ -207,6 +216,7 @@ export function CatalogPage() {
                 )
               }}
             </CatalogToolbar>
+            <Comparison/>
             <div aria-busy={loading}>
               {loading ? (
                 <div

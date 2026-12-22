@@ -1,11 +1,15 @@
 import { CalculatorDrawing } from '@/entities/drawings/Related'
+import { useSearchParams } from 'react-router'
+import { PathViewer } from './PathViewer'
+import { initialPath, previewGeometry, withUnitMass } from '../model/path'
+import { OTVERSTIYA } from '../model/raschet'
 import { useState } from 'react'
 import { FiChevronDown, FiRotateCcw, FiSliders } from 'react-icons/fi'
 import { Input } from '@/shared/ui/Input'
 import { DLINY_RELSA, izdelie } from '../model/dannye.ts'
 import { DLYA_RELSA, maxSpikes, proveritPut, rasschitatPut, type PutRels, type VvodPuti } from '../model/raschet.ts'
 import { estimate, jointLabels, money } from '../model/smeta.ts'
-import { chislo, fmt } from '../model/format.ts'
+import { chislo, fmt, fmtMass } from '../model/format.ts'
 import { Pole } from './common'
 import { usePrices } from './usePrices'
 import { TrackView } from './TrackView'
@@ -13,6 +17,7 @@ import { Statement } from './Statement'
 
 const spikes = ['k-16-165', 'k-16-205', 'k-16-230', 'k-16-280']
 const initial = {
+  woodKg:'85', concreteKg:'270', nutKg:'0,126',
   length: '100', rail: 'R65' as PutRels, size: 12.5, wood: false, used: false,
   density: '1840', manual: false, sleepers: '', joint: 'nakl-r65-1', bolt: 'bs-m27-160',
   concretePlate: 'p-2kb65', woodPlate: 'p-d65', spike: spikes[0], spikes: '5', ends: 1 as 0 | 1 | 2,
@@ -38,7 +43,13 @@ function Part({ label, ids, value, onChange }: { label: string; ids: string[]; v
 }
 
 export function PutTab() {
-  const [form, set] = useState(initial)
+  const [params]=useSearchParams()
+  const [form,set]=useState(()=>{
+    const defaults=initialPath(params.get('rail')==='R50'?'R50':'R65',params.get('base')==='wood')
+    return {...initial,rail:defaults.relsId,wood:defaults.shpaly==='der',
+      joint:params.get('joint')==='2' && defaults.relsId==='R65'?'nakl-r65-2':defaults.nakladkaId,
+      bolt:defaults.boltId,woodPlate:defaults.podkladkaDerId,concretePlate:defaults.podkladkaZhbId}
+  })
   const update = (patch: Partial<typeof form>) => set(prev => ({ ...prev, ...patch }))
   const options = DLYA_RELSA[form.rail]
   const profiles: PutRels[] = ['R50', 'R65', 'R75']
@@ -59,7 +70,10 @@ export function PutTab() {
     condition: form.used ? 'used' : 'new', ends: form.ends,
   }
   const errors = proveritPut(v)
-  const rows = errors.length ? [] : rasschitatPut(v)
+  const sleeperKg=chislo(form.wood?form.woodKg:form.concreteKg)
+  const nutKg=chislo(form.nutKg)
+  if(!(sleeperKg>0 && sleeperKg<=2000)||(!form.wood && !(nutKg>0 && nutKg<=10)))errors.push('Проверьте массу в разделе «Масса для расчёта»')
+  const rows = errors.length ? [] : withUnitMass(rasschitatPut(v),sleeperKg,nutKg)
   const prices = usePrices(v, rows)
   const data = rows.length ? estimate(v, prices.items) : null
   return <>
@@ -110,15 +124,30 @@ export function PutTab() {
             </> : <Part label="Подкладка" ids={options.podkladkiZhb} value={form.concretePlate} onChange={concretePlate => update({concretePlate})} />}
           </div>
         </details>
+        <details className="track-settings">
+          <summary>Масса для расчёта <FiChevronDown /></summary>
+          <div className="grid gap-3 pt-3">
+            <Pole label="Масса шпалы, кг" hint={form.wood?'В TM-0024 указаны 85 и 86,8 кг. Уточните по партии.':'Ориентир по Ш1-1 из TM-0005. Уточните по партии.'}>
+              <Input inputMode="decimal" value={form.wood?form.woodKg:form.concreteKg} onChange={e=>update(form.wood?{woodKg:e.target.value}:{concreteKg:e.target.value})}/>
+            </Pole>
+            {!form.wood && <Pole label="Масса гайки М22, кг" hint="Ориентир по TM-0015. Уточните исполнение по проекту.">
+              <Input inputMode="decimal" value={form.nutKg} onChange={e=>update({nutKg:e.target.value})}/>
+            </Pole>}
+          </div>
+        </details>
         {errors.length > 0 && <div role="alert" className="text-sm text-primary">{errors.map(msg => <p key={msg}>{msg}</p>)}</div>}
       </section>
       {!data && <div className="track-preview" aria-hidden><div className="track-figure grid aspect-[2] place-items-center text-sm text-muted-foreground">Проверьте параметры пути</div></div>}
       {data && <div className="track-preview">
-        <TrackView v={v} sleepers={rows[1].sht} joints={data.joints}/>
+        <PathViewer options={{rail:v.relsId,wood:form.wood,used:form.used,holes:data.joints?OTVERSTIYA[v.nakladkaId]:0,
+          longPlate:v.nakladkaId==='nakl-r65-4', spikes:v.kostyleyNaPodkladku,...previewGeometry(v,rows[1].sht)}}
+          caption={fmt(v.dlinaM)+' м · '+(form.wood?'костыльное':'КБ')+' · '+(form.used?'старогодные':'новые')}
+          fallback={<TrackView v={v} sleepers={rows[1].sht} joints={data.joints}/>}/>
         <dl className="track-counts">
           {[['Рельсы, шт.', rows[0].sht], ['Шпалы, шт.', rows[1].sht], ['Стыки, шт.', data.joints]].map(([label, n]) =>
             <div key={label}><dt>{label}</dt><dd>{fmt(Number(n))}</dd></div>)}
         </dl>
+        <p className="px-5 pt-3 text-sm">Расчётная масса <strong>{fmtMass(data.mass)} т</strong> · шпала {fmt(sleeperKg)} кг{!form.wood && ' · гайка М22 '+fmt(nutKg)+' кг'}</p>
         <CalculatorDrawing id={form.rail} />
         <div className="track-cost">
           <div aria-live="polite">

@@ -68,9 +68,10 @@ export function estimate(v: VvodPuti, rows: PriceRow[]) {
     jointLabels[v.ends ?? 1], `Стыков — ${fmt(joints)}`,
   ].join(' · ')
   const withoutMass = rows.filter(r => r.tonny === null).map(r => r.name[0].toLowerCase() + r.name.slice(1))
-  const massNote = `Расчётная масса — ${fmtMass(mass)} т. ${withoutMass.length === 1 ? 'Не учтена' : 'Не учтены'} ${withoutMass.join(' и ')}.`
+  const massNote = `Расчётная масса — ${fmtMass(mass)} т.` + (withoutMass.length ? ` ${withoutMass.length === 1 ? 'Не учтена' : 'Не учтены'} ${withoutMass.join(' и ')}.` : '')
   const notes = [
     massNote,
+    ...rows.filter(r=>r.primechanie?.includes('· принято')).map(r=>r.name+' · '+r.primechanie?.split('· ')[1]),
     `Число целых рельсов на каждую нить — ${fmt(rows[0].sht / 2)}. Остаток по длине на обе нити — ${fmt(rest)} м.`,
     ...(v.condition === 'used' ? ['Для старогодных материалов принята номинальная масса без учёта износа.'] : []),
     limits, estimateNote,

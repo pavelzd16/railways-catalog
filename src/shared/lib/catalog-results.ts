@@ -13,7 +13,7 @@ export async function loadCatalogResults(
   getProducts: GetProducts,
 ): Promise<CatalogResults> {
   const response = await getProducts(query)
-  if (response.pagination.total !== 0 || !query.category || !query.search?.trim()) {
+  if (Object.keys(query.attributes ?? {}).some(k => k.startsWith('pick-')) || response.pagination.total !== 0 || !query.category || !query.search?.trim()) {
     return { response }
   }
 

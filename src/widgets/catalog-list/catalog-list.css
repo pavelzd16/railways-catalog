@@ -1,3 +1,27 @@
+@media (max-width: 39.99rem) {
+  .compare-table {
+    display: block;
+    min-width: calc(var(--columns) * 122px);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .compare-table :is(thead, tbody) { display: block }
+  .compare-table tr {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+  .compare-table thead th:first-child { display: none }
+  .compare-table thead th { min-width: 0; padding: 8px; }
+  .compare-table thead span { line-height: 30px }
+  .compare-table tbody th {
+    grid-column: 1 / -1;
+    width: auto;
+    max-width: none;
+    background: #f5f7f9;
+  }
+  .compare-table td { padding: 8px; }
+}
+
 .catalog-list {
   width: 100%;
   table-layout: fixed;

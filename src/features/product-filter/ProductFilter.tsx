@@ -1,3 +1,4 @@
+import { Selection } from './Selection'
 import {
   useEffect,
   useId,
@@ -219,6 +220,8 @@ export function ProductFilter({
               </FilterDropdown>
             </>
           )}
+          {!referenceOnly && <Selection values={draft.attributes}
+            change={(key,value)=>setDraft({...draft, attributes:{...draft.attributes,[key]:value}})}/>}
           {filters
             .filter((filter) => filter.options?.length)
             .map((filter) => (

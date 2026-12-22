@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Layout } from '@/widgets/Layout'
+import { PathShowcase } from '@/widgets/PathShowcase'
 import { Hero } from '@/widgets/hero/ui/Hero'
 import { CategoriesCarousel } from '@/widgets/categories-carousel/ui/CategoriesCarousel'
 import { PopularProducts } from '@/widgets/popular-products/ui/PopularProducts'
@@ -22,6 +23,7 @@ export function HomePage() {
       <Hero onOpenFeedback={openFeedback} />
       <CategoriesCarousel />
       <PopularProducts />
+      <PathShowcase />
       <MaterialsServices />
       <CompanyInfo />
       <HowWeWork />

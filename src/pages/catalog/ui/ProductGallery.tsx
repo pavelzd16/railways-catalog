@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
 import { FiBox, FiImage, FiPenTool } from 'react-icons/fi'
 import { galleryImages, gallerySheets, type GallerySheet } from '@/entities/drawings/railReferences'
-import { hasModel } from '@/entities/drawings/library'
+import { modelAvailable } from '@/shared/lib/catalog-selection'
 import { SheetTabs, Viewer } from '@/entities/drawings/Viewer'
 import type { Product } from '@/entities/product/model/types'
 import { trackItem } from '@/entities/track3d/catalog'
@@ -63,21 +63,21 @@ export function ProductDrawingPreview({ product }: { product: Product }) {
   )
 }
 
-export function ProductGallery({ product }: { product: Product }) {
+export function ProductGallery({ product, startModel=false }: { product: Product; startModel?:boolean }) {
   const views = gallerySheets(product)
   const images = [...new Set(galleryImages(product, views[0]).map(getImageUrl).filter(Boolean))]
   const [photo, setPhoto] = useState(0)
   const [index, setIndex] = useState(0)
   const track = trackItem(product)
   const [mode, setMode] = useState<typeof modes[number]['id']>(
-    images.length ? 'photo' : views.length ? 'drawing' : track ? 'model' : 'photo',
+    startModel && modelAvailable(product) ? 'model' : images.length ? 'photo' : views.length ? 'drawing' : track ? 'model' : 'photo',
   )
   const view = views[index]
   const profile = rt62Profile(product)
   const available = modes.filter(({ id }) => {
     if (id === 'photo') return images.length > 0
     if (id === 'drawing') return !!view
-    return track || profile || (view && (!view.reference || view.referenceModel) && hasModel(view.drawing))
+    return modelAvailable(product, view)
   })
 
   return (
@@ -90,10 +90,10 @@ export function ProductGallery({ product }: { product: Product }) {
         </Suspense>
       )}
       {available.length > 1 && (
-        <div className="mt-2.5 flex gap-1.5 sm:mt-3.5 sm:gap-2.5 print:hidden" role="group" aria-label="Вид товара">
+        <div className="max-[780px]:order-first max-[780px]:mb-2 flex gap-1.5 min-[781px]:mt-3.5 sm:gap-2.5 print:hidden" role="group" aria-label="Вид товара">
           {available.map(({ id, label, Icon }) => (
             <button type="button" key={id} onClick={() => setMode(id)} aria-label={label} aria-pressed={mode === id}
-              className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-border text-xs font-semibold hover:border-accent aria-pressed:border-accent aria-pressed:bg-orange-50/70 aria-pressed:text-primary min-[500px]:min-h-11 min-[500px]:flex-row min-[500px]:gap-2 min-[500px]:text-sm">
+              className="flex min-h-11 flex-1 flex-row items-center justify-center gap-1 rounded-lg border border-border text-xs font-semibold hover:border-accent aria-pressed:border-accent aria-pressed:bg-orange-50/70 aria-pressed:text-primary min-[500px]:min-h-11 min-[500px]:flex-row min-[500px]:gap-2 min-[500px]:text-sm">
               <Icon aria-hidden size={17} />{label}
             </button>
           ))}
