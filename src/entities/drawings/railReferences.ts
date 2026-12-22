@@ -42,6 +42,8 @@ export function gallerySheets(product: Parameters<typeof productSheets>[0]): Gal
   if (section && product.condition === 'new') {
     const sheet = section.sheets[0]
     const profile = product.specs?.find(s => s.label === 'Профиль')
+    if (section.sku === 'TM-0933' && (!product.title.split(' ').includes(section.code)
+      || !product.specs?.some(s => s.label === 'Обозначение' && s.value === section.code))) return []
     if (section.sku === 'TM-0746' && !product.specs?.some(s => s.label === 'Тип' && s.value === 'СП850')) return []
     if (section.sku === 'TM-0928' && !String(profile?.value).includes('СП850')) return []
     if (section.sku === 'TM-0930' && !/шина тормозная вагонного замедлителя/i.test(product.title)) return []
@@ -130,7 +132,7 @@ export function galleryImages(product: Pick<Product, 'sku' | 'images'>, view?: G
     return storefrontImages(product).filter(src => src !== replaced[product.sku]
       && !(product.sku === 'TM-0807' && src === '/uploads/d5a02187-9223-4ab7-b5e7-3c01ef7ae82b.png'))
   }
-  if (rt62Profile(product)) return storefrontImages(product)
+  if (view?.drawing.sku === 'TM-0933' || rt62Profile(product)) return storefrontImages(product)
   if (!view?.drawing.family) return product.images
   return storefrontImages(product).filter(src => src !== replaced[product.sku])
 }
