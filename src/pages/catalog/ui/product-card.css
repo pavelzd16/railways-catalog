@@ -144,7 +144,7 @@
   .product-breadcrumbs { margin-bottom: 7px; }
   .product-breadcrumbs li:not(:nth-last-child(2)) {display:none}
   .product-breadcrumbs li svg {order:-1; transform:rotate(180deg)}
-  .product-heading > div { margin-left:auto; gap:4px; }
+  .product-heading > div { margin-left:auto; }
   .product-heading > div > * { min-width:40px; min-height:40px; justify-content:center; font-size:17px }
   .product-page .product-heading {row-gap:0;margin-bottom:6px}
   .product-heading { margin-bottom: 15px; column-gap: 14px; }
@@ -169,7 +169,7 @@
 }
 @media print {
   .site-shell:has(.product-page) > :not(main),
-  .product-page :is(button:not(.sheet-canvas, [aria-pressed=true]), video, #comments, .sheet-tools, .product-sections, .product-breadcrumbs, .product-logistics, .product-recap) {
+  .product-page :is(button:not(.sheet-canvas, [aria-pressed=true]), video, .sheet-tools, .product-sections, .product-breadcrumbs, .product-logistics, .product-recap) {
     display: none;
   }
   .product-page { width: 100%; padding: 0; }

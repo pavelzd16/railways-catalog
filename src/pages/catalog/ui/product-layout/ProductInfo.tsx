@@ -91,7 +91,6 @@ export function ProductInfo({ product, details, reference, hasKit, hasFaq }: Pro
     { id: 'kit', label: 'Комплектация', show: hasKit },
     { id: 'delivery', label: 'Доставка', show: true },
     { id: 'faq', label: 'Вопросы и ответы', show: hasFaq },
-    { id: 'comments', label: 'Комментарии', show: true },
   ].filter(section => section.show)
   const current = sections.find(section => '#' + section.id === hash) ?? sections[0]
 

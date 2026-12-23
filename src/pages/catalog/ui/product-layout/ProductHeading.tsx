@@ -1,4 +1,4 @@
-import { FiMessageSquare, FiPrinter } from 'react-icons/fi'
+import { FiPrinter } from 'react-icons/fi'
 import { Link } from 'react-router'
 import type { ProductDetailed } from '@/entities/product/api/product.api'
 import { getProductBreadcrumbs } from '@/shared/lib/catalog-helpers'
@@ -17,10 +17,7 @@ export function ProductHeading({ product, reference }: { product: ProductDetaile
       <div className="product-heading">
         <h1>{product.title}</h1>
         {!reference && product.sku && <span>Арт. {product.sku}</span>}
-        <div className="flex flex-wrap items-center gap-x-5 text-sm sm:ml-auto print:hidden">
-          <a href="#comments" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline">
-            <FiMessageSquare aria-hidden /><span className="max-[780px]:sr-only">Оставить комментарий</span>
-          </a>
+        <div className="text-sm sm:ml-auto print:hidden">
           <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 hover:text-primary">
             <FiPrinter aria-hidden /><span className="max-[780px]:sr-only">Распечатать</span>
           </button>

@@ -63,7 +63,7 @@ function CommentsList({ id, filter }: { id?: string; filter: string }) {
             <strong className={row.hidden ? 'text-muted-foreground' : 'text-green-800'}>{row.hidden ? 'Скрыт' : 'Опубликован'}</strong>
             <span>{row.mailSentAt ? 'Письмо отправлено' : 'Письмо в очереди'}</span>
           </div>
-          <Link className="mt-3 block font-bold text-primary hover:underline" to={(row.productPath ?? '/novosti/' + row.slug) + '#comments'}>{row.title}</Link>
+          <Link className="mt-3 block font-bold text-primary hover:underline" to={row.productPath ?? '/novosti/' + row.slug + '#comments'}>{row.title}</Link>
           <p className="mt-4 flex flex-wrap items-center gap-3 font-bold">
             <bdi>{row.name}</bdi>
             <CommentRating kind={row.productPath ? 'product' : 'news'} rating={row.rating} />
