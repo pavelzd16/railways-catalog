@@ -69,10 +69,43 @@ test('Р33, спорные размеры и справочные парамет
   assert.match(svg('r33'),/33,48/)
   assert.match(svg('r33-tm0018'),/33,57/)
   for(const id of ['r33','r33-tm0018'])assert.doesNotMatch(svg(id),/>R\d/)
-  assert.doesNotMatch(svg('r24'),/Первая ось от торца|Шаг овальных/)
+  assert.match(svg('r24'),/Первая ось от торца\s+46,5 мм/)
   assert.match(svg('r18'),/Первая ось от торца\s+46,5 мм/)
-  assert.match(svg('qu70'),/AGICO/)
+  assert.doesNotMatch(svg('qu70'),/AGICO/)
   assert.doesNotMatch(svg('cr175'),/>R457/)
   assert.match(svg('kr70'),/>R400</)
   assert.match(svg('kr140'),/>R700</)
+})
+
+test('Для каждого исполнения есть отдельный одностраничный лист с выносками',()=>{
+  const ids=profiles.map(d=>d.sheets[0].id).filter(id=>id!=='rels-r43')
+  ids.push('rels-r65-svarka','rels-r50-svarka','rels-r33-tm0018')
+  assert.equal(new Set(ids).size,58)
+  for(const id of ids){
+    const sheet=read('full/'+id)
+    assert.match(sheet,/class="supplement"/,id)
+    assert.doesNotMatch(sheet,/NaN|undefined|Infinity|AGICO|Wirth Rail|ArcelorMittal|ЕВРАЗ/i,id)
+    const pdf=readFileSync(new URL('../public/drawings/full/'+id+'.pdf',import.meta.url),'latin1')
+    assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length,1,id)
+  }
+})
+
+test('Привязки стыков, скругления и сечения специальных рельсов',()=>{
+  const sheet=id=>read('full/rels-'+id)
+  assert.match(sheet('r38'),/59,5/)
+  assert.doesNotMatch(sheet('r38'),/>52,5</)
+  for(const id of ['r8','r11','r18','r24']){
+    const group=sheet(id).split('class="joint"')[1]
+    assert.equal(group.match(/rx="32"/g)?.length,2)
+  }
+  assert.match(sheet('r8'),/R5 \/ R3/)
+  assert.match(sheet('r24'),/Шаг\s+90 мм/)
+  for(const id of ['rk50','rk65']){
+    assert.match(sheet(id),/>R60</)
+    assert.match(sheet(id),/>R32</)
+    assert.match(sheet(id),/>10,5</)
+  }
+  for(const id of ['rt58','rt60e','rt62','rt62e']){
+    for(const level of [9,10,14])assert.ok(sheet(id).includes('AB / BC / CD при h = '+level+'<'))
+  }
 })

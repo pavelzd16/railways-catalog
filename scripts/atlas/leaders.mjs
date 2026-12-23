@@ -63,7 +63,7 @@ export function leaders(d, raw, rows) {
     call(left+42,bot-32,81,247,'1:4')
     call(left+3,bot-num(get('Перо h₄'))*scale+2,72,270,radius(r1))
     call(left+1,bot-1,74,304,radius(r2))
-    call(right,bot-8,358,303,'h₄ '+fmt(get('Перо h₄')))
+
   } else if(['Р38','Р43','Р8','Р11','Р18','Р24'].includes(c)){
     const mine=c==='Р38'||c==='Р43'
     const depth=num(get('Высота головки по оси'))*scale
@@ -78,7 +78,7 @@ export function leaders(d, raw, rows) {
       if(c==='Р43')call(left+2,bot-14,152,283,a)
       else call(left+2,bot-14,96,262,a)
       call(left+1,bot-1,94,302,b)
-      if(c!=='Р43')call(right,bot-8,340,302,'Перо '+get('Высота пера'))
+
     }
     if(c==='Р43'){
       // ГОСТ 30165-94, рис. 3. Цепочка высот привязана к оси отверстий, не к центру тяжести.
@@ -265,14 +265,14 @@ export function leaders(d, raw, rows) {
     call(left+34,250,81,234,foot)
     call(left+1,bot-8,64,252,u)
     call(left+1,bot-1,80,278,v)
-    call(right,bot-6,334,275,'Перо '+fmt(get('Высота пера подошвы')))
+
   } else if(c.startsWith('ОР')){
     const axis=left+48*scale
     call(axis+3*scale,top,307,58,split('Дуги поверхности катания')[0])
     call(axis+17*scale,top+2,311,79,split('Дуги поверхности катания')[1])
     call(axis+33*scale,top+5,315,100,'R15')
     call(axis-29*scale,top+5, 70,87,'R8')
-    call(axis-34*scale,top+23,75,116,'1:3')
+    call(axis-34*scale,top+23,115,119,'1:3')
     call(right-2,bot-18,366,244,'R4')
     call(right-1,bot-1,350,278,'R4')
     call(axis+num(rows[3][1])*scale*.55,bot-36,314,183,get('Сопряжения шейки с подошвой'))
@@ -280,7 +280,7 @@ export function leaders(d, raw, rows) {
   } else if(c.startsWith('РК')){
     call(left+8,top,99,66,get('Верхняя дуга'))
     call(left+17,top+3,266,72,get('Радиус головки справа'))
-    call(mid-6,top+32,269,102,'1:10')
+    call(left+14,top+1,275,93,'1:10')
     call(mid+3,top+61,274,130,get('Верхний переход к шейке справа'))
     call(left+10,top+54,99,123,get('Уклон под головкой'))
     call(left+18,bot-28,102,206,split('Переходы к подошве')[0])

@@ -40,7 +40,7 @@ const switches = [
 }))
 
 const guard = [
-  [50, 172, 39, 70, 18, 21, 46.71, 10],
+  [50, 172, 39, 70, 18, 21, 46.71, 10.5],
   [65, 200, 44, 72, 20, 24, 55.78, 10.5],
 ].map(([n, h, k, b, s, offset, area, toe], i) => ({
   id: 'rk' + n, code: 'РК' + n, family: 'Контррельсовые' as const, type: 'guard' as const,

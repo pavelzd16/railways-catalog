@@ -29,11 +29,11 @@
 <path class="ext" d="M455.797,417.89L455.797,417.89"/>
 <path class="dim" d="M399.512,417.89L455.797,417.89"/>
 <text class="" text-anchor="middle" transform="translate(427.654 408.89) rotate(0)">21</text>
-<path class="ext" d="M589.808,626.198L862,626.198"/>
+<path class="ext" d="M589.808,624.858L862,624.858"/>
 <path class="ext" d="M589.808,653L862,653"/>
-<path class="dim" d="M855,626.198L855,653"/>
-<path class="ext" d="M855,626.198L855,586.198"/>
-<text class="" text-anchor="start" transform="translate(847 617.198) rotate(-90)">10</text>
+<path class="dim" d="M855,624.858L855,653"/>
+<path class="ext" d="M855,624.858L855,584.858"/>
+<text class="" text-anchor="start" transform="translate(847 615.858) rotate(-90)">10,5</text>
 <text class="sub" text-anchor="end" transform="translate(1035 415) rotate(0)">Площадь сечения</text>
 <text class="" text-anchor="end" transform="translate(1035 449) rotate(0)">46,71 см²</text>
 <text class="sub" text-anchor="start" transform="translate(38 812) rotate(0)">Справочное сечение</text>
