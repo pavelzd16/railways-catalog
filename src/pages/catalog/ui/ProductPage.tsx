@@ -5,7 +5,6 @@ import { useCart } from '@/entities/cart'
 import { cartSelection } from '@/entities/cart/model/cart-line'
 import type { ProductDetailed } from '@/entities/product/api/product.api'
 import { ProductCard } from '@/entities/product/ui/ProductCard'
-import { Comments } from '@/features/comments/Comments'
 import { AtlasLink } from '@/features/fastenings/FasteningAtlas'
 import { kitForSku } from '@/shared/lib/kit-composition'
 import { isRailProduct } from '@/shared/lib/price-convert'
@@ -170,8 +169,6 @@ function ProductContent({ product }: { product: ProductDetailed }) {
             {reference ? 'Запросить или подобрать крепление' : 'Сформировать заявку'} <FiArrowRight aria-hidden />
           </Button>
         </div>
-        <Comments kind="product" id={product.id} />
-
         {similar.length > 0 && (
           <section className="border-t border-border pt-10 print:hidden">
             <h2 className="section-title mb-6">Похожие товары</h2>
