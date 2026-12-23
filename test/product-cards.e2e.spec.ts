@@ -20,6 +20,27 @@ async function openProduct(page: Page, path: string, width: number) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 }
 
+test('БРП — описание слева от характеристик, на телефоне блоки идут друг за другом', async ({ page }) => {
+  await openProduct(page, '/catalog/zhd-shpaly/balki-brp-dlya-podkranovyh-putej/product/balka-podkranovaya-zhelezobetonnaya-brp-62-8-3-22-dlya-kozlovyh-kranov', 1920)
+  await page.evaluate(() => document.fonts.ready)
+  for (const width of [1920, 1366, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    const { text, table } = await page.evaluate(() => ({
+      text: document.getElementById('description')!.getBoundingClientRect().toJSON(),
+      table: document.getElementById('spec')!.getBoundingClientRect().toJSON(),
+    }))
+    if (width >= 1024) {
+      expect(text.y).toBe(table.y)
+      expect(text.x + text.width).toBeLessThan(table.x)
+      expect(text.width).toBeGreaterThan(table.width)
+    } else {
+      expect(table.y + table.height).toBeLessThan(text.y)
+      expect(text.width).toBe(table.width)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
+
 test('КР70 — фото, привязанный чертёж, шесть основных и все одиннадцать характеристик', async ({ page }) => {
   await openProduct(page, kr70, 1366)
   const gallery = page.getByRole('group', { name: 'Галерея товара' })
