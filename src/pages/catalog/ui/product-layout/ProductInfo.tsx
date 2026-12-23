@@ -105,7 +105,7 @@ export function ProductInfo({ product, details, reference, hasKit, hasFaq }: Pro
         ))}
       </nav>
       <div className={`product-info ${hasDrawing ? 'product-info-drawing' : ''}`}>
-        <div className="min-w-0 space-y-8">
+        <div className={hasDrawing ? 'min-w-0 space-y-8' : 'product-details'}>
           <SpecificationTable product={product} details={details} />
           {description.length > 0 && (
             <section id="description" aria-labelledby="description-title">

@@ -91,6 +91,20 @@
 }
 .product-info { align-items: start; padding: var(--section-gap) 0; }
 .product-info-drawing { grid-template-columns: minmax(0, 1.09fr) minmax(0, 1fr); }
+.product-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px var(--column-gap);
+  align-items: start;
+}
+.product-details #spec dt { flex-shrink: 0; }
+@media screen and (min-width: 941px) {
+  .product-details:has(#spec + #description) {
+    grid-template-columns: minmax(0, 1.6fr) minmax(380px, 1fr);
+    & > #spec { grid-area: 1 / 2; }
+    & > div { grid-column: 1 / -1; min-width: 0; }
+  }
+}
 .product-section-title {
   display: flex;
   align-items: center;
