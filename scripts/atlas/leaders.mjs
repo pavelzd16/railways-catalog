@@ -37,9 +37,9 @@ export function leaders(d, raw, rows) {
     out+='<g class="profile-callout"><path d="M'+a+' '+b+'L'+(tx-sign*shelf)+' '+(ty+2)+'H'+edge+'" stroke="#98501f" stroke-width=".66" fill="none"/><circle cx="'+a+'" cy="'+b+'" r="1.25" fill="#aa430b"/><text x="'+edge+'" y="'+ty+'" fill="#913808" stroke="white" stroke-width="2.1" paint-order="stroke" text-anchor="'+(sign===1?'end':'start')+'" font-family="Arial,sans-serif" font-weight="700" font-size="9.4">'+fmt(value)+'</text></g>'
   }
   // Добавочные размеры лежат поверх старого листа. Контур, таблицу и старые выноски не сдвигаем.
-  function dimension(x,y,length,value,vertical=false) {
-    const n=+length.toFixed(2), short=n<24
-    const a=short?-4:4, label=short?-10:n/2
+  function dimension(x,y,length,value,vertical=false,labelAt,short=+length.toFixed(2)<24) {
+    const n=+length.toFixed(2)
+    const a=short?-4:4, label=labelAt??(short?-10:n/2)
     const transform='translate('+x.toFixed(2)+' '+y.toFixed(2)+')'+(vertical?' rotate(-90)':'')
     out+='<g transform="'+transform+'"><path stroke="#2d526c" stroke-width=".7" d="M'+(short?-6:0)+' 0H'+(short?n+6:n)+'"/>'+
       '<path fill="#2d526c" d="M0 0l'+a+' -1.2v2.4ZM'+n+' 0l'+(-a)+' -1.2v2.4Z"/>'+
@@ -67,32 +67,129 @@ export function leaders(d, raw, rows) {
   } else if(['Р38','Р43','Р8','Р11','Р18','Р24'].includes(c)){
     const mine=c==='Р38'||c==='Р43'
     const depth=num(get('Высота головки по оси'))*scale
-    if(mine)crown(300)
+    if(c==='Р43')crown(300,252,80)
+    else if(mine)crown(300)
     const bottom=mine?get('Скругление низа головки'):split('Скругления головки сверху / снизу')[1]
     call(mid+head-1,top+depth-(mine?17:c==='Р18'?26:c==='Р24'?15:12),322,100,bottom)
     if(mine){
       call(mid+head*.64,top+depth-10,319,121,'1:3')
-      call(mid+39,bot-27,318,240,'1:3')
+      call(mid+39,bot-27,318,c==='Р43'?239:240,'1:3')
       const [a,b]=split('Скругления пера')
-      call(left+2,bot-14,96,262,a)
+      if(c==='Р43')call(left+2,bot-14,152,283,a)
+      else call(left+2,bot-14,96,262,a)
       call(left+1,bot-1,94,302,b)
-      call(right,bot-8,340,302,'Перо '+get('Высота пера'))
+      if(c!=='Р43')call(right,bot-8,340,302,'Перо '+get('Высота пера'))
     }
     if(c==='Р43'){
       // ГОСТ 30165-94, рис. 3. Цепочка высот привязана к оси отверстий, не к центру тяжести.
-      const axis=bot-num(get('Ось отверстий от основания'))*scale
+      const axisHeight=num(get('Ось отверстий от основания'))
+      const neutralHeight=num(get('Нейтральная ось на чертеже от низа'))
+      const axis=bot-axisHeight*scale, neutral=bot-neutralHeight*scale
       const upper=axis-32.8*scale, lower=axis+28.7*scale
-      const shoulder=axis+35.5*scale
-      acrossHeight(101,axis,391,true)
+      const halfWeb=num(get('Высота шейки'))/2
+      const shoulder=axis+halfWeb*scale
+      guide(101,axis-halfWeb*scale,mid,axis-halfWeb*scale)
       guide(101,shoulder,mid,shoulder)
-      dimension(105,shoulder,35.5*scale,35.5,true)
+      acrossHeight(46,axis,391,true)
+      guide(21,neutral,60,neutral,true)
+      guide(80,neutral,mid+16,neutral,true)
+      out+='<g font-size="8" fill="#215979" stroke="white" paint-order="stroke" stroke-width="1.6">'+
+        '<text x="119" y="'+(neutral-3).toFixed(2)+'">Нейтральная ось</text>'+
+        '<text x="119" y="'+(axis+10).toFixed(2)+'">Ось отверстий</text></g>'
+      guide(21,bot,left,bot)
+      dimension(26,bot,neutralHeight*scale,neutralHeight,true)
+      dimension(50,bot,axisHeight*scale,axisHeight,true)
+      dimension(105,axis,halfWeb*scale,halfWeb,true)
+      dimension(105,shoulder,halfWeb*scale,halfWeb,true)
       for(const y of [upper-5.7*scale,upper])guide(mid+14,y,414,y)
       guide(mid+14,lower,301,lower)
-      guide(326,lower,391,lower)
+      guide(326,lower,434,lower)
       dimension(385,axis,32.8*scale,32.8,true)
       dimension(385,lower,28.7*scale,28.7,true)
       dimension(409,upper,5.7*scale,5.7,true)
       call(mid+16,upper-4,279,143,'R5')
+      call(mid+13,axis+25,295,213,'R350')
+      const toe=num(get('Высота пера'))
+      const bend=num(get('От оси до перелома подошвы'))
+      const bendX=mid+bend*scale
+      guide(right,bot-toe*scale,338,bot-toe*scale)
+      dimension(333,bot,toe*scale,toe,true,undefined,false)
+      guide(bendX,bot-(axisHeight-halfWeb-bend/3)*scale,bendX,305)
+      guide(mid,bot,mid,301)
+      dimension(mid,301,bend*scale,bend)
+
+      // Дополнительные размеры общих участков профиля. Участок сопряжения
+      // R10 из ГОСТ 7173-54 к этому сечению с R12 не относится.
+      const ref=v=>fmt(+v.toFixed(1))+'*'
+      const chord=46, drop=0.9, corner=drop+13, side=corner+16.5
+      for(const x of [mid-chord*scale/2,mid+chord*scale/2])guide(x,51,x,top+drop*scale)
+      dimension(mid-chord*scale/2,55,chord*scale,ref(chord))
+      guide(mid+head,top,434,top)
+      guide(mid+chord*scale/2,top+drop*scale,434,top+drop*scale)
+      guide(mid+head,top+corner*scale,386,top+corner*scale)
+      guide(mid+head,top+side*scale,411,top+side*scale)
+      dimension(381,top+corner*scale,corner*scale,ref(corner),true,corner*scale+17)
+      dimension(405,top+side*scale,side*scale,ref(side),true)
+      dimension(429,top+drop*scale,drop*scale,ref(drop),true,15)
+      for(const h of [drop,corner,side]){
+        guide(94,top+h*scale,mid-(h===drop?chord*scale/2:head),top+h*scale)
+      }
+      dimension(100,top+corner*scale,(corner-drop)*scale,ref(corner-drop),true,undefined,false)
+      dimension(100,top+side*scale,(side-corner)*scale,ref(side-corner),true)
+
+      // Общая высота до верхней выносной линии размера 5,7.
+      // Не дробим её на части, относящиеся к другому сопряжению.
+      const transitionTop=upper-5.7*scale
+      const span=transitionTop-(top+side*scale)
+      guide(94,transitionTop,mid-14,transitionTop)
+      out+='<path stroke="#2d526c" stroke-width=".7" d="M100 '+(top+side*scale)+'V'+transitionTop+'"/>'+
+        '<path fill="#2d526c" d="M100 '+(top+side*scale)+'l-1.2 4h2.4ZM100 '+transitionTop+'l-1.2 -4h2.4Z"/>'+
+        '<text x="104" y="'+(transitionTop-3)+'" font-size="9.4" font-weight="600" fill="#122e45">'+ref(span/scale)+'</text>'
+
+      // Ширина шейки на уровнях +32,8 и −28,7 от оси отверстий.
+      // Учитываем стрелу дуги R350 по обе стороны от оси симметрии.
+      const web=num(get('Толщина шейки'))
+      for(const [dy,labelY] of [[32.8,162],[-28.7,218]]){
+        const width=web+2*(350-Math.sqrt(350**2-dy**2))
+        const y=axis-dy*scale, half=width*scale/2
+        const x=mid-half, r=mid+half
+        guide(x,y,r,y)
+        guide(x,y,196,labelY)
+        guide(196,labelY,172,labelY)
+        out+='<path fill="#2d526c" d="M'+x+' '+y+'l4 -1.2v2.4ZM'+r+' '+y+'l-4 -1.2v2.4Z"/>'+
+          '<text x="184" y="'+(labelY-2)+'" font-size="9.4" text-anchor="middle" fill="#122e45" font-weight="600" stroke="white" stroke-width="2" paint-order="stroke">'+ref(width)+'</text>'
+      }
+
+      const edge=toe+3
+      const slopeEnd=edge+6.8
+      const offset=3*(axisHeight-halfWeb-slopeEnd) // Уклон 1:3 от оси.
+      const joint=mid+offset*scale
+      guide(joint,bot-slopeEnd*scale,joint,285)
+      dimension(mid,281,offset*scale,ref(offset))
+      acrossHeight(bendX,bot-edge*scale,386)
+      acrossHeight(joint,bot-slopeEnd*scale,410)
+      guide(right,bot,434,bot)
+      dimension(381,bot,edge*scale,ref(edge),true,edge*scale/2)
+      dimension(405,bot,slopeEnd*scale,ref(slopeEnd),true)
+      dimension(429,bot,bot-lower,ref(axisHeight-28.7),true)
+      const yJoint=bot-slopeEnd*scale, yBend=bot-edge*scale, yToe=bot-toe*scale
+      guide(83,lower,mid-web*scale/2,lower)
+      guide(83,yJoint,mid-offset*scale,yJoint)
+      guide(83,yBend,mid-bend*scale,yBend)
+      guide(83,yToe,left,yToe)
+      dimension(89,yJoint,yJoint-lower,ref(axisHeight-28.7-slopeEnd),true,undefined,false)
+      dimension(89,yBend,yBend-yJoint,ref(slopeEnd-edge),true,-11,false)
+      dimension(110,yToe,yToe-yBend,ref(edge-toe),true,-10)
+      call(left+16,bot-20,125,264,'1:6*')
+      // Длина наклонной грани подошвы от перехода R15 до перелома.
+      const run=bend-offset, rise=slopeEnd-edge
+      const slope=Math.hypot(run,rise)
+      out+='<g transform="translate('+(mid-bend*scale)+' '+yBend+') rotate('+(-Math.atan2(rise,run)*180/Math.PI)+')">'
+      guide(0,0,0,19)
+      guide(slope*scale,0,slope*scale,19)
+      dimension(0,16,slope*scale,ref(slope))
+      out+='</g>'
+      out+='<text x="220" y="337" text-anchor="middle" fill="#215979" font-size="8.6">* Справочные размеры и уклоны. Расчётные размеры округлены до 0,1 мм.</text>'
     }
     // ГОСТ 6368-82, черт. 2–4. Хорда верха, ось отверстия от верха и уклоны граней.
     const extra={

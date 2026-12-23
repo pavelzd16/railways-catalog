@@ -1,4 +1,5 @@
 import {leaders} from './leaders.mjs'
+import {r43Drilling} from './r43.mjs'
 import {baseDiagram} from './base.mjs'
 import {drilling} from './review.mjs'
 // From project root: node scripts/atlas/build.mjs
@@ -57,7 +58,9 @@ function build(d,sheet){
  const mine=['Р38','Р43'].includes(code),tram=code.startsWith('РТ')
  const slots=({'Р8':[22,16],'Р11':[22,16],'Р18':[26,19],'Р24':[29,22]})[code]
  rect(42,953,1037,229,'#f1f6f9')
- if((rail&&!weld)||mine||tram||drilling[code]){
+ if(code==='Р43'){
+  s+=r43Drilling()
+ }else if((rail&&!weld)||mine||tram||drilling[code]){
   const [offsets,diameter,axis]=drilling[code]?[code.startsWith('ASCE')?[63.5,190.5]:[101.6,228.6,381],...drilling[code]]:tram?[[76,236],30,82]:mine?[[56,166,326],29,code==='Р38'?52.5:62.5]:code==='Р50'?[[66,216,356],34,68.5]:[[96,316,446],36,code==='Р65'?78.5:80.4]
   text(67,995,'Болтовой стык',26,navy,'start',700)
   text(67,1038,'Вариант с отверстиями Ø'+fmt(diameter))

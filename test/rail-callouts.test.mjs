@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {profiles} from '../src/entities/drawings/library.ts'
 import {dimensions} from '../scripts/atlas/values.mjs'
 import {leaders} from '../scripts/atlas/leaders.mjs'
+import {r43Drilling} from '../scripts/atlas/r43.mjs'
 
 const read=id=>readFileSync(new URL('../public/drawings/'+id+'.svg',import.meta.url),'utf8')
 test('Проверка выносок всех семейств по исходным контурам и размерным таблицам',()=>{
@@ -27,7 +28,7 @@ test('Проверка выносок всех семейств по исход�
 })
 test('Дополнительные размеры нанесены на сечение отдельно от таблицы',()=>{
   const additions={
-    Р43:['5,7','32,8','28,7','35,5','R5'],
+    Р43:['5,7','32,8','28,7','35,5','R5','68,5','62,5','46*','0,9*','13,9*','30,4*','18,6*','14*','20,8*','33,8*'],
     Р24:['30,7','26,3','61,5','1:4,49','R3','R200','R150','6,75'],
     Р18:['24,2','20,9','51','1:1,804','1:3,8','R4','R80','4,25','36,1'],
     Р11:['19,4','17,25','45,5','1:2,78','R3,5','4','33,3'],
@@ -37,6 +38,31 @@ test('Дополнительные размеры нанесены на сече
     const overlay=leaders(d,read(sheet.id),dimensions(d,sheet))
     for(const label of labels)assert.ok(overlay.includes('>'+label+'<'),code+' '+label)
   }
+})
+test('Р43 — обе половины шейки и дополнительные размеры при радиусе R12',()=>{
+  const section=read('full/rels-r43').split('>Параметр<')[0]
+  assert.equal(section.match(/>35,5</g)?.length,2)
+  assert.equal(section.match(/>R350</g)?.length,2)
+  for(const size of ['39','11'])assert.ok(section.includes('>'+size+'<'))
+  assert.match(section,/>R12</)
+  assert.doesNotMatch(section,/>R10</)
+  assert.match(section,/Справочные размеры/)
+  for(const label of ['17,6*','16,9*','21,5*','1:6*','13*','16,5*','8,6*','3*','6,8*']){
+    assert.ok(section.includes('>'+label+'<'),label)
+  }
+  assert.equal(section.match(/>13\*<\/text>/g)?.length,2)
+  assert.match(section,/>Нейтральная ось</)
+  assert.match(section,/>Ось отверстий</)
+})
+test('Р43 — один лист по ГОСТ 30165-94 с тремя круглыми отверстиями Ø29',()=>{
+  const main=read('full/rels-r43')
+  assert.match(main,/ГОСТ 30165-94/)
+  assert.doesNotMatch(main,/7173|>R10<|овал|Ø(?!29)|NaN|undefined|<script/i)
+  assert.ok(main.includes(r43Drilling()))
+  assert.equal(r43Drilling().split(' r="14.5"').length-1,3)
+  for(const label of ['Ø29','56','166','326','62,5'])assert.ok(r43Drilling().includes('>'+label+'<'),label)
+  const pdf=readFileSync(new URL('../public/drawings/full/rels-r43.pdf',import.meta.url),'latin1')
+  assert.equal(pdf.match(/\/Type\s*\/Page\b/g)?.length,1)
 })
 test('Р33, спорные размеры и справочные параметры остаются раздельными',()=>{
   const svg=name=>read('full/rels-'+name)
