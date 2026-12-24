@@ -15,10 +15,7 @@ export function SaleTerms({ product, request }: { product: Product; request: (te
   const linkStyle = 'font-semibold text-primary underline underline-offset-2'
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-muted/60 px-3 py-2.5 text-sm leading-5">
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
-        <span><b>Минимальная партия</b> — {terms.minimum || 'по согласованию'}</span>
-        {!product.gost && <span>ГОСТ уточним при заказе</span>}
-      </div>
+      {!product.gost && <span>ГОСТ уточним при заказе</span>}
       {used && (
         <div className="order-last w-full border-t border-border pt-2">
           {terms.lot && <p className="font-semibold">Партия {terms.lot}</p>}

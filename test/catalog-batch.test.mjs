@@ -95,10 +95,8 @@ test('Условия отгрузки берём из данных товара,
     { label: 'Остаток партии', value: 17, unit: 'шт.' },
     { label: 'Сертификат', value: 'https://example.com/doc.pdf' },
     { label: 'Паспорт партии', value: '/uploads/lot.pdf' },
-    { label: 'Минимальная партия', value: '10 шт.' },
   ] })
   assert.equal(terms.remaining, '17 шт.')
-  assert.equal(terms.minimum, '10 шт.')
   assert.equal(terms.passport, '/uploads/lot.pdf')
   assert.equal(terms.certificate, '')
 })

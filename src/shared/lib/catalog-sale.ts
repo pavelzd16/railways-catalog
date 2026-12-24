@@ -84,7 +84,6 @@ export function saleTerms(product: Product) {
   }
   const lot = field(/^(?:номер партии|партия)$/i)
   return {
-    minimum: field(/^(?:минимальная партия|минимальный заказ)$/i),
     certificate: documentLink(/^сертификат(?: качества| соответствия)?$/i),
     passport: documentLink(/^паспорт партии$/i),
     lot,
