@@ -1,19 +1,17 @@
 import { formatPrice } from '@/shared/lib/catalog-helpers'
 
-export function PriceWithVat({ amount, className }: { amount: string; className: string }) {
-  return (
-    <span className="inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1">
-      <span className={className}>{amount}</span>
-      <span className="whitespace-nowrap text-sm font-medium text-emerald-700">с НДС 22%</span>
-    </span>
-  )
+export function VatNote() {
+  return <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-emerald-700">с НДС 22%</span>
 }
 
 export function ProductPrice({ price, unit }: { price: number; unit: string }) {
   return (
-    <>
-      <PriceWithVat amount={`от ${formatPrice(price)} ₽`} className="text-2xl font-bold text-primary sm:text-3xl" />
-      <span className="text-sm text-muted-foreground">{unit}</span>
-    </>
+    <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+      <span className="text-2xl font-bold text-primary sm:text-3xl">от {formatPrice(price)} ₽</span>
+      <span className="inline-flex flex-wrap items-baseline gap-x-3 text-sm text-muted-foreground">
+        <span>{unit}</span>
+        <VatNote />
+      </span>
+    </span>
   )
 }

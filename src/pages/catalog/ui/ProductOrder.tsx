@@ -6,7 +6,7 @@ import { GostLinks } from '@/entities/normativ/ui/GostLinks'
 import type { ProductDetailed } from '@/entities/product/api/product.api'
 import { Button } from '@/shared/ui/Button'
 import { PriceNote } from '@/shared/ui/PriceNote'
-import { PriceWithVat, ProductPrice } from '@/shared/ui/ProductPrice'
+import { ProductPrice, VatNote } from '@/shared/ui/ProductPrice'
 import { PriceSwitch } from '@/widgets/price-switch/PriceSwitch'
 import { VolumeTiers } from '@/widgets/volume-tiers/VolumeTiers'
 import {
@@ -141,13 +141,12 @@ function OrderResult({ order }: { order: Order }) {
           Срок поставки ещё {numberRu(missing)} {need.unit === 'kit' ? 'компл.' : 'шт.'} уточним в заявке.
         </p>
       )}
-      <div className="@container flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border pt-4 font-semibold">
-        <span>За партию</span>
-        {cost !== null ? (
-          <PriceWithVat amount={totalPrice(cost)} className="text-xl font-bold tracking-tight tabular-nums @[18rem]:text-2xl @[26rem]:text-[27px]" />
-        ) : (
-          <span className="text-2xl font-bold tracking-tight sm:text-[27px]">{totalPrice(cost)}</span>
-        )}
+      <div className="@container flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-4 font-semibold">
+        <span className="flex grow flex-col @[26rem]:flex-row @[26rem]:items-center @[26rem]:justify-between">
+          <span>За партию</span>
+          {cost !== null && <VatNote />}
+        </span>
+        <span className="text-2xl font-bold tracking-tight tabular-nums sm:text-[27px]">{totalPrice(cost)}</span>
       </div>
       <p className="mt-2 text-[13px] text-muted-foreground">
         {options.unit === 'quantity' ? 'Укажите единицу измерения в тексте заявки.'
