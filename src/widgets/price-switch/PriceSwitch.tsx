@@ -2,6 +2,7 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { formatPrice } from '@/shared/lib/catalog-helpers'
 import { cn } from '@/shared/lib/cn'
 import type { PriceConversion } from '@/shared/lib/price-convert'
+import { ProductPrice } from '@/shared/ui/ProductPrice'
 
 /**
  * Цена за тонну с переключателем «т / кг / пог. м / шт». Крупная цифра меняется
@@ -19,10 +20,7 @@ export function PriceSwitch({ conversion, badge }: { conversion: PriceConversion
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="flex items-baseline gap-2">
-          <span className="text-3xl font-bold text-primary">от {formatPrice(selected.price)} ₽</span>
-          <span className="text-sm text-muted-foreground">{selected.unit}</span>
-        </span>
+        <ProductPrice price={selected.price} unit={selected.unit} />
         {badge}
       </div>
 
@@ -30,7 +28,7 @@ export function PriceSwitch({ conversion, badge }: { conversion: PriceConversion
         <div
           role="group"
           aria-label="Показать цену"
-          className="inline-flex shrink-0 flex-wrap gap-1 rounded-lg border border-border bg-muted p-1"
+          className="inline-flex max-w-full shrink-0 flex-wrap gap-1 rounded-lg border border-border bg-muted p-1"
         >
           {options.map((option) => {
             const active = option.key === selected.key
@@ -60,7 +58,7 @@ export function PriceSwitch({ conversion, badge }: { conversion: PriceConversion
             {others.map((option, index) => (
               <Fragment key={option.key}>
                 {index > 0 && ' · '}
-                <span className="whitespace-nowrap">
+                <span className="sm:whitespace-nowrap">
                   {index === 0 && 'В пересчёте: '}
                   <span className="font-semibold text-foreground">{formatPrice(option.price)} ₽</span> {option.unit}
                 </span>

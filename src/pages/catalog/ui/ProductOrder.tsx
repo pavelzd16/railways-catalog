@@ -4,9 +4,9 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { FiArrowRight, FiMinus, FiPlus } from 'react-icons/fi'
 import { GostLinks } from '@/entities/normativ/ui/GostLinks'
 import type { ProductDetailed } from '@/entities/product/api/product.api'
-import { formatPrice } from '@/shared/lib/catalog-helpers'
 import { Button } from '@/shared/ui/Button'
 import { PriceNote } from '@/shared/ui/PriceNote'
+import { ProductPrice, VatNote } from '@/shared/ui/ProductPrice'
 import { PriceSwitch } from '@/widgets/price-switch/PriceSwitch'
 import { VolumeTiers } from '@/widgets/volume-tiers/VolumeTiers'
 import {
@@ -141,8 +141,11 @@ function OrderResult({ order }: { order: Order }) {
           Срок поставки ещё {numberRu(missing)} {need.unit === 'kit' ? 'компл.' : 'шт.'} уточним в заявке.
         </p>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 font-semibold">
-        <span>За партию</span>
+      <div className="@container flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-4 font-semibold">
+        <span className="flex grow flex-col @[26rem]:flex-row @[26rem]:items-center @[26rem]:justify-between">
+          <span>За партию</span>
+          {cost !== null && <VatNote />}
+        </span>
         <span className="text-2xl font-bold tracking-tight tabular-nums sm:text-[27px]">{totalPrice(cost)}</span>
       </div>
       <p className="mt-2 text-[13px] text-muted-foreground">
@@ -179,13 +182,14 @@ export function ProductOrder({ product, reference, order, onRequest, children }:
         <p className="text-sm text-muted-foreground"><GostLinks gost={product.gost} normDocs={product.normDocs} /></p>
       )}
       {conversion ? (
-        <div className="[&_[role=group]]:max-w-full [&_span.flex]:flex-wrap max-sm:[&_span.whitespace-nowrap]:whitespace-normal">
-          <PriceSwitch conversion={conversion} badge={<PriceNote variant="chip" />} />
-        </div>
+        <PriceSwitch conversion={conversion} badge={<PriceNote variant="chip" />} />
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-2xl font-bold text-primary sm:text-3xl">{price ? `от ${formatPrice(price)} ₽` : 'По запросу'}</span>
-          {price && <span className="text-sm text-muted-foreground">{priceUnit || 'Единицу цены уточним при заказе'}</span>}
+          {price ? (
+            <ProductPrice price={price} unit={priceUnit || 'Единицу цены уточним при заказе'} />
+          ) : (
+            <span className="text-2xl font-bold text-primary sm:text-3xl">По запросу</span>
+          )}
           {!reference && <PriceNote variant="chip" />}
         </div>
       )}
