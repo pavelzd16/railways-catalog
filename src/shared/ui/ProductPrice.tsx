@@ -1,7 +1,7 @@
 import { formatPrice } from '@/shared/lib/catalog-helpers'
 
 export function VatNote() {
-  return <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-muted-foreground">с НДС 22%</span>
+  return <span className="shrink-0 whitespace-nowrap text-[13px] font-semibold text-emerald-700">с НДС 22%</span>
 }
 
 export function ProductPrice({ price, unit }: { price: number; unit: string }) {
