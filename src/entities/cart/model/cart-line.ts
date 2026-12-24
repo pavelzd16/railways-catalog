@@ -2,6 +2,7 @@ import type { CartItem } from './types.ts'
 import type { Product } from '../../product/model/types.ts'
 import {
   batchCost,
+  pieceBatch,
   orderOptions,
   tons,
   unitLabels,
@@ -15,27 +16,41 @@ export function cartSelection(order: {
   valid: boolean
   need: Need
   batch: ReturnType<typeof railBatch>
+  pieces?: ReturnType<typeof pieceBatch>
+  measured?: { t: number } | null
 }): Selection | null {
   if (!order.valid) return null
   const { need, batch } = order
   const amount = parseQuantity(need.raw, 'm')
   if (!amount) return null
+  if (order.pieces) return {
+    quantity: order.pieces.pc, byPiece: true,
+    requested: need.unit === 't' || need.unit === 'kg' ? { amount, unit: need.unit } : undefined,
+  }
+  if (order.measured) return {
+    quantity: order.measured.t,
+    requested: need.unit === 'm' || need.unit === 'kg' ? { amount, unit: need.unit } : undefined,
+  }
   if (!batch) return { quantity: amount }
   return {
     quantity: batch.pc,
     railLength: batch.length,
-    requested: need.unit === 'm' || need.unit === 't' ? { amount, unit: need.unit } : undefined,
+    requested: need.unit === 'm' || need.unit === 't' || need.unit === 'kg' ? { amount, unit: need.unit } : undefined,
   }
 }
 
 // В каталоге у мерного рельса показана цена одного рельса первой длины.
 // Старые строки без длины остаются в единицах прайса, в том числе в тоннах.
 export function singleItem(product: Product): Selection {
-  return { quantity: 1, railLength: orderOptions(product).sizes[0]?.m }
+  const options = orderOptions(product)
+  if (options.piece && options.saleUnit === 'pc') return { quantity: 1, byPiece: true }
+  return { quantity: 1, railLength: options.sizes[0]?.m }
 }
 
 export function lineId(item: CartItem) {
-  return item.railLength == null ? item.product.id : item.product.id + ':' + item.railLength
+  const id = item.byPiece ? item.product.id + ':pc'
+    : item.railLength == null ? item.product.id : item.product.id + ':' + item.railLength
+  return item.extras?.length ? id + ':' + JSON.stringify(item.extras) : id
 }
 
 const sumQuantities = (a: number, b: number) => (Math.round(a * 1e6) + Math.round(b * 1e6)) / 1e6
@@ -56,21 +71,28 @@ export function cartLine(item: CartItem) {
   const { product, quantity, railLength, requested } = item
   const options = orderOptions(product)
   const size = options.sizes.find((s) => s.m === railLength)
-  const unit = railLength != null ? 'pc' : options.saleUnit
+  const unit = item.byPiece || railLength != null ? 'pc' : options.saleUnit
   const label = unitLabels[unit]
-  const rate = railLength != null ? (size?.price ?? null) : options.priceUnit ? options.price : null
-  const cost = batchCost(rate, quantity)
+  const pieces = item.byPiece ? pieceBatch(options, quantity) : null
+  const rate = item.byPiece ? pieceBatch(options, 1)?.cost ?? null : railLength != null ? (size?.price ?? null) : options.priceUnit ? options.price : null
+  const cost = item.byPiece ? pieces?.cost ?? null : batchCost(rate, quantity)
   const amount = [numberRu(quantity), label].filter(Boolean).join(' ')
   const details = []
-  if (railLength != null) {
+  if (item.byPiece) {
+    details.push(pieces ? numberRu(pieces.kg) + ' кг' : 'массу уточнит менеджер')
+    if (options.piece?.reference) details.push('справочная масса')
+    if (requested) details.push('запрошено от ' + numberRu(requested.amount) + ' ' + unitLabels[requested.unit])
+  } else if (railLength != null) {
     details.push('по ' + numberRu(railLength) + ' м', 'всего ' + numberRu(railLength * quantity) + ' м')
     if (options.kgPerM)
       details.push('≈ ' + tons((quantity * Math.round(railLength * options.kgPerM * 1e6)) / 1e9) + ' т')
     if (size?.estimated) details.push('длина расчётная')
     if (requested) details.push('запрошено ' + numberRu(requested.amount) + ' ' + unitLabels[requested.unit])
-  } else if (!label) details.push('единицу уточнит менеджер')
+  } else if (requested) details.push('запрошено ' + numberRu(requested.amount) + ' ' + unitLabels[requested.unit])
+  else if (!label) details.push('единицу уточнит менеджер')
   // /order умножает целое количество на исходную цену из каталога.
   const requiresRequest =
+    !!item.extras?.length || !!item.byPiece || !!requested ||
     !Number.isInteger(quantity) ||
     unit !== options.saleUnit ||
     unit === 'quantity' ||
@@ -79,14 +101,14 @@ export function cartLine(item: CartItem) {
     amount,
     label,
     rate,
-    details: details.join(' · '),
+    details: [...details, ...(item.extras ?? [])].join(' · '),
     requiresRequest,
     cost: Number.isFinite(cost) ? cost : null,
   }
 }
 
 export function changeByOne(item: CartItem, direction: 1 | -1) {
-  const step = !item.railLength && orderOptions(item.product).saleUnit === 't' ? 0.1 : 1
+  const step = !item.byPiece && !item.railLength && orderOptions(item.product).saleUnit === 't' ? 0.1 : 1
   return sumQuantities(item.quantity, direction * step)
 }
 

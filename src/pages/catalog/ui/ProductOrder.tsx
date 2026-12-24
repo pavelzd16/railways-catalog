@@ -1,4 +1,6 @@
 import { orderGroup } from '@/shared/lib/product-groups'
+import { isPlate, saleTerms, showSaleTerms } from '@/shared/lib/catalog-sale'
+import { SaleTerms } from './SaleTerms'
 import { useCart } from '@/entities/cart/model/use-cart'
 import { useMemo, useState, type ReactNode } from 'react'
 import { FiArrowRight, FiMinus, FiPlus } from 'react-icons/fi'
@@ -19,10 +21,10 @@ export function useProductOrder(product: ProductDetailed, reference: boolean) {
   const options = useMemo(() => orderOptions(product, reference), [product, reference])
   const [length, selectLength] = useState(options.sizes[0]?.m)
   const [unit, setUnit] = useState<OrderUnit>(options.unit)
-  const [need, setNeed] = useState<Need>({ unit, raw: options.sizes.length ? '111' : '1' })
+  const [need, setNeed] = useState<Need>({ unit, raw: options.sizes.length && unit === 'm' ? '111' : '1' })
   const [stepStart, setStepStart] = useState<{ need: Need; unit: OrderUnit; value: string }>()
   const result = calculateOrder(options, need, length)
-  const value = displayedQuantity(need, unit, result.batch)
+  const value = displayedQuantity(need, unit, result.batch, result.pieces, result.measured)
 
   function changeUnit(next: OrderUnit) {
     if (unit === next) return
@@ -35,6 +37,15 @@ export function useProductOrder(product: ProductDetailed, reference: boolean) {
   function setLength(next: number) {
     setStepStart(undefined)
     selectLength(next)
+  }
+  function selectPrice(key: string) {
+    const size = options.sizes.find(s => key === 'pc-' + s.m)
+    if (size) {
+      setLength(size.m)
+      changeUnit('pc')
+    } else if (key === 'm' || key === 'pc' || key === 't' || key === 'kg') {
+      changeUnit(key)
+    }
   }
   function changeValue(raw: string) {
     setStepStart(undefined)
@@ -53,7 +64,10 @@ export function useProductOrder(product: ProductDetailed, reference: boolean) {
     if (unit !== need.unit) setStepStart({ need, unit, value })
     setNeed({ unit, raw: next })
   }
-  return { ...result, options, length, setLength, unit, need, value, changeUnit, changeValue, step }
+  const priceKey = unit === 'pc' && length ? 'pc-' + length : unit
+  const linked = !!(options.piece || options.sizes.length || options.byMeter)
+  return { ...result, options, length, setLength, unit, need, value, changeUnit, changeValue, step,
+    priceSelection: linked ? { selectedKey: priceKey, onSelect: selectPrice } : {} }
 }
 
 type Order = ReturnType<typeof useProductOrder>
@@ -62,12 +76,15 @@ const railLabels = {
   m: 'Общая длина рельсов, м',
   pc: 'Количество целых рельсов, шт.',
   t: 'Минимальная масса партии, т',
+  kg: 'Минимальная масса партии, кг',
 }
 
 function Quantity({ order }: { order: Order }) {
   const { storageReady } = useCart()
   const { unit, options, length, valid } = order
   const byRail = options.sizes.length > 0
+  const units: OrderUnit[] = byRail ? ['m', 'pc', 't', 'kg']
+    : options.piece ? ['t', 'kg', 'pc'] : options.byMeter ? ['t', 'kg', 'm'] : []
   const label = byRail && unit in railLabels ? railLabels[unit as keyof typeof railLabels]
     : 'Количество для заявки' + (unitLabels[unit] ? ', ' + unitLabels[unit] : '')
   return (
@@ -97,9 +114,9 @@ function Quantity({ order }: { order: Order }) {
           <button type="button" aria-label="Увеличить количество" onClick={() => order.step(1)}
             className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-muted"><FiPlus aria-hidden /></button>
         </div>
-        {byRail ? (
-          <div className="grid w-full max-w-64 grid-cols-3 gap-1.5" role="group" aria-label="Единица ввода">
-            {(['m', 'pc', 't'] as const).map(key => (
+        {units.length ? (
+          <div className="grid w-full max-w-64 auto-cols-fr grid-flow-col gap-1.5" role="group" aria-label="Единица ввода">
+            {units.map(key => (
               <button type="button" key={key} aria-pressed={unit === key} onClick={() => order.changeUnit(key)}
                 className="min-h-11 rounded-lg bg-muted text-sm font-bold hover:bg-foreground/10 aria-pressed:bg-foreground aria-pressed:text-background">
                 {unitLabels[key]}
@@ -112,8 +129,8 @@ function Quantity({ order }: { order: Order }) {
   )
 }
 
-function OrderResult({ order }: { order: Order }) {
-  const { options, batch, need, missing, cost, valid } = order
+function OrderResult({ order, plate }: { order: Order; plate: boolean }) {
+  const { options, batch, pieces, measured, need, missing, cost, valid } = order
   if (!valid) return <p className="text-sm text-primary">{order.summary}</p>
   const amount = numberRu(Number(need.raw.replace(',', '.')))
   return (
@@ -128,7 +145,7 @@ function OrderResult({ order }: { order: Order }) {
           <p className="text-[13px] text-muted-foreground">
             {need.unit === 'm' && batch.extra > 0
               ? `На ${amount} м нужно ${numberRu(batch.pc)} шт. Запас по длине ${numberRu(batch.extra)} м.`
-              : need.unit === 't' ? `Округляем до целых рельсов для партии от ${amount} т.`
+              : need.unit === 't' || need.unit === 'kg' ? `Округляем до целых рельсов для партии от ${amount} ${unitLabels[need.unit]}.`
                 : `Расчёт для целых рельсов длиной ${numberRu(batch.length)} м.`}
           </p>
           {options.sizes.some(s => s.m === batch.length && s.estimated) && (
@@ -136,6 +153,17 @@ function OrderResult({ order }: { order: Order }) {
           )}
         </div>
       )}
+      {pieces && options.piece && (
+        <div className="mb-3 space-y-1">
+          <p className="font-semibold tabular-nums">
+            {numberRu(pieces.pc)} шт. × {numberRu(options.piece.grams / 1000)} кг = {numberRu(pieces.kg)} кг
+          </p>
+          {(need.unit === 't' || need.unit === 'kg') && pieces[need.unit] > Number(need.raw.replace(',', '.')) && (
+            <p className="text-sm text-muted-foreground">Для {amount} {unitLabels[need.unit]} округляем количество до целых штук. Стоимость рассчитана по массе отгрузки.</p>
+          )}
+        </div>
+      )}
+      {measured && <p className="mb-3 text-sm font-semibold">≈ {numberRu(measured.m)} м · {numberRu(measured.kg)} кг. Длины уточним при заказе.</p>}
       {missing > 0 && (
         <p className="mb-4 text-sm text-primary">
           Срок поставки ещё {numberRu(missing)} {need.unit === 'kit' ? 'компл.' : 'шт.'} уточним в заявке.
@@ -150,7 +178,7 @@ function OrderResult({ order }: { order: Order }) {
       </div>
       <p className="mt-2 text-[13px] text-muted-foreground">
         {options.unit === 'quantity' ? 'Укажите единицу измерения в тексте заявки.'
-          : options.rail ? 'Крепёж, доставку и услуги рассчитаем отдельно.' : 'Доставку и услуги рассчитаем отдельно.'}
+          : options.rail || plate ? 'Крепёж и доставка в сумму не входят. Доставку рассчитаем по городу выгрузки и объёму партии.' : 'Доставку и услуги рассчитаем отдельно.'}
       </p>
     </>
   )
@@ -160,21 +188,25 @@ interface Props {
   product: ProductDetailed
   reference: boolean
   order: Order
-  onRequest: (kind: 'price' | 'specification') => void
+  onRequest: (kind: 'price' | 'specification', text?: string) => void
+  selector?: ReactNode
   children?: ReactNode
 }
 
-export function ProductOrder({ product, reference, order, onRequest, children }: Props) {
-  const { stock, conversion, price, priceUnit, unit, rail } = order.options
-  const stockUnit = rail || unit === 'pc' ? 'шт.' : unit === 'kit' ? 'компл.' : ''
+export function ProductOrder({ product, reference, order, onRequest, selector, children }: Props) {
+  const { stock, conversion, price, priceUnit, saleUnit, rail } = order.options
+  const stockUnit = rail || saleUnit === 'pc' ? 'шт.' : saleUnit === 'kit' ? 'компл.' : ''
+  const terms = !reference && showSaleTerms(product)
+  const askPrice = terms && !price
   return (
     <section id="order" aria-label="Расчёт партии"
       className="min-w-0 scroll-mt-24 space-y-4 rounded-[16px] border border-border bg-card p-4 shadow-sm [overflow-wrap:anywhere] sm:p-5">
+      {selector}
       {stock !== null && (
         <p className={stock > 0 ? 'flex items-center gap-2 text-sm font-semibold text-emerald-700' : 'text-sm font-semibold'}>
           {stock > 0 ? <>
             <span aria-hidden className="size-2 rounded-full bg-emerald-600" />
-            В наличии{stockUnit && ` ${numberRu(stock)} ${stockUnit}`}
+            {rail && product.condition === 'used' && !saleTerms(product).lot ? 'Всего в наличии' : 'В наличии'}{stockUnit && ` ${numberRu(stock)} ${stockUnit}`}
           </> : 'Под заказ'}
         </p>
       )}
@@ -182,7 +214,7 @@ export function ProductOrder({ product, reference, order, onRequest, children }:
         <p className="text-sm text-muted-foreground"><GostLinks gost={product.gost} normDocs={product.normDocs} /></p>
       )}
       {conversion ? (
-        <PriceSwitch conversion={conversion} badge={<PriceNote variant="chip" />} />
+        <PriceSwitch conversion={conversion} {...order.priceSelection} badge={<PriceNote variant="chip" />} />
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {price ? (
@@ -193,14 +225,15 @@ export function ProductOrder({ product, reference, order, onRequest, children }:
           {!reference && <PriceNote variant="chip" />}
         </div>
       )}
+      {terms && <SaleTerms product={product} request={text => onRequest('specification', text)} />}
       {!reference && (
         <VolumeTiers group={orderGroup(product)}
           className="max-sm:p-3 max-sm:[&_ol]:grid-cols-2" onRequest={() => onRequest('price')} />
       )}
       <Quantity order={order} />
-      <div id="order-result" role="status" aria-atomic="true"><OrderResult order={order} /></div>
-      <Button type="button" className="w-full" disabled={!order.valid} onClick={() => onRequest('specification')}>
-        {reference ? 'Запросить или подобрать крепление' : 'Сформировать заявку'} <FiArrowRight aria-hidden />
+      <div id="order-result" role="status" aria-atomic="true"><OrderResult order={order} plate={isPlate(product)} /></div>
+      <Button type="button" className="w-full" disabled={!order.valid} onClick={() => onRequest(askPrice ? 'price' : 'specification')}>
+        {reference ? 'Запросить или подобрать крепление' : askPrice ? 'Запросить цену' : 'Сформировать заявку'} <FiArrowRight aria-hidden />
       </Button>
       {children}
     </section>

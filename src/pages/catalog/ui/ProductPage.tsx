@@ -7,6 +7,7 @@ import type { ProductDetailed } from '@/entities/product/api/product.api'
 import { ProductCard } from '@/entities/product/ui/ProductCard'
 import { AtlasLink } from '@/features/fastenings/FasteningAtlas'
 import { kitForSku } from '@/shared/lib/kit-composition'
+import { isPlate, railLots, saleTerms, showSaleTerms } from '@/shared/lib/catalog-sale'
 import { isRailProduct } from '@/shared/lib/price-convert'
 import { buildProductFaq } from '@/shared/lib/product-faq'
 import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
@@ -57,16 +58,35 @@ export function ProductPage() {
   }
 
   // У разных производителей может быть одинаковая маркировка.
-  return <ProductContent key={product.id + '/' + product.slug} product={product} />
+  return <ProductOffers key={product.id + '/' + product.slug} product={product} />
+}
+
+function ProductOffers({ product }: { product: ProductDetailed }) {
+  const lots = railLots(product)
+  const [selected, setSelected] = useState('')
+  const id = selected || lots.keys().next().value || ''
+  const selector = lots.size > 1 && (
+    <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+      Выберите партию
+      <select className="min-h-11 max-w-full rounded-lg border border-border px-3" value={id}
+        onChange={event => setSelected(event.target.value)}>
+        {Array.from(lots.keys(), key => <option key={key} value={key}>{key}</option>)}
+      </select>
+    </label>
+  )
+  return <ProductContent key={id} product={lots.get(id) ?? product} selector={selector} />
 }
 
 type RequestKind = 'price' | 'specification'
 
-function ProductContent({ product }: { product: ProductDetailed }) {
+function ProductContent({ product, selector }: { product: ProductDetailed; selector: React.ReactNode }) {
   const reference = product.categorySlug === craneFastenerNativeSlug
   const rail = isRailProduct(product)
   const { addToCart, storageReady } = useCart()
   const order = useProductOrder(product, reference)
+  const terms = !reference && showSaleTerms(product)
+  const askPrice = terms && !order.options.price
+  const [requestText, setRequestText] = useState('')
   const [requestOpen, setRequestOpen] = useState(false)
   const [requestKind, setRequestKind] = useState<RequestKind>('specification')
   const [clamps, setClamps] = useState<string[]>([])
@@ -80,17 +100,23 @@ function ProductContent({ product }: { product: ProductDetailed }) {
   const similar = product.similarProducts ?? []
 
   const extras = [...clamps, ...joints]
+  if (terms && product.condition === 'used' && rail) {
+    const lot = saleTerms(product).lot
+    if (lot) extras.push('Партия ' + lot)
+    extras.push('Подтвердите длины, износ и остаток на дату расчёта')
+  }
   if (delivery.cut) extras.push('Резка в размер')
-  if (delivery.fasteners) extras.push('Подбор крепежа по проекту')
+  if (delivery.fasteners) extras.push('Крепёж — подобрать и рассчитать отдельной строкой')
   if (delivery.city.trim()) extras.push('Доставка — ' + delivery.city.trim())
 
-  function openRequest(kind: RequestKind) {
+  function openRequest(kind: RequestKind, text = '') {
     if (!order.valid) {
       const field = document.getElementById('quantity')
       field?.scrollIntoView({ block: 'center' })
       field?.focus({ preventScroll: true })
       return
     }
+    setRequestText(text)
     setRequestKind(kind)
     setRequestOpen(true)
   }
@@ -110,8 +136,10 @@ function ProductContent({ product }: { product: ProductDetailed }) {
         product={product}
         reference={reference}
         kind={requestKind}
-        lines={order.lines}
-        extras={extras}
+        lines={terms && order.cost != null
+          ? [...order.lines, 'Ориентировочная стоимость без доставки — от ' + order.cost.toLocaleString('ru-RU') + ' ₽ с НДС 22%.']
+          : order.lines}
+        extras={requestText ? [...extras, requestText] : extras}
       />
       <div className="product-page">
         <ProductHeading product={product} reference={reference} />
@@ -131,12 +159,12 @@ function ProductContent({ product }: { product: ProductDetailed }) {
             {reference && <ProductAssembly slug={product.slug} />}
             <CraneClamps product={product} selected={clamps} onChange={setClamps} />
           </div>
-          <ProductOrder product={product} reference={reference} order={order} onRequest={openRequest}>
+          <ProductOrder selector={selector} product={product} reference={reference} order={order} onRequest={openRequest}>
             {!reference && (
               <Button type="button" variant="ghost" size="sm" className="mx-auto mt-1 flex text-sm text-muted-foreground"
                 disabled={!storageReady || !order.valid} onClick={() => {
                   const selection = cartSelection(order)
-                  if (selection) addToCart(product, selection)
+                  if (selection) addToCart(product, terms && extras.length ? { ...selection, extras } : selection)
                 }}>
                 <FiShoppingCart aria-hidden /> В корзину
               </Button>
@@ -157,7 +185,7 @@ function ProductContent({ product }: { product: ProductDetailed }) {
 
         {!reference && <RelatedParts product={product}/>}
         <div className="product-logistics print:hidden">
-          <ProductDelivery rail={rail} batch={order.batch} value={delivery} onChange={setDelivery} />
+          <ProductDelivery rail={rail} plate={isPlate(product)} batch={order.batch} value={delivery} onChange={setDelivery} />
           {faq.length > 0 && <div id="faq"><ProductFaq items={faq} /></div>}
         </div>
         <div className="product-recap print:hidden">
@@ -165,8 +193,8 @@ function ProductContent({ product }: { product: ProductDetailed }) {
             <strong>{order.summary}</strong>
             <span className="mt-1 block text-sm text-muted-foreground">{product.title}</span>
           </div>
-          <Button type="button" onClick={() => openRequest('specification')}>
-            {reference ? 'Запросить или подобрать крепление' : 'Сформировать заявку'} <FiArrowRight aria-hidden />
+          <Button type="button" onClick={() => openRequest(askPrice ? 'price' : 'specification')}>
+            {reference ? 'Запросить или подобрать крепление' : askPrice ? 'Запросить цену' : 'Сформировать заявку'} <FiArrowRight aria-hidden />
           </Button>
         </div>
         {similar.length > 0 && (

@@ -1,13 +1,14 @@
 import { railCover } from '@/shared/lib/rail-covers'
 import { productPath } from '@/shared/seo/route-data'
-import { plainText } from '@/shared/lib/plain-text'
 import { primaryRailPrice } from '@/shared/lib/price-convert'
+import { catalogPriceUnit } from '@/shared/lib/catalog-sale'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { Product } from '../model/types'
 import { formatPrice, getConditionLabel } from '@/shared/lib/catalog-helpers'
 import { CatalogImage } from '@/shared/ui/CatalogImage'
 import { Button } from '@/shared/ui/Button'
+import { ExtraPrices } from '@/shared/ui/ExtraPrices'
 import { PriceNote } from '@/shared/ui/PriceNote'
 import { RequestFormModal } from '@/shared/ui/RequestFormModal'
 import { AddToCartButton } from '@/features/cart/ui/AddToCartButton'
@@ -15,12 +16,9 @@ import { AddToCartButton } from '@/features/cart/ui/AddToCartButton'
 export function ProductCard({ product }: { product: Product }) {
   const [requestOpen, setRequestOpen] = useState(false)
   const url = productPath(product)
-  const unitSpec = product.specs?.find((spec) =>
-    spec.label.toLowerCase().includes('единица'),
-  )
   const railPrice = primaryRailPrice(product)
   const price = railPrice?.price ?? product.price
-  const unit = railPrice?.unit ?? (unitSpec ? `/ ${plainText(unitSpec.value).replace(/[;.]$/, '')}` : '')
+  const unit = railPrice?.unit ?? catalogPriceUnit(product)
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-white transition duration-200 hover:-translate-y-1 hover:border-accent hover:shadow-sm">
       <Link
@@ -74,6 +72,7 @@ export function ProductCard({ product }: { product: Product }) {
                 {unit}
               </span>
             )}
+            <ExtraPrices product={product} />
             <PriceNote className="mt-1" />
           </p>
           <div className="flex items-center gap-2">
@@ -81,7 +80,7 @@ export function ProductCard({ product }: { product: Product }) {
               className="min-w-0 flex-1 px-3"
               onClick={() => setRequestOpen(true)}
             >
-              Запросить
+              {price ? 'Запросить' : 'Запросить цену'}
             </Button>
             <AddToCartButton product={product} />
           </div>

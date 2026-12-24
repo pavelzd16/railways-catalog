@@ -3,7 +3,7 @@ import type {Product} from '../../product/model/types'
 import type {CartItem} from '../model/types'
 import {cartSummary, lineId, mergeItem, singleItem} from './cart-line'
 import {productApi} from '../../product/api/product.api'
-import {isRailProduct} from '@/shared/lib/price-convert'
+import {railLots, saleTerms, showSaleTerms} from '@/shared/lib/catalog-sale'
 
 interface CartContextType extends ReturnType<typeof cartSummary> {
     items: CartItem[]
@@ -29,11 +29,13 @@ export function CartProvider({children}: { children: ReactNode }) {
                 const valid: CartItem[] = stored.filter(item => item?.product?.id && Number.isFinite(item.quantity) && item.quantity > 0)
                 setItems(valid)
                 for (const {product} of valid) {
-                    if (!isRailProduct(product) || !product.slug) continue
+                    if (!showSaleTerms(product) || !product.slug) continue
                     void productApi.getBySlug(product.slug).then(latest => {
                         if (!active || latest.id !== product.id) return
+                        const lot = saleTerms(product).lot
+                        const current = lot ? railLots(latest).get(lot) ?? (saleTerms(latest).lot === lot ? latest : null) : latest
                         setItems(previous => previous.map(item => item.product === product
-                            ? {...item, product: {...product, price: latest.price, specs: latest.specs}}
+                            ? {...item, product: {...product, price: current?.price ?? null, specs: current?.specs ?? product.specs}}
                             : item))
                     }).catch(() => { /* A saved cart remains usable if the catalog is unavailable. */ })
                 }

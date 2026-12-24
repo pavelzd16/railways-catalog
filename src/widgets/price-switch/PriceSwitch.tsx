@@ -11,10 +11,15 @@ import { ProductPrice } from '@/shared/ui/ProductPrice'
  * Компактно (решение пользователя 04.11.2026): плашка «Цена зависит от партии» —
  * в строке цены, пересчёт — справа от переключателя; на узком экране переносится вниз.
  */
-export function PriceSwitch({ conversion, badge }: { conversion: PriceConversion; badge?: ReactNode }) {
+export function PriceSwitch({ conversion, badge, selectedKey, onSelect }: {
+  conversion: PriceConversion
+  badge?: ReactNode
+  selectedKey?: string
+  onSelect?: (key: string) => void
+}) {
   const { options, note } = conversion
-  const [selectedKey, setSelectedKey] = useState(options[0].key)
-  const selected = options.find((option) => option.key === selectedKey) ?? options[0]
+  const [localKey, setLocalKey] = useState(options[0].key)
+  const selected = options.find((option) => option.key === (selectedKey ?? localKey)) ?? options[0]
   const others = options.filter((option) => option.key !== selected.key)
 
   return (
@@ -37,7 +42,7 @@ export function PriceSwitch({ conversion, badge }: { conversion: PriceConversion
                 key={option.key}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setSelectedKey(option.key)}
+                onClick={() => (onSelect ?? setLocalKey)(option.key)}
                 className={cn(
                   'min-h-8 rounded-md px-3 text-sm font-semibold transition-colors',
                   active
