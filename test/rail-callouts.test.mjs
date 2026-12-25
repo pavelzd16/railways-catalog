@@ -30,7 +30,7 @@ test('Дополнительные размеры нанесены на сече
   const additions={
     Р43:['5,7','32,8','28,7','35,5','R5','68,5','62,5','46*','0,9*','13,9*','30,4*','18,6*','14*','20,8*','33,8*'],
     Р24:['30,7','26,3','61,5','1:4,49','R3','R200','R150','6,75'],
-    Р18:['24,2','20,9','51','1:1,804','1:3,8','R4','R80','4,25','36,1'],
+    Р18:['24,2','20,9','51','1:1,804','1:3,8','R4','R90','27,25*','4,25','36,1'],
     Р11:['19,4','17,25','45,5','1:2,78','R3,5','4','33,3'],
   }
   for(const [code,labels] of Object.entries(additions)){
@@ -107,5 +107,19 @@ test('Привязки стыков, скругления и сечения сп
   }
   for(const id of ['rt58','rt60e','rt62','rt62e']){
     for(const level of [9,10,14])assert.ok(sheet(id).includes('AB / BC / CD при h = '+level+'<'))
+  }
+})
+
+test('Размеры I–XVIII на сечениях по приложению Ж, включая исполнение под сварку',()=>{
+  for(const id of ['r50','r65','r75','r50-svarka','r65-svarka']){
+    const p=profiles.find(p=>p.sheets[0].id==='rels-'+id.split('-')[0])
+    const template=p.sheets.find(s=>s.id.endsWith('-shablony'))
+    const figure=read('full/rels-'+id).split('>Параметр<')[0]
+    const numbers=Array.from(figure.matchAll(/>(\d+(?:,\d+)?)<\/text>/g),m=>Number(m[1].replace(',','.')))
+    for(const [key,value] of template.rows){
+      // На сечении ширина I дана до четырёх знаков из приложения Г.
+      assert.ok(numbers.some(n=>n.toFixed(2)===value.replace(',','.')),id+' '+key+' '+value)
+    }
+    assert.equal(figure.includes('Ось отверстий Ø'),!id.endsWith('-svarka'))
   }
 })

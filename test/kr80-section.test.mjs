@@ -3,15 +3,45 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {profiles} from '../src/entities/drawings/library.ts'
 import {dimensions} from '../scripts/atlas/values.mjs'
-import {kr80Geometry} from '../scripts/atlas/kr80.mjs'
+import {craneGeometry} from '../scripts/atlas/crane-section.mjs'
 
 const profile=profiles.find(p=>p.code==='КР80')
 const rows=dimensions(profile,profile.sheets[0])
 const section=readFileSync(new URL('../public/drawings/full/rels-kr80.svg',import.meta.url),'utf8').split('>Параметр<')[0]
 const labels=Array.from(section.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g),m=>m[1])
 
+for(const code of ['КР70','КР80','КР100','КР120','КР140']){
+  test(code+' — касания шейки, головки и подошвы в номинальных координатах',()=>{
+    const p=profiles.find(item=>item.code===code)
+    const g=craneGeometry(dimensions(p,p.sheets[0]))
+    const {A,B,U,L,O,atA,atB,ra,rb,R,r,upper,lower,onHead,joint,heel,toe,H,b,k}=g
+    const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' ≠ '+b)
+    const dist=([x,y],[a,b])=>Math.hypot(x-a,y-b)
+    near(dist(A,atA),ra);near(dist(B,atB),rb)
+    near(dist(U,O),R-r);near(dist(U,upper),r)
+    near(dist(L,lower),r);near(dist(L,onHead),r);near(dist(B,joint),rb)
+    for(const [x,y] of [upper,lower])near(x,b+(H-y)/10)
+    for(const [x,y] of [heel,toe])near(y,k-x/4)
+    if(code==='КР70'){
+      near(atA[0],10.5);near(atB[0],11.5)
+      near(Math.tan(g.tilt)*(atB[1]-atA[1]),1)
+      for(const [x,y] of [onHead,joint])near(y,82.55+x/4)
+    }else{
+      near(dist(B,[g.b1,g.h]),rb)
+      near(dist(joint,onHead),0)
+      near(A[0]-ra,g.w)
+      if(code==='КР140'){
+        near(dist(A,B),20);near(dist(atA,atB),0)
+      }else{
+        near(atA[0],g.w);near(atB[0],g.w)
+        assert.ok(atB[1]>atA[1])
+      }
+    }
+  })
+}
+
 test('КР80 — касания дуг, граней и продолжений по рисунку 2 ГОСТ Р 53866-2010',()=>{
-  const {O,U,L,B,A,F,D,top,upper,lower,joint,heel,toe}=kr80Geometry(rows)
+  const {O,U,L,B,A,F,D,top,upper,lower,joint,heel,toe}=craneGeometry(rows)
   function check(actual,expected){
     assert.ok(Math.abs(actual-expected)<1e-8,actual+' ≠ '+expected)
   }
