@@ -1,7 +1,10 @@
+import {kr80Section} from './kr80.mjs'
+
 // Координаты — точки выносок на эскизе 448 × 336, не размеры в мм.
 // Номиналы берём из размерных таблиц, никогда не измеряем по рисунку.
 export function leaders(d, raw, rows) {
   const {code:c,series}=d
+  if(c==='КР80')return kr80Section(rows)
   const get=key=>rows.find(([k])=>k===key)?.[1]
   const num=v=>Number(String(v).replace(',','.'))
   const fmt=v=>String(v).replace('.',',')
