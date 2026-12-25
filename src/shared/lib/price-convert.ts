@@ -125,7 +125,9 @@ export function measuredLengths(specs: SpecLike[] | undefined | null): number[] 
 }
 
 /** Длина рельса из названия: «Рельс Р65 ДТ350, 25 м, новый» → [25]. */
-function lengthsFromTitle(title: string): number[] {
+function lengthsFromTitle(title: string, specs: SpecLike[] | null | undefined): number[] {
+  // Общая длина из названия товара может не относиться к выбранной партии.
+  if (findSpec(specs, label => label === 'номер партии')) return []
   const match = title.match(/(\d+(?:[.,]\d+)?)\s*м(?![а-яёa-z])/i)
   const meters = match ? num(match[1]) : NaN
   return inRange(meters) ? [meters] : []
@@ -167,13 +169,13 @@ export function convertTonPrice(
     const specLengths = measuredLengths(specs)
     const lengths = knownLengths.length > 0
       ? knownLengths
-      : specLengths.length > 0 || !isRailTitle(title) ? specLengths : lengthsFromTitle(title)
+      : specLengths.length > 0 || !isRailTitle(title) ? specLengths : lengthsFromTitle(title, specs)
     const source = ownMeterMass ? 'по массе 1 м' : `по массе 1 м нового рельса Р${railType}`
     return {
       options: [
         ton,
         kg,
-        { key: 'm', tab: 'пог. м', unit: 'за пог. м', price: roundPrice(perMeter) },
+        { key: 'm', tab: 'пог. м', unit: 'за пог. м', price: knownLengths.length ? roundKopecks(perMeter) : roundPrice(perMeter) },
         ...lengths.map((length) => ({
           key: `pc-${length}`,
           tab: `шт ${decimal(length)} м`,
@@ -213,7 +215,7 @@ export function railLengths(product: PricedProduct): number[] {
       .filter(inRange)
     if (listed.length) return [...new Set(listed)]
   }
-  return lengthsFromTitle(title)
+  return lengthsFromTitle(title, specs)
 }
 
 /** Первый вариант для рельсов — цена за рельс известной длины. */

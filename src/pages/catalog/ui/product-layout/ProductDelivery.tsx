@@ -10,8 +10,9 @@ interface Delivery {
   fasteners: boolean
 }
 
-export function ProductDelivery({ rail, batch, value, onChange }: {
+export function ProductDelivery({ rail, plate, batch, value, onChange }: {
   rail: boolean
+  plate: boolean
   batch: ReturnType<typeof railBatch>
   value: Delivery
   onChange: (value: Delivery) => void
@@ -39,19 +40,20 @@ export function ProductDelivery({ rail, batch, value, onChange }: {
       <Input id="city" maxLength={100} placeholder="Город или станция назначения"
         value={value.city} onChange={event => onChange({ ...value, city: event.target.value })}
         className="mt-2 mb-3 bg-card text-base" />
+      {(rail || plate) && <p className="mb-2 text-sm text-muted-foreground">Доставку рассчитаем отдельно по городу выгрузки и объёму заказа.</p>}
       {rail && (
-        <>
           <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
             <input id="cut" type="checkbox" className="size-5 shrink-0 accent-primary"
               checked={value.cut} onChange={event => onChange({ ...value, cut: event.target.checked })} />
             Нужна резка по размерам
           </label>
+      )}
+      {(rail || plate) && (
           <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
             <input id="fasteners" type="checkbox" className="size-5 shrink-0 accent-primary"
               checked={value.fasteners} onChange={event => onChange({ ...value, fasteners: event.target.checked })} />
-            Подобрать крепёж по проекту
+            Подобрать крепёж и рассчитать отдельно
           </label>
-        </>
       )}
     </section>
   )

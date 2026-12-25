@@ -7,14 +7,15 @@ import { FiArrowRight, FiBox, FiSearch } from 'react-icons/fi'
 import type { Product } from '@/entities/product/model/types'
 import { AddToCartButton } from '@/features/cart/ui/AddToCartButton'
 import { formatPrice, getConditionLabel } from '@/shared/lib/catalog-helpers'
-import { plainText } from '@/shared/lib/plain-text'
 import { catalogMass } from '@/shared/lib/catalog-mass'
 import { primaryRailPrice } from '@/shared/lib/price-convert'
+import { catalogPriceUnit } from '@/shared/lib/catalog-sale'
 import { getImageUrl } from '@/shared/lib/product-helpers'
 import { productPath } from '@/shared/seo/route-data'
 import { craneFastenerNativeSlug } from '@/shared/seo/crane-fastener-draft'
 import { Dialog } from '@/shared/ui/Dialog'
 import { ProductImage } from '@/shared/ui/ProductImage'
+import { ExtraPrices } from '@/shared/ui/ExtraPrices'
 import { PriceNote } from '@/shared/ui/PriceNote'
 import { RequestFormModal } from '@/shared/ui/RequestFormModal'
 import './catalog-list.css'
@@ -98,15 +99,9 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
               />
             )
             const weight = catalogMass(product)
-            const unitSpec = product.specs?.find((spec) =>
-              spec.label.toLowerCase().includes('единица'),
-            )
             const railPrice = primaryRailPrice(product)
             const price = railPrice?.price ?? product.price
-            const unit = railPrice?.unit ?? (unitSpec
-              ? `/ ${plainText(unitSpec.value).replace(/[;.]$/, '')}`
-              : ''
-            )
+              const unit = railPrice?.unit ?? catalogPriceUnit(product)
             return (
               <tr key={product.id}>
                 <td className="catalog-list-name">
@@ -173,13 +168,14 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
                   >
                     {price
                       ? `${railPrice ? 'от ' : ''}${formatPrice(price)} ₽`
-                      : 'По запросу'}
+                      : 'Запросить цену'}
                   </button>
                   {price != null && price > 0 && unit && (
                     <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
                       {unit}
                     </span>
                   )}
+                  <ExtraPrices product={product} />
                   <PriceNote className="mt-0.5" />
                 </td>
                 <td className="catalog-list-cart">
