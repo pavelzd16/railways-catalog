@@ -35,11 +35,9 @@ function tools(){
 }
 export function sectionDetails(d,raw,rows){
  const c=d.code,ser=d.series
- if(c==='Р43')return ''
  const r=Object.fromEntries(rows), get=k=>num(r[k])
  const [H,K,B,W]=rows.slice(0,4).map(row=>num(row[1]))
- const rail=/^Р(50|65|75)$/.test(c)
- const k=rail?448/1440:.4
+ const k=.4
  const path=raw.match(/<path d="([^"]+)"[^>]*fill="url\(#/)[1]
  const pts=Array.from(path.matchAll(/(-?[\d.]+),(-?[\d.]+)/g),m=>[+m[1]*k,+m[2]*k])
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1])
@@ -73,75 +71,7 @@ export function sectionDetails(d,raw,rows){
   h(l,left(W/2),b+13,ref((B-W)/2),b)
   h(right(W/2),e,b+13,ref((B-W)/2),b)
  }
- if(rail){
-  const a=get('Высота головки по оси'),g=get('Высота подошвы по оси'),f=get('До линии центров радиусов от верха')
-  v(406,top(a),top(f),ref(f-a),m+15)
-  const torsion=get('Центр кручения от подошвы')
-  line(m-8,bot(torsion),m+8,bot(torsion),true)
-  line(135,bot(torsion)-15,154,bot(torsion))
-  v(98,bot(torsion),b,torsion,m)
-  text(133,bot(torsion)-18,'Центр кручения',7.4)
-  h(l,m,b+12,ref(B/2),b)
-  v(384,top(f),bot(g),ref(H-g-f),m+12,25)
- }else if(c==='Р38'){
-  const y=bot(59.5)
-  level(67.5,23,'Нейтральная ось',67.5,148)
-  line(46,y,397,y,true);text(144,y+10,'Ось отверстий',8,'#964010')
-  v(50,y,b,59.5);line(45,b,l,b)
-  v(105,top(40),y,35.5,m);v(105,y,bot(24),35.5,m)
-  h(m,right(39.5),302,39.5,bot(24-39.5/3))
-  edge(9,343)
-  h(l,left(39.5),302,ref(17.5),bot(9))
-  h(left(34),m,52,ref(34),t)
-  h(m,right(34),52,ref(34),t)
- }else if(/^Р(8|11|18|24)$/.test(c)){
-  // ГОСТ 6368-82, черт. 1–4. Нейтральная ось на эскизе и ЦТ из приложения даны раздельно.
-  const [offset,neutral,reach,drop,side,lower,heel]={
-    Р8:[35,28.9,63,5,11.2,15,10],Р11:[45.5,39.6,62.5,7.5,15.8,20.6,10],
-    Р18:[51,42.9,34.3,7.25,18.6,27.75,15],Р24:[61.5,53.6,132.5,10.1,23.1,29.15,14.9],
-  }[c]
-  level(neutral,22,'Нейтральная ось',neutral,135)
-  if(c==='Р8')v(22,t,bot(neutral),36.1,left(K/2))
-  const half=num(rows[4][1])/2
-  v(49,top(get('Высота головки по оси')),top(offset),ref(half),m)
-  v(49,top(offset),bot(get('Высота подошвы по оси')),ref(half),m)
-  text(142,top(offset)+11,'Ось отверстий',8,'#964010')
-  if(c==='Р8'){
-   call(left(8),top(14.7),131,106,'1:3,5')
-   call(right(11),bot(9),310,242,'1:3,5')
-   call(l+3,bot(4.3),99,258,'R2,5')
-   v(396,t,top(offset),35,m+5)
-   v(101,t,top(13.4),13.4,left(K/2))
-   edge(4.3,397)
-  }
-  if(c==='Р11')call(m+3,t,325,49,'R95')
-  for(const [x,a] of [[376,drop],[401,side],[426,lower]])v(x,t,top(a),ref(a),right(K/2))
-  v(427,bot(heel),b,ref(heel),e)
-  text(229,336,'До пересечения продолжений уклонов от оси профиля   '+ref(reach)+' мм',8.5)
-  if(c==='Р18'||c==='Р24'){
-   const w=11
-   h(left(w/2),right(w/2),bot(get('Высота подошвы по оси')+5),w,undefined,34)
-   if(c==='Р18')h(left(w/2),right(w/2),top(36),w,undefined,34)
-  }
- }else if(c.startsWith('КР')){
-  const y=get('Центр тяжести от основания'),dep=c==='КР70'?37.45:get('Головка h₁'),foot=get('Подошва h₂')
-  level(y,26,'X–X',y,131)
-  v(26,t,bot(y),fmt(H-y),left(K/2))
-  v(398,top(dep),bot(foot),ref(H-dep-foot),m+18)
-  edge(get('Перо h₄'),400)
-  h(l,m,b+13,ref(B/2),b)
-  if(c==='КР70'){
-   v(424,t,top(dep),dep,right(36))
-   call(m-49,top(31),120,127,'1:4')
-  }
- }else if(c==='Р33'){
-  chord(K/2,67,m-K*z/4,ref(K/2))
-  h(m,right(K/2),67,ref(K/2),t)
-  h(left(K/2),left(W/2),151,ref((K-W)/2),top(29))
-  h(right(W/2),right(K/2),151,ref((K-W)/2),top(29))
-  h(m,right(W/2),198,ref(W/2),undefined,27)
-  text(207,305,'Вынос подошвы от шейки   49* мм   ·   Высота шейки   68 мм',8.4)
- }else if(c.startsWith('РК')){
+ if(c.startsWith('РК')){
   const big=c==='РК65'
   const [dep,foot,ledge,tip,dx,small]=big?[65,30,22.5,21,30,7.5]:[62,27,19.7,20.7,29,7.5]
   const axis=l+dx*z
@@ -323,11 +253,16 @@ export function industrial(template,code){
 }
 
 export function variant33(){
- const {h,result}=tools()
+ const {h,v,line,result}=tools()
  h(185,257,280,'24*',227);h(293,365,280,'24*',227)
  h(110,257,454,'49*',509);h(293,440,454,'49*',509)
  h(275,293,380,'6*',undefined,32)
+ // Только размеры исполнения TM-0018. 25 = (110 − 60)/2, 116 = 128 − 12.
+ h(110,185,208,'25*',485.5);h(365,440,208,'25*',485.5)
+ line(365,137.5,440,137.5)
+ v(511,137.5,485.5,'116*',440)
+ v(90,485.5,521.5,'12',110)
  return fs.readFileSync('scripts/atlas/r33-tm0018.svg','utf8')
-  .replace('Половины ширины головки и подошвы рассчитаны','Размеры со звёздочкой рассчитаны')
+  .replace('Половины ширины головки и подошвы рассчитаны от оси симметрии','Размеры со звёздочкой рассчитаны по габаритам профиля')
   .replace('</svg>','<g transform="scale(2)" class="supplement">'+result()+'</g></svg>')
 }

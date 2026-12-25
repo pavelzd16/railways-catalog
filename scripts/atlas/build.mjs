@@ -41,8 +41,12 @@ function build(d,sheet){
  text(69,70,code+'   /   '+d.family+' рельсы',38,navy,'start',700)
  text(1755,68,d.standard+'   ·   Размеры в мм',25,blue,'end',600)
  line(42,106,1755,106,'#a9becc')
- s+=raw.replace('<svg ','<svg id="baseProfile" x="30" y="126" ').replace('width="1120" height="840"','width="1070" height="802.5"').replace(/<style>([\s\S]*?)<\/style>/g,(_,css)=>'<style>'+css.replace(/(^|})([^{}]+){/g,(_m,end,sel)=>end+sel.split(',').map(q=>'#baseProfile '+q).join(',')+'{')+'</style>')
- s+=leaders(d,raw,rows)+sectionDetails(d,raw,rows)
+ if(code.startsWith('КР')||/^Р(8|11|18|24|33|38|43|50|65|75)$/.test(code)){
+  s+=leaders(d,raw,rows)
+ }else{
+  s+=raw.replace('<svg ','<svg id="baseProfile" x="30" y="126" ').replace('width="1120" height="840"','width="1070" height="802.5"').replace(/<style>([\s\S]*?)<\/style>/g,(_,css)=>'<style>'+css.replace(/(^|})([^{}]+){/g,(_m,end,sel)=>end+sel.split(',').map(q=>'#baseProfile '+q).join(',')+'{')+'</style>')
+  s+=leaders(d,raw,rows)+sectionDetails(d,raw,rows)
+ }
  rect(1115,135,640,52,navy)
  text(1132,170,'Параметр',23,'white','start',700);text(1736,170,'Значение',23,'white','end',700)
  const calculated=code==='Р33'||d.series==='Special'||d.series==='ASCE'
@@ -60,8 +64,11 @@ function build(d,sheet){
  const rail=/^Р(50|65|75)$/.test(code),weld=id.endsWith('-svarka')
  const mine=['Р38','Р43'].includes(code),tram=code.startsWith('РТ')
  const slots=({'Р8':[22,16],'Р11':[22,16],'Р18':[26,19],'Р24':[29,22]})[code]
- rect(42,953,1037,229,'#f1f6f9')
- if(code==='Р43'){
+ if(!code.startsWith('КР'))rect(42,953,1037,229,'#f1f6f9')
+ if(code.startsWith('КР')){
+  text(42,1156,'* Размеры и углы рассчитаны по контуру с округлением до 0,01 мм и 1″.',20,blue)
+  text(42,1184,code==='КР140'?'R40 и R60 сопряжены без прямого участка. Параметры сечения по табл. 2.':'Площадь, положение оси X–X, моменты и масса приведены по таблице 2 ГОСТа.',20,blue)
+ }else if(code==='Р43'){
   s+=r43Drilling()
  }else if((rail&&!weld)||mine||tram||drilling[code]||slots){
   s+=jointDiagram(code,rows,slots)
@@ -78,11 +85,12 @@ function build(d,sheet){
  line(42,1206,1755,1206,'#a9becc')
  text(42,1248,'#ПроРельс',25,navy,'start',700)
  const source=code==='Р33'?'Профиль по каталогу 2025 г.':code.startsWith('КР')?'Рис. '+(code==='КР70'?1:2)+' · Табл. 1–3':d.series?'Справочный профиль · Размеры по каталогу':
-   rail?'Табл. 2–4, Д.1 · Профиль '+code:mine?(code==='Р38'?'Рис. 1–2 · Поправка 2025 г.':'Рис. 3–4')+' · Табл. 1':
+   rail?'Табл. 2–4, Д.1, Ж.1 · Прил. Г':mine?(code==='Р38'?'Рис. 1–2 · Поправка 2025 г.':'Рис. 3–4')+' · Табл. 1':
    tram?'Рис. 2, А.'+(1+['РТ58','РТ60Е','РТ62','РТ62Е'].indexOf(code))+' · Поправка 2016 г.':
    code.startsWith('ОР')?'Приложение Г · Изм. № 2':code.startsWith('РК')?'Рис. '+(code==='РК50'?1:2)+' · Табл. А.1':sheet.point
  text(245,1247,source,19,blue)
- if(code!=='Р43')text(1755,1247,(weld?'Без болтовых отверстий   /   ':'')+'* Справочно или по расчёту   /   Без масштаба   /   Сверьте с паспортом партии',19,blue,'end')
+ if(code.startsWith('КР'))text(1755,1247,'Справочный чертёж   /   Без масштаба   /   Сверьте с паспортом партии',19,blue,'end')
+ else if(code!=='Р43')text(1755,1247,(weld?'Без болтовых отверстий   /   ':'')+'* Справочно или по расчёту   /   Без масштаба   /   Сверьте с паспортом партии',19,blue,'end')
  else text(1755,1247,(weld?'Без болтовых отверстий   /   ':'')+'Справочно   /   Без масштаба   /   Сверьте с паспортом партии',20,blue,'end')
  return s+'</svg>'
 }
