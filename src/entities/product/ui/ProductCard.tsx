@@ -80,7 +80,7 @@ export function ProductCard({ product }: { product: Product }) {
               className="min-w-0 flex-1 px-3"
               onClick={() => setRequestOpen(true)}
             >
-              {price ? 'Запросить' : 'Запросить цену'}
+              Запросить цену
             </Button>
             <AddToCartButton product={product} />
           </div>

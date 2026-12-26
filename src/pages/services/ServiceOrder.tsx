@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { FiCheck, FiDownload, FiFile, FiMail, FiPaperclip, FiPlus, FiSend, FiX } from 'react-icons/fi'
 import { requestApi } from '@/entities/request/api/request.api'
-import { FORM_GOAL, metrikaReachGoal } from '@/shared/analytics/metrika'
 import { validateRequestContact } from '@/shared/lib/request-validation'
 import { PhoneInput } from '@/shared/ui/PhoneInput'
 import { ServiceDialog } from './ServiceDetails'
@@ -94,6 +93,7 @@ export function ServiceOrder<T extends Choice>({ open, close, options, selected,
         return
       }
       const result = await requestApi.create({
+        sourceForm: production ? 'Расчёт производства' : 'Расчёт услуг',
         name: name.trim() || 'Не указано',
         phone: phone.trim(),
         email: email.trim() || undefined,
@@ -111,7 +111,6 @@ export function ServiceOrder<T extends Choice>({ open, close, options, selected,
       setContact(emptyContact)
       setFiles([])
       setDownloaded(false)
-      metrikaReachGoal(FORM_GOAL)
     } catch {
       setError(download ? 'Не удалось подготовить файл. Повторите попытку.' :
         'Не удалось отправить заявку. Проверьте вложение или напишите на ' + mail + '.')

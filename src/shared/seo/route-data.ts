@@ -22,6 +22,7 @@ export type PageData = {
   status: number
   ssr: boolean
   categories?: Category[]
+  popular?: import('@/entities/product/model/types').Product[]
   desktopCatalog?: boolean
   catalog?: { key: string } & CatalogResults
   priceList?: PriceSection[]

@@ -15,7 +15,35 @@ import { resolveMassConflict } from '@/shared/lib/catalog-mass'
 import { craneFastenerNativePath } from '@/shared/seo/crane-fastener-draft'
 import { withCraneReferenceCategory } from '@/shared/lib/crane-reference-category'
 import { publicCatalogProducts } from '@/shared/lib/public-catalog-products'
+import { kr70Path, relatedSupplies } from '@/pages/catalog/model/kr70'
 import { localService } from '@/entities/service/model/guide'
+
+// Only two fixed public queries. Never retain failed responses or user-specific filters.
+function cachedList<T>(path: string, ttl: number) {
+  let pending: Promise<T[] | undefined> | undefined
+  let expires = 0
+  return () => {
+    if (!pending || Date.now() >= expires) {
+      expires = Infinity
+      pending = fetchFromApi(apiOrigins, path, 3000)
+        .then(async response => {
+          const value = response.ok ? await response.json() : null
+          return Array.isArray(value?.items) && value.items.length ? value.items as T[] : undefined
+        })
+        .catch(() => undefined)
+        .then(items => {
+          expires = items ? Date.now() + ttl : 0
+          return items
+        })
+    }
+    return pending
+  }
+}
+
+const menu = cachedList<NonNullable<PageData['categories']>[number]>('/api/product-category?limit=100', 60_000)
+const popularRails = cachedList<NonNullable<PageData['popular']>[number]>(
+  '/api/product?' + productQueryString({ category: 'zheleznodorozhnye-relsy', limit: 8, sort: 'popular' }), 30_000,
+)
 
 export async function data(pageContext: PageContextServer): Promise<PageData> {
   const url = new URL(pageContext.urlOriginal, siteUrl)
@@ -30,13 +58,17 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   const articleRedirect = articleSlugRedirect(route)
   if (articleRedirect) throw redirect(articleRedirect + url.search, 301)
   const result: PageData = { url: pathname + url.search, siteUrl, status: isKnownPath(pathname) ? 200 : 404, ssr: rendersOnServer(pathname) }
-  // Названия разделов каталога нужны каталогу, карточкам товаров и чипам списка документов
-  const categories = (route && route.kind !== 'article' && route.kind !== 'normativ') || catalog || pathname === '/normativ'
-    ? fetchFromApi(apiOrigins, '/api/product-category?limit=100', 8000).then(async (response) => {
-        const value = response.ok ? await response.json() : null
-        return Array.isArray(value?.items) ? withCraneReferenceCategory(value.items) : undefined
-      }).catch(() => undefined)
+  const categories = result.ssr && pathname !== '/prays'
+    ? menu().then(items => items && withCraneReferenceCategory(items))
     : Promise.resolve(undefined)
+  const popular = pathname === '/' ? popularRails() : undefined
+  const examples = pathname === kr70Path
+    ? fetchFromApi(apiOrigins, '/api/supplies', 2000)
+      .then(async response => {
+        const list = response.ok ? await response.json() : null
+        return Array.isArray(list) ? relatedSupplies(list) : undefined
+      }).catch(() => undefined)
+    : undefined
   const desktopCatalog = !!catalog &&
     !/Android|iPhone|iPad|iPod|Mobile/i.test(pageContext.headers?.['user-agent'] ?? '')
   if (desktopCatalog) result.desktopCatalog = true
@@ -112,6 +144,8 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     } catch { result.status = 503 }
   }
   result.categories = await categories
+  if (examples) result.supplies = await examples
+  if (popular) result.popular = await popular
   if (pathname === R65_PATH) {
     try {
       result.r65Offers = await loadR65Offers(async params => {

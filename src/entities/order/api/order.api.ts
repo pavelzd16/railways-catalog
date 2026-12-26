@@ -1,3 +1,5 @@
+import { submitOnce } from '@/shared/api/submission'
+import { FORM_GOAL, metrikaReachGoal } from '@/shared/analytics/metrika'
 import { baseApi, type PaginatedResponse } from '@/shared/api'
 import type {
   Order,
@@ -20,8 +22,10 @@ export const orderApi = {
   },
 
   async create(dto: CreateOrderDto): Promise<Order> {
-    const { data } = await baseApi.post<Order>('/order', dto)
-    return data
+    return submitOnce('order', dto, [], async idempotencyKey => {
+      const { data } = await baseApi.post<Order>('/order', { ...dto, idempotencyKey })
+      return data
+    }, () => metrikaReachGoal(FORM_GOAL))
   },
 
   async update(id: string, dto: UpdateOrderDto): Promise<Order> {

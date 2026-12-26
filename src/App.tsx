@@ -62,6 +62,7 @@ export function App() {
         theme="light"
       />
 
+      <CookieConsentBanner />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/catalog" element={<CatalogRoute />} />
@@ -110,7 +111,6 @@ export function App() {
         />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
-      <CookieConsentBanner />
       <ChatLauncher />
     </>
   )

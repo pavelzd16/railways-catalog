@@ -101,7 +101,7 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
             const weight = catalogMass(product)
             const railPrice = primaryRailPrice(product)
             const price = railPrice?.price ?? product.price
-              const unit = railPrice?.unit ?? catalogPriceUnit(product)
+            const unit = railPrice?.unit ?? catalogPriceUnit(product)
             return (
               <tr key={product.id}>
                 <td className="catalog-list-name">
@@ -160,16 +160,9 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
                   {weight}
                 </td>
                 <td className="catalog-list-price">
-                  <button
-                    type="button"
-                    onClick={() => setRequestedProduct(product)}
-                    aria-label={`Запросить цену и спецификацию: ${product.title}`}
-                    className="text-left font-bold text-primary hover:underline"
-                  >
-                    {price
-                      ? `${railPrice ? 'от ' : ''}${formatPrice(price)} ₽`
-                      : 'Запросить цену'}
-                  </button>
+                  {price != null && price > 0 && <strong className="block">
+                    {railPrice ? 'от ' : ''}{formatPrice(price)} ₽
+                  </strong>}
                   {price != null && price > 0 && unit && (
                     <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
                       {unit}
@@ -177,6 +170,11 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
                   )}
                   <ExtraPrices product={product} />
                   <PriceNote className="mt-0.5" />
+                  <button type="button" onClick={() => setRequestedProduct(product)}
+                    aria-label={`Запросить цену и спецификацию: ${product.title}`} aria-haspopup="dialog"
+                    className="mt-2 inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-3 py-2 text-sm font-bold text-accent-foreground hover:bg-[#E85E14] md:w-full md:px-1">
+                    Запросить цену
+                  </button>
                 </td>
                 <td className="catalog-list-cart">
                   <AddToCartButton product={product} variant="accent" />
@@ -219,6 +217,7 @@ export function CatalogList({ products, referenceOnly = false }: { products: Pro
         )}
       </Dialog>
       <RequestFormModal
+        key={requestedProduct?.id}
         open={!!requestedProduct}
         onOpenChange={(open) => {
           if (!open) setRequestedProduct(null)

@@ -51,6 +51,20 @@
   background: white;
   box-shadow: 0 12px 48px #1c1f2226;
 }
+/* Цены, запрос и корзина находятся справа от списка товаров. */
+@media (min-width: 64rem) {
+  body:has(.catalog-list) .chat-widget { left: 8px; right: auto; }
+  body:has(.catalog-list) .chat-panel { left: 0; right: auto; }
+  body:has(.catalog-list) .chat-launcher {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+  body:has(.catalog-list) .chat-launcher > span { display: none; }
+  body:has(.catalog-list) .chat-badge { position: absolute; top: -8px; right: -6px; }
+}
 .chat-panel[hidden] {
   display: none;
 }

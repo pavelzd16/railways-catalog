@@ -11,7 +11,6 @@ import { Checkbox } from './Checkbox'
 import { PhoneInput } from './PhoneInput'
 import type { CreateRequestDto } from '@/entities/request/model/types'
 import { requestApi } from '@/entities/request/api/request.api'
-import { FORM_GOAL, metrikaReachGoal } from '@/shared/analytics/metrika'
 import { validateRequestContact } from '@/shared/lib/request-validation'
 
 interface UploadedFile {
@@ -73,8 +72,10 @@ export function RequestFormModal({
   const [requestFile, setRequestFile] = useState<UploadedFile | null>(null)
   const [partnerMapFile, setPartnerMapFile] = useState<UploadedFile | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const orderPending = useRef(false)
-  const nameRequired = !fastenerRequest && !order
+  const pending = useRef(false)
+  const [byEmail, setByEmail] = useState(false)
+  const [quantity, setQuantity] = useState('')
+  const [unit, setUnit] = useState('шт.')
 
   const handleFileChange = (
     e: ChangeEvent<HTMLInputElement>,
@@ -113,35 +114,45 @@ export function RequestFormModal({
       comment: '',
       policyAccepted: false,
     })
+    setByEmail(false)
+    setQuantity('')
+    setUnit('шт.')
     setRequestFile(null)
     setPartnerMapFile(null)
   }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (order && orderPending.current) return
+    if (pending.current) return
 
-    const validation = validateRequestContact(formData, { nameRequired })
+    const validation = validateRequestContact({ ...formData, email: byEmail ? formData.email : '' }, { nameRequired: false, byEmail })
     setErrors(validation)
     if (Object.keys(validation).length) {
-      if (order) setSubmitError('')
-      if (validation.email && !order) setDetailsOpen(true)
+      setSubmitError('')
       requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
 
-    if (order) orderPending.current = true
+    const raw = quantity.trim().replace(',', '.')
+    if (raw && (!/^\d+(\.\d{1,3})?$/.test(raw) || +raw <= 0 || +raw > 10000000 || (unit === 'шт.' && !Number.isInteger(+raw)))) {
+      setSubmitError('Укажите положительное количество до 10 000 000. Штуки указывайте целым числом.')
+      return
+    }
+    pending.current = true
     setIsSubmitting(true)
     setSubmitError('')
 
     try {
       const dto: CreateRequestDto = {
         name: formData.name.trim(),
-        phone: formData.phone.trim(),
+        phone: byEmail ? undefined : formData.phone.trim(),
+        preferredContact: byEmail ? 'Email' : 'Звонок',
+        sourceForm: title,
+        ...(raw ? { quantity: +raw, quantityUnit: unit } : {}),
         policyAccepted: formData.policyAccepted,
       }
 
-      if (formData.email.trim()) {
+      if (byEmail && formData.email.trim()) {
         dto.email = formData.email.trim()
       }
 
@@ -172,7 +183,6 @@ export function RequestFormModal({
       if (result?.preview) {
         toast.success('Запрос сохранён в локальном черновике')
       } else {
-        metrikaReachGoal(FORM_GOAL)
         toast.success('Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время')
       }
       resetForm()
@@ -187,18 +197,18 @@ export function RequestFormModal({
 
       const errors = Array.isArray(message) ? message : [message]
       setSubmitError(errors.join('. '))
-      if (order) requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[role="alert"]')?.focus())
+      requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[role="alert"]')?.focus())
       errors.forEach((error: string) => {
         toast.error(error)
       })
     } finally {
-      if (order) orderPending.current = false
+      pending.current = false
       setIsSubmitting(false)
     }
   }
 
   const nameField = <FormField
-    label={nameRequired ? 'Имя или организация *' : 'Имя'}
+    label="Имя или организация (необязательно)"
     htmlFor={`${id}-name`}
     error={errors.name}
     messageId={`${id}-name-error`}
@@ -213,15 +223,14 @@ export function RequestFormModal({
       placeholder={order ? 'Ваше имя' : 'Как к вам обращаться'}
       value={formData.name}
       onChange={event => setFormData({ ...formData, name: event.target.value })}
-      required={nameRequired}
       disabled={isSubmitting}
     />
   </FormField>
 
-  const emailField = <FormField label={order ? 'Почта' : 'Электронная почта'} htmlFor={`${id}-email`} error={errors.email} messageId={`${id}-email-error`}>
+  const emailField = <FormField label="Электронная почта *" htmlFor={`${id}-email`} error={errors.email} messageId={`${id}-email-error`}>
     <Input
       id={`${id}-email`}
-      name="email"
+      name="email" required
       autoComplete="email"
       aria-invalid={Boolean(errors.email)}
       aria-describedby={errors.email ? `${id}-email-error` : undefined}
@@ -250,27 +259,45 @@ export function RequestFormModal({
   return (
     <Dialog
       open={open}
-      onOpenChange={order && isSubmitting ? () => {} : onOpenChange}
+      onOpenChange={isSubmitting ? () => {} : onOpenChange}
       title={title}
       description={description}
       className={order ? 'max-w-[646px]! [overflow-wrap:anywhere] [&_h2]:text-2xl! [&_h2]:font-bold!' : 'max-w-lg'}
     >
-      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4 max-sm:[&_input]:text-base max-sm:[&_textarea]:text-base">
         {productName && <p className="rounded-lg bg-muted p-3 text-sm font-semibold">{productName}</p>}
-        {order ? <>
-          {order.editor(isSubmitting)}
-          <div className="grid gap-3 sm:grid-cols-[1fr_1.16fr_1.16fr] [&>div]:min-w-0 [&_label]:block [&_input]:h-11 [&_input]:bg-background! [&_input]:px-3! [&_input]:text-base! [&_input[aria-invalid=true]]:border-primary">
-            {nameField}{phoneField}{emailField}
+        {order?.editor(isSubmitting)}
+        {!callback && <fieldset disabled={isSubmitting}>
+          <legend className="mb-2 text-sm font-bold">Как с вами связаться?</legend>
+          <div className="flex gap-2">
+            {['Телефон', 'Email'].map(method => (
+              <label key={method} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border text-sm font-semibold has-checked:border-primary has-checked:bg-primary/5">
+                <input type="radio" name="contact" className="accent-primary" checked={byEmail === (method === 'Email')}
+                  onChange={() => { setByEmail(method === 'Email'); setErrors({}) }} />
+                {method}
+              </label>
+            ))}
           </div>
-        </> : fastenerRequest ? <>{phoneField}{nameField}{emailField}</> : <>
-          <p className="text-xs text-muted-foreground">* Обязательные поля</p>
-          {nameField}{phoneField}
-        </>}
+        </fieldset>}
+        {byEmail ? emailField : phoneField}
+        {productId && !order && !comment && <div className="flex items-end gap-2">
+          <div className="min-w-0 flex-1">
+            <FormField label="Количество (необязательно)" htmlFor={id + '-qty'}>
+              <Input id={id + '-qty'} inputMode="decimal" value={quantity} maxLength={12}
+                onChange={event => setQuantity(event.target.value)} disabled={isSubmitting} />
+            </FormField>
+          </div>
+          <select aria-label="Единица измерения" className="min-h-11 rounded-lg border border-border px-3" value={unit}
+            onChange={event => setUnit(event.target.value)} disabled={isSubmitting}>
+            {['шт.', 'м', 'т'].map(label => <option key={label}>{label}</option>)}
+          </select>
+        </div>}
+        {fastenerRequest && nameField}
 
         {!fastenerRequest && (!order || attachments) && <details open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)} className={order ? '' : 'rounded-lg border border-border p-3'}>
-          <summary className="cursor-pointer text-sm font-semibold text-primary">{order ? 'Прикрепить документы' : callback ? 'Добавить комментарий' : attachments ? 'Добавить почту, комментарий или документы' : 'Добавить почту или комментарий'} <span className="font-normal text-muted-foreground">(необязательно)</span></summary>
+          <summary className="cursor-pointer text-sm font-semibold text-primary">{order ? 'Прикрепить документы' : attachments && !callback ? 'Добавить комментарий или смету' : 'Добавить комментарий'} <span className="font-normal text-muted-foreground">(необязательно)</span></summary>
           <div className="mt-4 space-y-4">
-            {!order && !callback && emailField}
+            {nameField}
 
             {!order && <FormField label="Комментарий" htmlFor={`${id}-comment`}>
               <Textarea
@@ -379,7 +406,7 @@ export function RequestFormModal({
         </div>
         {errors.policyAccepted && <p id={`${id}-policy-error`} className="text-xs text-primary">{errors.policyAccepted}</p>}
         {Object.keys(errors).length > 0 && <p role="alert" className="text-sm text-primary">Проверьте отмеченные поля.</p>}
-        {submitError && <p role="alert" tabIndex={order ? -1 : undefined} className="text-sm text-primary">{submitError}</p>}
+        {submitError && <p role="alert" tabIndex={-1} className="text-sm text-primary">{submitError}</p>}
 
         <Button
           type="submit"
