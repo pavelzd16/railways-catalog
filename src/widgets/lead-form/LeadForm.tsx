@@ -1,15 +1,16 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { isAxiosError } from 'axios'
 import { FaTelegramPlane, FaWhatsapp } from 'react-icons/fa'
-import { FiCheckCircle, FiChevronDown, FiFileText, FiMail, FiMessageCircle, FiPaperclip, FiPhone, FiSend, FiX } from 'react-icons/fi'
+import { FiCheckCircle, FiFileText, FiMail, FiMessageCircle, FiPaperclip, FiPhone, FiSend, FiX } from 'react-icons/fi'
 import { Button } from '@/shared/ui/Button'
+import { emailCopyGoal } from '@/shared/analytics/metrika'
+import { useCopy } from '@/shared/ui/use-copy'
 import { CopyButton } from '@/shared/ui/CopyButton'
 import { Input } from '@/shared/ui/Input'
 import { FormField } from '@/shared/ui/FormField'
 import { Checkbox } from '@/shared/ui/Checkbox'
 import { PhoneInput } from '@/shared/ui/PhoneInput'
 import { requestApi } from '@/entities/request/api/request.api'
-import { FORM_GOAL, metrikaReachGoal } from '@/shared/analytics/metrika'
 import { cn } from '@/shared/lib/cn'
 import './quote.css'
 
@@ -23,6 +24,7 @@ const FILE_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx']
 const ACCEPT = FILE_EXTENSIONS.map((ext) => `.${ext}`).join(',')
 const CONTACT_METHODS = [
   { label: 'Звонок', Icon: FiPhone },
+  { label: 'Email', Icon: FiMail },
   { label: 'WhatsApp', Icon: FaWhatsapp },
   { label: 'Telegram', Icon: FaTelegramPlane },
   { label: 'MAX', Icon: FiMessageCircle },
@@ -32,6 +34,7 @@ const SUCCESS_MESSAGE = 'Заявка отправлена. Свяжемся с 
 type Errors = Partial<Record<'phone' | 'email' | 'policy', string>>
 
 function LeadEmail({ showCopy = false }: { showCopy?: boolean }) {
+  const copy = useCopy(EMAIL, emailCopyGoal('Форма расчёта'))
   return (
     <div className="text-sm">
       <p className="text-muted-foreground">Можно отправить ТЗ письмом</p>
@@ -43,7 +46,7 @@ function LeadEmail({ showCopy = false }: { showCopy?: boolean }) {
         {showCopy && (
           <CopyButton
             compact
-            value={EMAIL}
+            state={copy}
             label="Скопировать адрес почты"
             className="shrink-0 [&>button]:size-7 [&>button]:bg-emerald-700 [&>button]:text-white [&>button:hover]:bg-emerald-800 [&>button:hover]:text-white [&>.copy-hint]:bottom-full [&>.copy-hint]:top-auto [&>.copy-hint]:mt-0 [&>.copy-hint]:mb-1.5"
           />
@@ -86,9 +89,10 @@ export function LeadForm({ source, quote = false }: { source: string; quote?: bo
   )
 }
 
-export function LeadFormFields({ source, quote = false }: { source: string; quote?: boolean }) {
+export function LeadFormFields({ source, quote = false, fileRef }: { source: string; quote?: boolean; fileRef?: RefObject<HTMLInputElement | null> }) {
   const uid = useId()
-  const fileInput = useRef<HTMLInputElement>(null)
+  const localFile = useRef<HTMLInputElement>(null)
+  const fileInput = fileRef ?? localFile
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
@@ -97,7 +101,7 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
   const [fileError, setFileError] = useState('')
   const [policyAccepted, setPolicyAccepted] = useState(false)
   const [comment, setComment] = useState('')
-  const extraContacts = useRef<HTMLDetailsElement>(null)
+  const byEmail = method === 'Email'
   const [errors, setErrors] = useState<Errors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
@@ -140,15 +144,14 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
     setConfirmation('')
 
     const form = event.currentTarget
-    const cleanEmail = email.trim()
+    const cleanEmail = byEmail ? email.trim() : ''
     const next: Errors = {}
-    if (phone.replace(/\D/g, '').length !== 11) next.phone = 'Введите номер телефона полностью'
-    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) next.email = 'Проверьте адрес почты'
+    if (!byEmail && phone.replace(/\D/g, '').length !== 11) next.phone = 'Введите номер телефона полностью'
+    if (byEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) next.email = 'Проверьте адрес почты'
     if (!policyAccepted) next.policy = 'Подтвердите согласие на обработку данных'
     setErrors(next)
     const firstInvalid = next.phone ? 'phone' : next.email ? 'email' : fileError ? 'file' : next.policy ? 'policy' : null
     if (firstInvalid) {
-      if (firstInvalid === 'email' && extraContacts.current) extraContacts.current.open = true
       form.querySelector<HTMLInputElement>(`[name="${firstInvalid}"]`)?.focus()
       return
     }
@@ -156,16 +159,13 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
     setIsSubmitting(true)
     try {
       const result = await requestApi.create({
-        name: name.trim() || 'Не указано',
-        phone: phone.trim(),
+        name: name.trim() || undefined,
+        phone: byEmail ? undefined : phone.trim(),
+        preferredContact: method,
+        sourceForm: source,
         email: cleanEmail || undefined,
         policyAccepted,
-        comment: [
-          `Заявка с сайта (${source})`,
-          `Удобный способ связи: ${method}`,
-          comment.trim() && `Что рассчитать: ${comment.trim()}`,
-          `Страница: ${window.location.href}`,
-        ].filter(Boolean).join('\n'),
+        comment: comment.trim() || undefined,
       }, { requestFile: file })
       if (result?.preview) {
         setConfirmation('Черновик. Данные проверены, заявка не отправлена.')
@@ -187,10 +187,8 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
     setMethod(CONTACT_METHODS[0].label)
     setPolicyAccepted(false)
     setComment('')
-    if (extraContacts.current) extraContacts.current.open = false
     clearFile()
     setConfirmation(SUCCESS_MESSAGE)
-    metrikaReachGoal(FORM_GOAL)
   }
 
   const nameField = (
@@ -215,10 +213,10 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
     </FormField>
   )
   const emailField = (
-    <FormField label="Электронная почта" htmlFor={`${uid}-email`} error={errors.email} messageId={`${uid}-email-error`} className={!quote ? 'sm:col-span-2' : undefined}>
+    <FormField label="Электронная почта *" htmlFor={`${uid}-email`} error={errors.email} messageId={`${uid}-email-error`} className={!quote ? 'sm:col-span-2' : undefined}>
       <Input
         id={`${uid}-email`}
-        name="email"
+        name="email" required
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -257,11 +255,9 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
       <div className={quote ? 'grid min-w-0 gap-3' : 'grid gap-x-4 gap-y-3 sm:grid-cols-2 sm:gap-y-4'}>
         {quote ? (
           <>
-            <div className="grid gap-3 sm:grid-cols-[2fr_3fr] sm:gap-4">
-              {phoneField}
-              {methods}
-            </div>
-            <FormField label="Что необходимо рассчитать?" htmlFor={`${uid}-comment`}>
+            {methods}
+            {byEmail ? emailField : phoneField}
+            <FormField label="Что рассчитать? (необязательно)" htmlFor={`${uid}-comment`}>
               <textarea
                 id={`${uid}-comment`}
                 name="comment"
@@ -275,7 +271,7 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
             </FormField>
           </>
         ) : (
-          <>{nameField}{phoneField}{emailField}</>
+          <><div className="sm:col-span-2">{methods}</div>{byEmail ? emailField : phoneField}{nameField}</>
         )}
         <div className={quote ? 'min-w-0' : 'min-w-0 space-y-2 sm:col-span-2'}>
           {!quote && <span className="text-sm font-bold leading-none">ТЗ, смета или спецификация</span>}
@@ -295,7 +291,7 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
             <label
               htmlFor={`${uid}-file`}
               title={file?.name}
-              className="inline-flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-current/40 px-3 text-sm font-bold text-primary hover:bg-muted peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-50"
+              className="inline-flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border px-3 text-sm font-bold text-primary hover:bg-muted peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:cursor-default peer-disabled:opacity-50"
             >
               <FiPaperclip className="shrink-0" aria-hidden="true" />
               <span className={file ? 'truncate' : 'py-1.5'}>
@@ -314,19 +310,6 @@ export function LeadFormFields({ source, quote = false }: { source: string; quot
           {fileError && <p id={`${uid}-file-error`} className="mt-1 text-xs text-destructive" role="alert">{fileError}</p>}
         </div>
       </div>
-
-      {quote ? (
-        <details ref={extraContacts} className="group">
-          <summary className="flex min-h-9 w-fit cursor-pointer list-none items-center gap-2 rounded text-sm font-semibold text-primary [&::-webkit-details-marker]:hidden">
-            Имя и почта
-            <FiChevronDown className="transition-transform group-open:rotate-180" aria-hidden="true" />
-          </summary>
-          <div className="grid gap-3 pb-2 pt-1 sm:grid-cols-2 sm:gap-4">
-            {nameField}
-            {emailField}
-          </div>
-        </details>
-      ) : methods}
 
       <div className="space-y-2">
         <div className="flex items-start gap-2">

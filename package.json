@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vike preview",
     "start": "node dist/server/index.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {

@@ -44,7 +44,7 @@ export function DeleteRequestDialog({
       open={open}
       onOpenChange={handleClose}
       title="Удалить заявку?"
-      description={`Вы уверены, что хотите удалить заявку от ${request.name}? Это действие нельзя отменить.`}
+      description={`Вы уверены, что хотите удалить заявку от ${request.name || request.phone || request.email}? Это действие нельзя отменить.`}
     >
       {error && (
         <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-3 mb-4">

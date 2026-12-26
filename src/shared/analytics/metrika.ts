@@ -76,6 +76,7 @@ export type EmailPlace =
   | 'Шапка'
   | 'Шапка, список контактов'
   | 'Подвал'
+  | 'Форма расчёта'
   | 'Главная, блок контактов'
   | 'Страница «Контакты»'
 
@@ -101,6 +102,20 @@ export function metrikaReachGoal(goal: string, params?: MetrikaParams): void {
   } catch {
     // Счётчик сломан или заблокирован — цель теряется, сайт работает.
   }
+}
+
+// No provider or blocked script must delay a lead for more than 150 ms.
+export async function getMetrikaClientId(): Promise<string | undefined> {
+  if (!metrikaAllowed() || !metrikaIds.length || !window.ym) return
+  return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(undefined), 150)
+    try {
+      window.ym?.(metrikaIds[0], 'getClientID', (id: string) => {
+        clearTimeout(timer)
+        resolve(/^\d{1,32}$/.test(id) ? id : undefined)
+      })
+    } catch { clearTimeout(timer); resolve(undefined) }
+  })
 }
 
 let initialized = false

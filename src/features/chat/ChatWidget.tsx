@@ -162,7 +162,7 @@ export default function ChatWidget() {
       type="button"
       className={launcherTarget ? 'chat-launcher product-chat-launcher' : 'chat-launcher'}
       aria-label={open ? 'Свернуть чат' : 'Написать менеджеру'}
-      title={launcherTarget ? 'Написать менеджеру' : undefined}
+      title={open ? 'Свернуть чат' : 'Написать менеджеру'}
       aria-expanded={open}
       aria-controls="prorels-chat"
       disabled={modalActive}

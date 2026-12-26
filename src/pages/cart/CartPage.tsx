@@ -18,7 +18,6 @@ import type { CreateOrderDto } from '@/entities/order/model/types'
 import { getImageUrl } from '@/shared/lib/product-helpers'
 import { ProductImage } from '@/shared/ui/ProductImage'
 import { orderApi } from '@/entities/order/api/order.api'
-import { FORM_GOAL, metrikaReachGoal } from '@/shared/analytics/metrika'
 import { formatPrice } from '@/shared/lib/catalog-helpers'
 
 function LinePrice({ item }: { item: CartItem }) {
@@ -99,6 +98,7 @@ export function CartPage() {
       if (requiresRequest) {
         // Отправляем всю корзину одной заявкой без округления и без повторных productId в /order.
         await requestApi.create({
+          sourceForm: 'Корзина',
           ...contact,
           comment: ['Заявка из корзины', cartMessage(items), 'Итого — ' + totalLabel,
             address && 'Доставка — ' + address, comment].filter(Boolean).join('\n'),
@@ -116,7 +116,6 @@ export function CartPage() {
         toast.success(`Заказ ${order.orderNumber} успешно оформлен!`)
       }
 
-      metrikaReachGoal(FORM_GOAL)
       clearCart()
       resetForm()
       setCheckoutStep('success')

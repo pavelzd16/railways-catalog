@@ -159,20 +159,20 @@ export function Header() {
               </span>
             </Button>
           </div>
-          <button
-            type="button"
+          <a
+            href="/catalog"
             aria-label="Открыть меню"
             aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(true)}
+            onClick={event => { event.preventDefault(); setMobileOpen(true) }}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-current/20 lg:hidden"
           >
             <FiMenu className="h-6 w-6" />
-          </button>
+          </a>
         </div>
         <div className="header-meta" inert={scrolled}>
           <div>
             <div className="pb-3 md:hidden">
-              <CatalogSearch />
+              <CatalogSearch mobile />
             </div>
           </div>
         </div>

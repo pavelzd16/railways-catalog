@@ -44,7 +44,7 @@
 
 .quote-methods {
   display: grid;
-  grid-template-columns: 1fr 1.3fr 1.25fr .85fr;
+  grid-template-columns: 1fr .9fr 1.3fr 1.2fr .8fr;
   gap: .375rem;
 }
 
@@ -77,6 +77,8 @@
   .quote-intro p,
   .quote-dialog [data-slot="dialog-header"] p { font-size: .8125rem; }
   .quote-methods { gap: .25rem; }
+  .quote-methods label { font-size: clamp(.625rem, 2.8vw, .75rem); }
+  .quote-card form input, .quote-dialog input { font-size: 1rem; }
 }
 
 @media (max-height: 30rem) {

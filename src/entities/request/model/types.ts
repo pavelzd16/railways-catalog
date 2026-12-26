@@ -1,6 +1,10 @@
 export interface CreateRequestDto {
-  name: string
-  phone: string
+  name?: string | null
+  phone?: string | null
+  preferredContact?: string
+  quantity?: number
+  quantityUnit?: string
+  sourceForm?: string
   email?: string
   comment?: string
   policyAccepted: boolean
@@ -10,8 +14,14 @@ export interface CreateRequestDto {
 
 export interface Request {
   id: string
-  name: string
-  phone: string
+  sourcePage?: string
+  metrikaClientId?: string
+  name?: string | null
+  phone?: string | null
+  preferredContact?: string
+  quantity?: number
+  quantityUnit?: string
+  sourceForm?: string
   email?: string
   comment?: string
   policyAccepted: boolean

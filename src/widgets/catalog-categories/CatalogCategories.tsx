@@ -7,7 +7,8 @@ import { CategoryIcon } from '@/entities/category/ui/CategoryIcon'
 import { catalogPath } from '@/shared/seo/route-data'
 import { groupCategories } from '@/shared/lib/category-groups'
 
-export function CatalogCategories({ categories, expandGroupsByDefault }: {
+export function CatalogCategories({ categories, expandGroupsByDefault, compact }: {
+  compact?: boolean
   categories: Category[]
   expandGroupsByDefault: boolean
 }) {
@@ -33,7 +34,7 @@ export function CatalogCategories({ categories, expandGroupsByDefault }: {
   return (
     <aside
       aria-label="Категории каталога"
-      className="min-w-0 rounded-lg border border-border bg-muted"
+      className={'min-w-0 rounded-lg border border-border bg-muted' + (compact ? ' hidden lg:block' : '')}
     >
       <h2 className="hidden px-4 pt-5 pb-3 text-xl font-bold lg:block">
         Категории

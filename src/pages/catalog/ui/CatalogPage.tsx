@@ -16,6 +16,9 @@ import { CatalogList } from '@/widgets/catalog-list/CatalogList'
 import { CatalogCategories } from '@/widgets/catalog-categories/CatalogCategories'
 import { Layout } from '@/widgets/Layout'
 import { Pagination } from '@/shared/ui/Pagination'
+import { Kr70Details } from './Kr70Details'
+import { UsedRailCalculator } from './UsedRailCalculator'
+import { kr70Path } from '../model/kr70'
 import { CatalogToolbar } from './CatalogToolbar'
 import { FastenerSelectionTables } from './FastenerSelectionTables'
 import { ContentSearchResults } from './ContentSearchResults'
@@ -47,6 +50,10 @@ export function CatalogPage() {
     handleFilterChange,
     handlePageChange,
   } = useCatalog()
+  const kr70 = pathname === kr70Path
+  const usedRails = pathname === '/catalog/starogodnye-materialy-vsp/starogodnye-relsy'
+  const compact = kr70 && pagination.total <= 2 && !loading && !error &&
+    !Array.from(params.keys()).some(key => /^(search|gost|priceMin|priceMax|condition|stock|limit|attribute_)/.test(key))
   const siteSearch = category ? '' : filterValue.search.trim()
   const crumbs = [
     { label: 'Главная', href: '/' },
@@ -101,7 +108,7 @@ export function CatalogPage() {
       : `Найдено позиций: ${pagination.total}`
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-4 md:px-6 md:py-10 xl:px-8">
+      <div className="container mx-auto px-4 py-4 md:px-6 md:py-10 lg:pl-15 xl:pr-8">
         <Breadcrumbs items={crumbs} />
         <div className="mb-3 md:mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -130,7 +137,7 @@ export function CatalogPage() {
               Все варианты Р65 и расчёт партии →
             </Link>
           )}
-          {comparison && <Link className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 font-bold text-primary hover:border-primary"
+          {comparison && <Link className="max-md:mt-1 max-md:border-0 max-md:px-0 max-md:text-sm mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 font-bold text-primary hover:border-primary"
             to={comparison}><FiColumns aria-hidden />Сравнить размеры профилей</Link>}
           {category === craneFastenerCategorySlug && !subcategorySlug && pagination.page <= 1 && !filterValue.search && (
             <Link to={craneFastenerNativePath} className="mt-4 inline-block rounded-md border border-border px-4 py-3 font-semibold text-primary hover:border-primary">
@@ -158,10 +165,11 @@ export function CatalogPage() {
           </p>
         </div>
         <div className="grid items-start gap-2 md:gap-6 lg:grid-cols-[252px_minmax(0,1fr)]">
-          <CatalogCategories categories={categories} expandGroupsByDefault={desktop} />
+          <CatalogCategories compact={kr70} categories={categories} expandGroupsByDefault={desktop} />
           <div className="min-w-0">
             {siteSearch && <ContentSearchResults query={siteSearch} />}
-            <CatalogToolbar summary={summary}>
+            {usedRails && !showingOtherSections && !loading && !error && <UsedRailCalculator products={products} />}
+            {!compact && <CatalogToolbar summary={summary}>
               {(afterApply) => {
                 const applyFilters = (next: FilterState) => {
                   afterApply()
@@ -215,7 +223,7 @@ export function CatalogPage() {
                   </>
                 )
               }}
-            </CatalogToolbar>
+            </CatalogToolbar>}
             <Comparison/>
             <div aria-busy={loading}>
               {loading ? (
@@ -266,6 +274,7 @@ export function CatalogPage() {
                 </>
               )}
             </div>
+            {kr70 && !showingOtherSections && !loading && !error && products.length > 0 && <Kr70Details products={products} />}
             {!loading && pagination.totalPages > 1 && (
               <div className="mt-8">
                 <Pagination

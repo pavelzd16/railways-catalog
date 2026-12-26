@@ -4,8 +4,10 @@ import { FiEye } from 'react-icons/fi'
 interface RecentRequestsProps {
   requests: Array<{
     id: string
-    name: string
-    phone: string
+    name?: string | null
+    phone?: string | null
+    email?: string | null
+    sourceForm?: string | null
     serviceTitle?: string
     createdAt: string
   }>
@@ -41,8 +43,8 @@ export function RecentRequests({ requests }: RecentRequestsProps) {
             className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors"
           >
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium mb-1">{request.name}</p>
-              <p className="text-xs text-muted-foreground">{request.phone}</p>
+              <p className="text-sm font-medium mb-1">{request.name || request.sourceForm || 'Заявка'}</p>
+              <p className="text-xs text-muted-foreground">{request.phone || request.email}</p>
               {request.serviceTitle && (
                 <p className="text-xs text-primary mt-1 truncate">
                   {request.serviceTitle}

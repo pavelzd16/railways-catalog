@@ -9,14 +9,24 @@ interface RequestTableRowProps {
 }
 
 export function RequestTableRow({ request, onDelete }: RequestTableRowProps) {
+  const details = (
+    <div className="mt-1 max-w-xs text-xs text-muted-foreground [overflow-wrap:anywhere]">
+      {request.preferredContact && <p>Ответ через {request.preferredContact}</p>}
+      {request.quantity && <p>{request.quantity} {request.quantityUnit}</p>}
+      {request.sourceForm && <p>{request.sourceForm}</p>}
+      {request.sourcePage && <p>{request.sourcePage}</p>}
+      {request.metrikaClientId && <p>ClientID {request.metrikaClientId}</p>}
+    </div>
+  )
   const requestType = request.serviceId ? 'Услуга' : request.productId ? 'Продукт' : 'Общая'
 
   return (
     <>
       <tr className="group border-b border-border/50 hover:bg-muted/30 transition-colors max-md:hidden">
         <td className="py-4 px-4">
-          <div className="font-medium text-foreground">{request.name}</div>
+          <div className="font-medium text-foreground">{request.name || 'Без имени'}</div>
           <p className="text-xs text-muted-foreground mt-0.5">{request.phone}</p>
+          {details}
         </td>
 
         <td className="py-4 px-4">
@@ -106,8 +116,9 @@ export function RequestTableRow({ request, onDelete }: RequestTableRowProps) {
       <div className="md:hidden rounded-xl border border-border bg-card p-4 space-y-3">
         <div className="flex justify-between items-start gap-3">
           <div className="min-w-0 flex-1">
-            <div className="font-medium text-foreground">{request.name}</div>
+            <div className="font-medium text-foreground">{request.name || 'Без имени'}</div>
             <p className="text-xs text-muted-foreground mt-0.5">{request.phone}</p>
+            {details}
             {request.email && (
               <p className="text-xs text-muted-foreground mt-0.5">{request.email}</p>
             )}

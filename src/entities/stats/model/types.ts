@@ -17,8 +17,10 @@ export interface DashboardStats {
   }>
   recentRequests: Array<{
     id: string
-    name: string
-    phone: string
+    name?: string | null
+    phone?: string | null
+    email?: string | null
+    sourceForm?: string | null
     serviceTitle?: string
     createdAt: string
   }>

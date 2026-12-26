@@ -8,7 +8,6 @@ import { Checkbox } from '@/shared/ui/Checkbox'
 import { PhoneInput } from '@/shared/ui/PhoneInput'
 import type { CreateRequestDto } from '@/entities/request/model/types'
 import { requestApi } from '@/entities/request/api/request.api'
-import { FORM_GOAL, metrikaReachGoal } from '@/shared/analytics/metrika'
 
 const CARGO_TYPES = ['Рельсы', 'Шпалы', 'Крепёж', 'Накладки', 'Другое']
 
@@ -56,6 +55,7 @@ export function DeliveryCTA() {
         .join('\n')
 
       const dto: CreateRequestDto = {
+        sourceForm: 'Доставка',
         name: formData.name.trim(),
         phone: formData.phone.trim(),
         policyAccepted: formData.policyAccepted,
@@ -64,7 +64,6 @@ export function DeliveryCTA() {
 
       await requestApi.create(dto, { requestFile: null, partnerMapFile: null })
 
-      metrikaReachGoal(FORM_GOAL)
       toast.success('Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время')
       setFormData(EMPTY_FORM)
     } catch (err: any) {

@@ -23,6 +23,7 @@ const STILL_PLACEHOLDER = 'Рельс Р65, шпала Ш-1, накладка…
 const SEARCH_LABEL = 'Поиск по товарам, статьям и нормативам'
 
 interface CatalogSearchProps {
+  mobile?: boolean
   className?: string
   onSearch?: () => void
 }
@@ -37,6 +38,7 @@ export function CatalogSearch(props: CatalogSearchProps) {
 
 function SearchForm({
   initialValue,
+  mobile,
   className = '',
   onSearch,
 }: CatalogSearchProps & { initialValue: string }) {
@@ -46,7 +48,7 @@ function SearchForm({
   const placeholder = useTypingPlaceholder(
     EXAMPLES,
     STILL_PLACEHOLDER,
-    focused || value !== '',
+    !!mobile || focused || value !== '',
   )
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -57,18 +59,18 @@ function SearchForm({
   }
   return (
     <form
-      role="search"
+      role="search" action="/catalog" method="get"
       aria-label={SEARCH_LABEL}
       onSubmit={submit}
       className={`header-search flex min-w-0 items-center rounded-lg border border-border bg-white text-foreground ${className}`}
     >
       <input
         aria-label={SEARCH_LABEL}
-        value={value}
+        name="search" type="search" value={value}
         onChange={(e) => setValue(e.target.value)}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        placeholder={placeholder}
+        placeholder={mobile ? 'Поиск по марке или ГОСТу' : placeholder}
         className="h-12 min-w-0 flex-1 text-ellipsis rounded-l-lg bg-transparent pl-3 text-sm outline-offset-[-3px] placeholder:text-muted-foreground"
       />
       <button
