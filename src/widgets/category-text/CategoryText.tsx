@@ -1,7 +1,9 @@
-import type {
-  CategoryText,
-  TextBlock,
-  TextInline,
+import { categoryArticleBlocks, FAQ_HEADING } from '@/shared/seo/category-faq'
+import {
+  categoryTexts,
+  type CategoryText,
+  type TextBlock,
+  type TextInline,
 } from '@/shared/seo/category-texts'
 
 // Текст раздела из документа по медиаплану. Рисуется на сервере вместе со страницей:
@@ -27,7 +29,12 @@ function Inline({ nodes }: { nodes: TextInline[] }) {
 
 function Block({ block }: { block: TextBlock }) {
   if ('h2' in block)
-    return <h2 className="mt-10 mb-4 text-2xl font-bold first:mt-0">{block.h2}</h2>
+    return (
+      <h2 id={block.h2 === FAQ_HEADING ? 'faq' : undefined}
+        className="mt-10 mb-4 scroll-mt-24 text-2xl font-bold first:mt-0">
+        {block.h2}
+      </h2>
+    )
   if ('h3' in block)
     return <h3 className="mt-6 mb-3 text-lg font-bold">{block.h3}</h3>
   if ('p' in block)
@@ -84,13 +91,16 @@ export function CategoryIntro({ text }: { text: CategoryText }) {
 }
 
 /** Остальной текст раздела — под товарами и фильтрами, перед подвалом. */
-export function CategoryArticle({ text }: { text: CategoryText }) {
+export function CategoryArticle({ path }: { path: string }) {
+  const blocks = categoryArticleBlocks(path)
+  if (!blocks.length) return null
+  const title = categoryTexts[path]?.h1
   return (
     <section
       className="mt-12 max-w-4xl border-t border-border pt-8"
-      aria-label={`О разделе «${text.h1}»`}
+      aria-label={title ? `О разделе «${title}»` : FAQ_HEADING}
     >
-      {text.body.map((block, i) => (
+      {blocks.map((block, i) => (
         <Block key={i} block={block} />
       ))}
     </section>

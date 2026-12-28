@@ -96,9 +96,8 @@ export function CatalogPage() {
     ? `«${filterValue.search}» · ${info}`
     : `Название, артикул… · ${info}`
   // Текст раздела — только на первой странице: на 2-й и дальше он повторял бы первую.
-  const text = category
-    ? categoryTexts[catalogPath(category, subcategorySlug)]
-    : undefined
+  const sectionPath = catalogPath(category, subcategorySlug)
+  const text = categoryTexts[sectionPath]
   const pageText = pagination.page <= 1 ? text : undefined
   const comparison = categoryComparison(category, subcategorySlug)
   const foundCount = showingOtherSections
@@ -288,7 +287,6 @@ export function CatalogPage() {
             {referenceOnly && !subcategorySlug && <FastenerSelectionTables />}
           </div>
         </div>
-        {pageText && <CategoryArticle text={pageText} />}
         {!text && currentCategory?.description && !currentSubcategory && (
           <section
             className="mt-12 max-w-4xl border-t border-border pt-8"
@@ -302,6 +300,7 @@ export function CatalogPage() {
             </p>
           </section>
         )}
+        {pagination.page <= 1 && <CategoryArticle path={sectionPath} />}
       </div>
     </Layout>
   )
