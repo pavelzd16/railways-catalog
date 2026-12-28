@@ -155,6 +155,16 @@ test('SSR falls back to the public API origin when the configured one fails', as
   await assert.rejects(fetchFromApi(origins, '/api/product/x', 1000, fakeFetch([new Error('a'), new Error('b')])), /b/)
 })
 
+test('О компании: полные метатеги и постоянный адрес без параметров', () => {
+  const siteUrl = 'https://prorelsa.ru'
+  const url = '/about/?utm_source=test'
+  const meta = getMetadata(url, { url, siteUrl, status: 200, ssr: true })
+  assert.equal(meta.title, 'О компании ПроРельс | Материалы для железнодорожных и крановых путей')
+  assert.equal(meta.description, 'Поставляем рельсы, шпалы и скрепления со складов в Зеленодольске и Екатеринбурге. Комплектуем заказы по ведомости и организуем доставку на объект.')
+  assert.equal(meta.socialDescription, meta.description)
+  assert.equal(meta.canonical, siteUrl + '/about')
+})
+
 test('meta from the table wins; templates in the same style cover what the table lacks', () => {
   const at = (url, extra = {}) => getMetadata(url, { url, siteUrl: 'https://traer.ru', status: 200, ssr: true, ...extra }, productMeta)
   assert.deepEqual([at('/about').title, at('/about').description], pageMeta['/about'])
